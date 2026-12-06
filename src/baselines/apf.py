@@ -20,6 +20,10 @@ Waffle (NEAT_ROBOT=waffle, bản rút gọn)
   đúng phép của mạng (kinematics.waffle_step): v_c = 0,26 max(speed; 0) (không lùi),
   w_c = 1,82 turn, rồi kẹp bánh. Robot cũ giữ đầu ra hai bánh (speed - turn, speed + turn).
 - Bố cục quạt không đều (e32) không có hướng 2*pi*i/N nên APF báo lỗi với mọi robot.
+
+Waffle bản 2 (NEAT_WAFFLE_V2=1): lệnh vật lý giữ như cũ. Ánh xạ mới v_c = 0,13 (1 + o1), nên đầu ra tiến đổi ngược
+thành o1 = 2 max(speed; 0) - 1 (apf_o1_v2; speed đã kẹp về [-1; 1]) để v_c = 0,26 max(speed; 0) như bản cũ (chỉ khác
+ở mức làm tròn float32, tối đa cỡ 3e-8 m/s); turn giữ nguyên. N đọc từ cảm biến (len(obs) - 5 với 2 đầu vào thêm ở cuối).
 """
 
 from __future__ import annotations
@@ -28,6 +32,12 @@ import numpy as np
 
 from src.env import kinematics as KM
 from src.env.kinematics import LIDAR_MAX_RANGE
+
+
+def apf_o1_v2(xp, speed):
+    """Đầu ra tiến của APF cho Waffle bản 2: o1 = 2 max(speed, 0) - 1, để 0,13 (1 + o1) = 0,26 max(speed, 0) (speed
+    trong [-1; 1]). Cùng một phép cho APFController (số vô hướng, xp = numpy) và APFPolicy (mảng)."""
+    return 2.0 * xp.maximum(speed, 0.0) - 1.0
 
 
 def apf_unsupported_reason() -> str | None:
@@ -60,7 +70,7 @@ class APFController:
 
     def activate(self, obs: list[float]) -> list[float]:
         """Compute wheel commands from the (N+3)-D observation vector (N = 12: 15-D)."""
-        n = len(obs) - 3                 # số hướng cảm biến
+        n = len(obs) - 3 - (KM.OBS_DIM - KM.LIDAR_NUM_RAYS - 3)   # số hướng cảm biến (bản 2: bỏ 2 đầu vào thêm ở cuối)
         proximity = np.array(obs[:n])
         sin_phi = obs[n + 1]
         cos_phi = obs[n + 2]
@@ -93,6 +103,8 @@ class APFController:
         turn = np.clip(lateral * 0.5, -1.0, 1.0)
 
         if self.vw:                      # Waffle: (o1, o2) = (speed, turn), rồi waffle_step như đầu ra mạng
+            if KM.WAFFLE_V2:             # bản 2: đổi ngược ánh xạ tiến để giữ đúng lệnh vật lý cũ
+                speed = apf_o1_v2(np, speed)
             return [float(speed), float(turn)]
 
         oL = np.clip(speed - turn, -1.0, 1.0)

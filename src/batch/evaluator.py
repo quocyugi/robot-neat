@@ -266,12 +266,12 @@ class BatchEvaluator:
         self._engine = _Engine(**engine_kwargs)
         if device == "cpu" and self.workers > 1:
             # như ParallelEvaluator: worker spawn đọc lại robot và cảm biến lúc import, mỗi worker một luồng BLAS
-            env_sensor = KM.robot_settings_from_env()
-            have = (KM.ROBOT, KM.LIDAR_MODE, KM.LIDAR_NUM_RAYS, KM.SECTOR_LAYOUT)
+            env_sensor, have = PAR.env_settings(), PAR.imported_settings()     # gồm cả hằng fitness bản 2 (NEAT_V2_*)
             if env_sensor != have:
                 raise RuntimeError(
                     f"robot / cảm biến đã import là {have}, nhưng NEAT_ROBOT / NEAT_LIDAR_MODE / NEAT_LIDAR_N / "
-                    f"NEAT_SECTOR_LAYOUT nay cho {env_sensor}: đặt các biến TRƯỚC khi import src")
+                    f"NEAT_SECTOR_LAYOUT / NEAT_WAFFLE_V2 / NEAT_V2_* nay cho {env_sensor}: đặt các biến TRƯỚC khi "
+                    f"import src")
             for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
                 os.environ.setdefault(var, "1")
             self.pool = mp.get_context("spawn").Pool(self.workers, initializer=_worker_init,

@@ -22,6 +22,11 @@ Waffle (NEAT_ROBOT=waffle): khoảng góc kiểm mở tới [-200; 200] (quay t�
 học so kinematics_step theo lô với waffle_step từng lượt (lô 1), hình học dùng bán kính KM.COLL_RADIUS và
 bố cục quạt đang chạy, quan sát và trọn lượt đi qua BodyCenterGeometry (tâm thân); APF chỉ được so khi
 apf_unsupported_reason() là None (Waffle: quạt đều 12). Robot cũ giữ nguyên mọi phép kiểm.
+
+Waffle bản 2 (NEAT_WAFFLE_V2=1): thêm so (v, w) của waffle_step_vw theo lô với từng lượt, so va chạm thân chữ nhật
+của BodyCenterGeometry (đĩa pha thô + waffle_body_hits theo bản đồ, có nén lượt) với RobotNavEnv.body_collides_v2 trên
+tư thế ngẫu nhiên sát vật cản, quan sát so cả 2 đầu vào thêm (v / 0,26; w / 1,82); trọn lượt so cả "near_steps", bộ
+điều khiển "quay tại chỗ" dùng o1 = tanh(-7,5) (bản 2: o1 = 0 là tiến 0,13 m/s). Tắt cờ thì không thêm phép nào.
 """
 
 from __future__ import annotations
@@ -148,6 +153,15 @@ def _kinematics_check(rng, problems):
                         or thn.dtype != np.float32 or bool(ss[0]) != bool(spin[i])):
                     problems.append(f"động học Waffle theo lô khác waffle_step từng lượt (hành động {act[i].tolist()})")
                     return
+        if KM.WAFFLE_V2:                                       # (v, w) thật (2 đầu vào thêm) theo lô và từng lượt
+            th_arr = th32
+            _, _, _, _, vb, wb = KM.waffle_step_vw(np, np.cos, np.sin, x, y, th_arr, act)
+            for i in range(n):
+                _, _, _, _, vs, ws = KM.waffle_step_vw(np, np.cos, np.sin, x[i:i + 1], y[i:i + 1], th_arr[i:i + 1],
+                                                       act[i:i + 1])
+                if vs.tobytes() != vb[i:i + 1].tobytes() or ws.tobytes() != wb[i:i + 1].tobytes() or vb.dtype != np.float32:
+                    problems.append(f"(v, w) Waffle bản 2 theo lô khác từng lượt (hành động {act[i].tolist()})")
+                    return
         return
     for th_list, th_arr in ((th_py, np.array(th_py).astype(np.float32)), (list(th32), th32)):
         xn, yn, thn, spin = kinematics_step(be, x, y, th_arr, act)
@@ -234,15 +248,22 @@ def _obs_and_geo_check(rng, problems):
     geom = robot_geometry(be, HostGeometry(be, env._lidar))      # Waffle: quét từ tâm thân như env._get_obs
     geom.setup([mi] * n, [0] * n)
     gx, gy = np.full(n, env.goal_pos[0]), np.full(n, env.goal_pos[1])
+    from src.env import kinematics as KM
     for th_list in (th_py, list(th32)):
         thobs = np.array([float(t) for t in th_list], dtype=np.float64)
         got = np.concatenate([geom.scan(x, y, thobs), obs_tail(be, x, y, gx, gy, thobs)], axis=1)
+        if KM.WAFFLE_V2:                                       # bản 2: (v / 0,26; w / 1,82) của bước trước
+            vv = rng.uniform(-0.3, 0.3, n).astype(np.float32)
+            ww = rng.uniform(-2.0, 2.0, n).astype(np.float32)
+            got = np.concatenate([got, KM.waffle_vw_obs(np, vv, ww)], axis=1)
         ref = []
         for i in range(n):
             env.pos = np.array([x[i], y[i]])
             env.theta = th_list[i]
+            if KM.WAFFLE_V2:
+                env._v_prev, env._w_prev = vv[i:i + 1], ww[i:i + 1]
             ref.append(env._get_obs())
-        if not np.array_equal(got, np.array(ref)):
+        if not np.array_equal(got, np.array(ref)) or got.dtype != np.float32:
             problems.append("quan sát theo lô khác RobotNavEnv._get_obs")
             break
     env.close()
@@ -256,6 +277,78 @@ def _obs_and_geo_check(rng, problems):
         ref = np.array([field.at(px[i], py[i]) for i in range(500)])
         if not np.array_equal(got, ref):
             problems.append(f"tra geodesic theo lô khác GeodesicField.at (lưới {grid.dtype})")
+
+
+def _rect_check(rng, problems):
+    """Bản 2: va chạm thân chữ nhật theo lô (BodyCenterGeometry + HostGeometry, hai bản đồ cùng bucket và một bản đồ
+    khác bucket, có nén lượt) so với RobotNavEnv.body_collides_v2 trên tư thế ngẫu nhiên, nhiều tư thế sát vật cản."""
+    from src.env import kinematics as KM
+    if not KM.WAFFLE_V2:
+        return
+    from src.batch.backend import Backend
+    from src.batch.sim import HostGeometry, MapInfo, bucketize, robot_geometry
+    from src.env.lidar import FastLiDAR2D
+    from src.env.robot_env import RobotNavEnv
+    be = Backend("numpy")
+    maps = synthetic_maps(rng)
+    infos = [MapInfo("check", {}, sg, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0) for sg in maps]
+    n = 120
+    xs, ys, ths, owner = [], [], [], []
+    for k, sg in enumerate(maps):
+        # nửa tư thế ngẫu nhiên, nửa tư thế đặt sát một đoạn (khoảng cách tâm thân 0,10..0,22 m) để có ca đĩa chạm
+        x, y, _, th32 = random_poses(rng, n, sg)
+        j = rng.integers(0, sg.shape[0], n // 2)
+        t = rng.uniform(0.0, 1.0, n // 2)
+        a, b = sg[j, 0], sg[j, 1]
+        q = a + t[:, None] * (b - a)
+        ang = rng.uniform(-np.pi, np.pi, n // 2)
+        rad = rng.uniform(0.10, 0.22, n // 2)
+        th_half = th32[: n // 2].astype(np.float64)
+        x[: n // 2] = q[:, 0] + rad * np.cos(ang) + KM.BODY_OFFSET * np.cos(th_half)
+        y[: n // 2] = q[:, 1] + rad * np.sin(ang) + KM.BODY_OFFSET * np.sin(th_half)
+        xs.append(x)
+        ys.append(y)
+        ths.append(th32)
+        owner += [k] * n
+    xs, ys, th32 = np.concatenate(xs), np.concatenate(ys), np.concatenate(ths)
+    thobs = th32.astype(np.float64)
+    Ms = [infos[k].segs.shape[0] for k in owner]
+    bm = bucketize(Ms)
+    order = sorted(range(len(owner)), key=lambda e: (bm[Ms[e]], e))
+    lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
+    geom = robot_geometry(be, HostGeometry(be, lid, radius=KM.COLL_RADIUS))
+    geom.setup([infos[owner[e]] for e in order], [bm[Ms[e]] for e in order])
+    oi = np.array(order)
+    got = geom.collide(xs[oi], ys[oi], thobs[oi])
+    ref = []
+    envs = [RobotNavEnv(map_data={"segments": sg.tolist(), "start": [1.0, 1.0], "goal": [9.0, 9.0]}) for sg in maps]
+    for e in order:
+        env = envs[owner[e]]
+        env.pos = np.array([xs[e], ys[e]])
+        env.theta = th32[e]
+        ref.append(env.body_collides_v2())
+    ref = np.array(ref)
+    if not np.array_equal(got, ref):
+        problems.append(f"va chạm thân chữ nhật theo lô khác RobotNavEnv.body_collides_v2 ({int((got != ref).sum())} tư thế)")
+        return
+    if not (ref.any() and (~ref).any()):
+        problems.append("phép kiểm thân chữ nhật không có đủ ca chạm / không chạm")
+        return
+    keep = rng.uniform(size=len(order)) < 0.5                  # nén lượt rồi kiểm lại ở tư thế mới
+    geom.keep(keep)
+    sel = oi[keep]
+    th2 = (th32[sel] + np.float32(0.3)).astype(np.float32)
+    got2 = geom.collide(xs[sel], ys[sel], th2.astype(np.float64))
+    ref2 = []
+    for jj, e in enumerate(sel):
+        env = envs[owner[e]]
+        env.pos = np.array([xs[e], ys[e]])
+        env.theta = th2[jj]
+        ref2.append(env.body_collides_v2())
+    if not np.array_equal(got2, np.array(ref2)):
+        problems.append("va chạm thân chữ nhật theo lô sau khi nén khác RobotNavEnv.body_collides_v2")
+    for env in envs:
+        env.close()
 
 
 def _mlp_check(rng, problems):
@@ -339,6 +432,8 @@ def _episode_groups(rng, p_open: str, p_clut: str) -> list:
     # FixedMLP [N + 3, 4, 2]: đi thẳng (tới đích; trên bản đồ rối thì va chạm), quay tại chỗ (hết giờ, đếm bước
     # quay), trọng số ngẫu nhiên. Waffle ra lệnh (tốc độ tiến, tốc độ quay): đi thẳng (0,6; 0), quay tại chỗ (0; 0,6)
     biases = ((0.6, 0.0), (0.0, 0.6), None) if KM.ROBOT == "waffle" else ((0.6, 0.6), (0.6, -0.6), None)
+    if KM.WAFFLE_V2:                                           # bản 2: o1 = 0 là tiến 0,13 m/s; quay tại chỗ cần o1 ~ -1
+        biases = ((0.6, 0.0), (-3.0, 0.6), None)
     mlps = []
     for out_bias in biases:
         net = FixedMLP([KM.OBS_DIM, 4, 2])
@@ -423,8 +518,8 @@ def self_check(force: bool = False) -> list[str]:
     if sum([1e16, 1.0, -1e16]) != 1.0:
         problems.append("sum() của Python không phải tổng bù (cần Python >= 3.12)")
     rng = np.random.default_rng(20261126)
-    for fn in (_neumaier_check, _scalar_vs_array, _kinematics_check, _geometry_check, _obs_and_geo_check, _mlp_check,
-               _episode_check):
+    for fn in (_neumaier_check, _scalar_vs_array, _kinematics_check, _geometry_check, _obs_and_geo_check, _rect_check,
+               _mlp_check, _episode_check):
         try:
             fn(rng, problems)
         except Exception as e:  # noqa: BLE001  (một phép kiểm hỏng cũng là "không bảo đảm trùng bit")

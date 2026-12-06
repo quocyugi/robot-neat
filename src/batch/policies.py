@@ -30,6 +30,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from src.baselines.apf import apf_o1_v2
+from src.env import kinematics as KM
 from src.env.kinematics import LIDAR_MAX_RANGE
 
 
@@ -257,5 +259,7 @@ class APFPolicy:
         speed = xp.clip(tx * 0.5, -1.0, 1.0)
         turn = xp.clip(ty * 0.5, -1.0, 1.0)
         if self.vw:                                      # Waffle: [float(speed), float(turn)]
+            if KM.WAFFLE_V2:                             # bản 2: o1 = 2 max(speed, 0) - 1 (cùng v_c vật lý như cũ)
+                speed = apf_o1_v2(xp, speed)
             return xp.stack([speed, turn], axis=1)
         return xp.stack([xp.clip(speed - turn, -1.0, 1.0), xp.clip(speed + turn, -1.0, 1.0)], axis=1)

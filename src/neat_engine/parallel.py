@@ -13,8 +13,8 @@ Thiết kế (theo bảng "Biến cố có thể gặp" của báo cáo):
   không pickle cả config (pickle config làm lệch bộ đếm khóa nút).
 - Lượt chạy tất định (không có nhiễu), nên kết quả không phụ thuộc số worker.
 - Worker đọc lại robot và cảm biến (NEAT_ROBOT, NEAT_LIDAR_MODE, NEAT_LIDAR_N,
-  NEAT_SECTOR_LAYOUT) khi import src, nên Pool chỉ được dựng khi bốn biến môi trường còn
-  khớp robot / cảm biến mà tiến trình cha đã import.
+  NEAT_SECTOR_LAYOUT, NEAT_WAFFLE_V2) khi import src, nên Pool chỉ được dựng khi các biến môi
+  trường còn khớp robot / cảm biến mà tiến trình cha đã import.
 - make_evaluator(workers, backend) chọn cách đánh giá: "cpu" (mặc định) là ParallelEvaluator
   này, không đổi gì; "batch" (NumPy) và "gpu" (CuPy) chạy nhiều lượt cùng lúc theo lô
   (src/batch), kết quả trùng từng bit với đường từng lượt.
@@ -30,7 +30,9 @@ from typing import Any, Iterable, Optional
 import numpy as np
 
 from src.env.geodesic import DEFAULT_CACHE_DIR, ensure_cached, get_geodesic
-from src.env.kinematics import LIDAR_MODE, LIDAR_NUM_RAYS, ROBOT, SECTOR_LAYOUT, robot_settings_from_env
+from src.env.kinematics import (LIDAR_MODE, LIDAR_NUM_RAYS, ROBOT, SECTOR_LAYOUT, WAFFLE_V2, WAFFLE_V2_FITNESS,
+                                 WAFFLE_V2_FITNESS_CUSTOM, robot_settings_from_env, waffle_v2_fitness_from_env,
+                                 waffle_v2_from_env)
 from src.env.robot_env import RobotNavEnv
 from src.neat_engine.evaluator import compute_episode_fitness
 
@@ -115,7 +117,7 @@ def run_episode(policy, map_path: str, opts: dict) -> dict:
     length = float(np.sum(np.linalg.norm(np.diff(traj, axis=0), axis=1))) if len(traj) > 1 else 0.0
     env.close()
     l_opt = float((m.get("metrics") or {}).get("optimal_path_length", info.get("d0", 0.0)))
-    return {
+    out = {
         "fitness": compute_episode_fitness(info, progress=progress),
         "success": bool(info["is_success"]),
         "collision": bool(info["is_collision"]),
@@ -124,6 +126,22 @@ def run_episode(policy, map_path: str, opts: dict) -> dict:
         "length": length,
         "l_opt": l_opt,
     }
+    if WAFFLE_V2:          # Waffle bản 2: số bước suýt chạm (khóa cuối; bản cũ không có khóa này)
+        out["near_steps"] = int(info["near_steps"])
+        if WAFFLE_V2_FITNESS_CUSTOM:   # hằng fitness khác mặc định: thêm số bước đứng yên (mặc định giữ dict như đợt 12)
+            out["idle_steps"] = int(info["idle_steps"])
+    return out
+
+
+def env_settings() -> tuple:
+    """Robot, cảm biến, cờ bản 2 và hằng fitness bản 2 đọc lại từ biến môi trường NGAY BÂY GIỜ (worker spawn đọc đúng
+    các biến này lúc import src)."""
+    return robot_settings_from_env() + (((True,) + waffle_v2_fitness_from_env()) if waffle_v2_from_env() else ())
+
+
+def imported_settings() -> tuple:
+    """Như env_settings() nhưng là giá trị mà tiến trình này đã import."""
+    return (ROBOT, LIDAR_MODE, LIDAR_NUM_RAYS, SECTOR_LAYOUT) + (((True,) + WAFFLE_V2_FITNESS) if WAFFLE_V2 else ())
 
 
 _PREFETCHED: set[str] = set()
@@ -161,12 +179,12 @@ class ParallelEvaluator:
         if self.workers > 1:
             # Worker kiểu spawn đọc biến robot / cảm biến lúc import: biến bị đổi sau khi tiến trình này đã
             # import src thì worker chạy robot / cảm biến khác tiến trình cha (kết quả phụ thuộc số worker).
-            env_sensor = robot_settings_from_env()
-            have = (ROBOT, LIDAR_MODE, LIDAR_NUM_RAYS, SECTOR_LAYOUT)
+            env_sensor, have = env_settings(), imported_settings()
             if env_sensor != have:
                 raise RuntimeError(
                     f"robot / cảm biến đã import là {have}, nhưng NEAT_ROBOT / NEAT_LIDAR_MODE / NEAT_LIDAR_N / "
-                    f"NEAT_SECTOR_LAYOUT nay cho {env_sensor}: đặt các biến TRƯỚC khi import src"
+                    f"NEAT_SECTOR_LAYOUT / NEAT_WAFFLE_V2 / NEAT_V2_* nay cho {env_sensor}: đặt các biến TRƯỚC khi "
+                    f"import src"
                 )
             # Mỗi worker một luồng BLAS, tránh 4 worker x 16 luồng tranh nhau CPU
             for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):

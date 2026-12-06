@@ -78,6 +78,7 @@ robot-neat/
 ├── docs/sua_cau_hinh_NEAT_GA.md # Cấu hình NEAT/GA đã sửa và kết quả kiểm thử
 ├── docs/benchmark_sau_sua_loi.md # Kết quả benchmark sau sửa lỗi (NEAT, GA, APF)
 ├── docs/benchmark_waffle.md    # Kết quả benchmark robot Waffle: chỉ học BARN, chỉ học cấp 1–4 (NEAT, GA, APF)
+├── docs/benchmark_waffle_v2_dot13.md # Waffle bản 2 trên BARN 2D: NEAT khởi đầu cỡ GA (+ xen kẽ pha), NEAT + trọng số kiểu GA (+ xen kẽ pha), GA B1 σ 0,01
 ├── docs/benchmark/             # Bảng, biểu đồ, trang HTML và số liệu benchmark
 ├── docs/huong_dan_demo_vscode.md # Hướng dẫn demo bằng VS Code (thư mục .vscode/ không có trong repo)
 ├── demo/                       # Champion mặc định của demo (demo/README.md)
@@ -206,6 +207,7 @@ chỉ chấm trên tập test.
 python tests/test_fixes.py          # 17 phép thử nhanh, mỗi phép một mã lỗi hoặc một luật (vài giây)
 python tests/test_reproducible.py   # cùng seed cho cùng log với 1 hay 4 worker (1–3 phút)
 python tests/test_waffle.py         # 40 phép thử: Waffle với cảm biến (c), (e) và robot cũ (hằng số, APF, tự kiểm theo lô); dưới 1 phút
+python tests/test_waffle_v2.py      # 18 phép thử: Waffle bản 2 (thân chữ nhật, lệnh, 17 đầu vào, fitness, chọn champion)
 ```
 `test_fixes.py` kiểm robot cũ: chạy khi không đặt các biến `NEAT_ROBOT`, `NEAT_LIDAR_MODE`, `NEAT_LIDAR_N`,
 `NEAT_SECTOR_LAYOUT`. `test_waffle.py` tự đặt các biến này cho từng cấu hình trong một tiến trình con riêng, nên
@@ -220,6 +222,10 @@ chạy bằng `python tests/test_waffle.py` như trên, không qua pytest.
 - Kết quả benchmark trên robot TurtleBot3 Waffle Pi (mục 9), chỉ học BARN và chỉ học cấp 1–4 (NEAT R0, M5, LNS;
   GA B1; APF): [docs/benchmark_waffle.md](docs/benchmark_waffle.md); số từng seed ở
   `docs/benchmark/benchmark_waffle_results.json`.
+- Kết quả trên robot Waffle bản 2 (mục 10), BARN 2D: NEAT khởi đầu cỡ GA, NEAT khởi đầu cỡ GA + xen kẽ pha, NEAT + trọng
+  số kiểu GA, NEAT + trọng số kiểu GA + xen kẽ pha, GA B1 σ 0,01:
+  [docs/benchmark_waffle_v2_dot13.md](docs/benchmark_waffle_v2_dot13.md); số đầy đủ ở
+  `docs/benchmark/benchmark_waffle_v2_dot13.json`.
 
 ### 8. Chạy theo lô và trên GPU (tùy chọn)
 Mặc định mỗi lượt chạy riêng (`ParallelEvaluator`, `--workers` tiến trình) và **không đổi gì**. Tùy chọn `--backend`
@@ -334,6 +340,20 @@ NEAT_ROBOT=waffle NEAT_LIDAR_MODE=sector NEAT_LIDAR_N=12 python scripts/evaluate
 ```
 Kết quả benchmark trên Waffle (chỉ học BARN, chỉ học cấp 1–4) và lệnh chạy lại từng phương pháp:
 [docs/benchmark_waffle.md](docs/benchmark_waffle.md).
+
+### 10. Robot Waffle bản 2 và các thuật toán NEAT cải tiến (tùy chọn)
+Đặt thêm `NEAT_WAFFLE_V2=1` (cùng `NEAT_ROBOT=waffle`, `NEAT_LIDAR_MODE=sector`, `NEAT_LIDAR_N=12`) để dùng bản 2; không đặt
+thì Waffle chạy như mục 9.
+- **Thân chữ nhật thật** 0,281 × 0,306 m (va chạm kiểm theo hình chữ nhật, không còn đĩa bao).
+- **Lệnh:** v_c = 0,13·(1 + o1) m/s, nên robot đi chậm, đứng yên hay đi nhanh đều chọn được; ω_c = 1,82·o2 rad/s như mục 9.
+- **17 đầu vào:** 12 quạt, 3 đầu vào hướng đích, cộng v và ω thật của bước trước. Config NEAT dùng bản `*_v2.ini`.
+- **Fitness:** hằng số đổi bằng `NEAT_V2_COLL`, `NEAT_V2_NEAR`, `NEAT_V2_OFFSET`, `NEAT_V2_TIMEOUT`, `NEAT_V2_IDLE`
+  (fitness B: 4, 2, 10, 4, 2).
+- **Chọn champion:** nhóm 10 ứng viên tốt nhất trên val qua mọi lần kiểm, cuối lượt chấm lại trên val + bản đồ học.
+- **Các thuật toán NEAT cải tiến** (bảng ở `src/neat_engine/dot13_branches.py`): NEAT + trọng số kiểu GA (`N1`), thêm xen
+  kẽ pha (`N3`); NEAT khởi đầu cỡ GA (`N5`), thêm xen kẽ pha (`N6`). Chạy bằng `scripts/bench_job_r10_dot13.py`; GA B1 với
+  σ khác mặc định dùng `--ga-sigma` (ví dụ 0.01). Lệnh đầy đủ, kết quả và lưu ý:
+  [docs/benchmark_waffle_v2_dot13.md](docs/benchmark_waffle_v2_dot13.md).
 
 ---
 

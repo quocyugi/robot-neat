@@ -31,6 +31,15 @@ Waffle (NEAT_ROBOT=waffle): động học là kinematics.waffle_step (cùng hàm
 tâm quay sang tâm thân (x - BODY_OFFSET cos th, y - BODY_OFFSET sin th, cos / sin float64 ở host) rồi
 mới quét LiDAR và kiểm va chạm, đúng như RobotNavEnv.body_center. Kernel GPU không đổi. robot_geometry()
 chọn đúng cách bọc; robot cũ nhận nguyên hình học điểm (không bọc).
+
+Waffle bản 2 (NEAT_WAFFLE_V2=1): động học kinematics.waffle_step_vw (giữ (v, w) thật cho 2 đầu vào thêm của quan
+sát); BodyCenterGeometry.collide dùng đĩa (COLL_RADIUS = 0,2078 m) làm pha thô rồi, chỉ với lượt có đĩa chạm, gọi
+kinematics.waffle_body_hits ở host theo từng bản đồ (cùng hàm với RobotNavEnv); LiDAR ở tư thế mới quét cho mọi lượt
+TRƯỚC khi nén (GpuGeometry dùng lại kết quả của collide), từ đó đếm bước suýt chạm (kinematics.waffle_near_miss,
+cả bước cuối như RobotNavEnv.step) và dựng quan sát cho lượt còn chạy; info cuối lượt và dict kết quả thêm
+"near_steps". Số bước đứng yên (kinematics.waffle_idle trên v thật của bước, mọi bước 1..T, ở cùng chỗ với near_steps)
+vào info "idle_steps" (phạt NEAT_V2_IDLE); dict kết quả chỉ có "idle_steps" khi hằng fitness bản 2 khác mặc định
+(KM.WAFFLE_V2_FITNESS_CUSTOM, như parallel.run_episode). Tắt cờ thì vòng lặp và mọi phép giữ nguyên như cũ.
 """
 
 from __future__ import annotations
@@ -314,20 +323,55 @@ class BodyCenterGeometry:
 
     def __init__(self, be, inner, offset: float):
         self.be, self.inner, self.off = be, inner, float(offset)
+        self.segs: list = []                         # bản 2: đoạn (M, 2, 2) float64 của từng bản đồ khác nhau
+        self.mid = np.zeros(0, np.int64)             # bản 2: chỉ số bản đồ của từng lượt (thứ tự mô phỏng, ở host)
+
+    def center_cs(self, x, y, thobs):
+        c, s = self.be.cos(thobs), self.be.sin(thobs)
+        return x - self.off * c, y - self.off * s, c, s
 
     def center(self, x, y, thobs):
-        c, s = self.be.cos(thobs), self.be.sin(thobs)
-        return x - self.off * c, y - self.off * s
+        bx, by, _, _ = self.center_cs(x, y, thobs)
+        return bx, by
 
     def setup(self, infos, bucket_ids):
         self.inner.setup(infos, bucket_ids)
+        if KM.WAFFLE_V2:
+            first: dict = {}
+            self.segs = []
+            for mi in infos:
+                if id(mi) not in first:
+                    first[id(mi)] = len(self.segs)
+                    self.segs.append(mi.segs)
+            self.mid = np.array([first[id(mi)] for mi in infos], np.int64)
 
     def keep(self, keep):
         self.inner.keep(keep)
+        if KM.WAFFLE_V2:
+            self.mid = self.mid[np.asarray(self.be.host(keep), dtype=bool)]
 
     def collide(self, x, y, thobs):
+        if KM.WAFFLE_V2:
+            return self._collide_v2(x, y, thobs)
         bx, by = self.center(x, y, thobs)
         return self.inner.collide(bx, by, thobs)
+
+    def _collide_v2(self, x, y, thobs):
+        """Đĩa pha thô (hình học bên trong, bán kính COLL_RADIUS) rồi thân chữ nhật cho lượt có đĩa chạm, từng bản đồ."""
+        be = self.be
+        bx, by, c, s = self.center_cs(x, y, thobs)
+        coarse = self.inner.collide(bx, by, thobs)
+        ch = np.asarray(be.host(coarse), dtype=bool)
+        idx = np.flatnonzero(ch)
+        if idx.size == 0:
+            return coarse
+        bxh, byh, ch_c, ch_s = (np.asarray(be.host(a), dtype=np.float64)[idx] for a in (bx, by, c, s))
+        mids = self.mid[idx]
+        final = ch.copy()
+        for m in np.unique(mids):
+            sel = mids == m
+            final[idx[sel]] = KM.waffle_body_hits(bxh[sel], byh[sel], ch_c[sel], ch_s[sel], self.segs[int(m)])
+        return be.dev(final)
 
     def scan(self, x, y, thobs):
         bx, by = self.center(x, y, thobs)
@@ -410,17 +454,38 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
         tail = obs_tail(be, st["x"], st["y"], st["gx"], st["gy"], st["thobs"])
         return xp.concatenate([prox, tail], axis=1)
 
-    obs = get_obs()
+    v2 = KM.WAFFLE_V2
+    if v2:                                    # (v, w) thật của bước trước (0 lúc reset), số bước suýt chạm, số bước đứng yên
+        st["v"] = xp.zeros(E, xp.float32)
+        st["w"] = xp.zeros(E, xp.float32)
+        st["near"] = xp.zeros(E, xp.int64)
+        st["idle"] = xp.zeros(E, xp.int64)
+        out["near"] = np.zeros(E, np.int64)
+        out["idle"] = np.zeros(E, np.int64)
+
+    def build_obs(prox):
+        """Quan sát của bản 2 từ độ gần đã quét (cùng tư thế): LiDAR, đuôi hướng đích, (v / 0,26; w / 1,82)."""
+        tail = obs_tail(be, st["x"], st["y"], st["gx"], st["gy"], st["thobs"])
+        return xp.concatenate([prox, tail, KM.waffle_vw_obs(xp, st["v"], st["w"])], axis=1)
+
+    obs = build_obs(geom.scan(st["x"], st["y"], st["thobs"])) if v2 else get_obs()
     for _ in range(KM.MAX_STEPS):
         act = policy.step(obs).astype(xp.float32)                 # np.asarray(policy.activate(...), float32)
         st["steps"] = st["steps"] + 1
-        xn, yn, th, spin = kinematics_step(be, st["x"], st["y"], st["th32"], act)
+        if v2:
+            xn, yn, th, spin, st["v"], st["w"] = KM.waffle_step_vw(xp, be.cos, be.sin, st["x"], st["y"], st["th32"], act)
+            st["idle"] = st["idle"] + KM.waffle_idle(xp, st["v"])  # như RobotNavEnv._move_waffle_v2
+        else:
+            xn, yn, th, spin = kinematics_step(be, st["x"], st["y"], st["th32"], act)
         st["spin"] = st["spin"] + spin
         ddx, ddy = xn - st["x"], yn - st["y"]
         seglen[st["id"], st["steps"] - 1] = xp.sqrt(ddx * ddx + ddy * ddy)   # norm(diff(traj)) từng bước
         st["x"], st["y"], st["th32"] = xn, yn, th
         st["thobs"] = th.astype(xp.float64)
         coll = geom.collide(xn, yn, st["thobs"])
+        if v2:                       # LiDAR ở tư thế mới cho mọi lượt (GpuGeometry: kết quả của collide), suýt chạm
+            prox_all = geom.scan(xn, yn, st["thobs"])
+            st["near"] = st["near"] + KM.waffle_near_miss(xp, prox_all)
         gdx, gdy = xn - st["gx"], yn - st["gy"]                     # pos - goal
         dist = xp.sqrt(gdx * gdx + gdy * gdy)
         st["dmin"] = xp.where(dist < st["dmin"], dist, st["dmin"])  # min(d_min, dist) của Python
@@ -433,16 +498,18 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
             ids = be.host(st["id"][done])
             out["succ"][ids] = be.host(reached[done])
             out["coll"][ids] = be.host((coll & ~reached)[done])     # tới đích cùng bước va chạm = thành công
-            for k in ("steps", "spin", "x", "y", "dmin", "gmin"):
+            for k in ("steps", "spin", "x", "y", "dmin", "gmin") + (("near", "idle") if v2 else ()):
                 out[k][ids] = be.host(st[k][done])
             out["dist"][ids] = be.host(dist[done])                  # dist_to_goal của bước cuối
             keep = ~done
             st = {k: v[keep] for k, v in st.items()}
             policy.keep(keep)
             geom.keep(keep)
+            if v2:
+                prox_all = prox_all[keep]
             if st["x"].shape[0] == 0:
                 break
-        obs = get_obs()
+        obs = build_obs(prox_all) if v2 else get_obs()
 
     seglen_h = be.host(seglen)
     results = []
@@ -456,8 +523,11 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
                                 "min_distance_to_goal": float(out["dmin"][e]), "d0": mi.d0}
         if mi.geo is not None:
             info["g0"], info["g_min"] = mi.g0, float(out["gmin"][e])
+        if v2:
+            info["near_steps"] = int(out["near"][e])
+            info["idle_steps"] = int(out["idle"][e])
         length = float(np.sum(seglen_h[e, :T])) if T >= 1 else 0.0
-        results.append({                                          # như run_episode
+        res = {                                                   # như run_episode
             "fitness": compute_episode_fitness(info, progress=ep.progress),
             "success": bool(info["is_success"]),
             "collision": bool(info["is_collision"]),
@@ -465,5 +535,10 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
             "final_pos": (float(info["final_pos"][0]), float(info["final_pos"][1])),
             "length": length,
             "l_opt": mi.l_opt,
-        })
+        }
+        if v2:
+            res["near_steps"] = int(info["near_steps"])
+            if KM.WAFFLE_V2_FITNESS_CUSTOM:                       # như parallel.run_episode
+                res["idle_steps"] = int(info["idle_steps"])
+        results.append(res)
     return results

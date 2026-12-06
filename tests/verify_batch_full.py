@@ -89,6 +89,9 @@ def run_suite(args) -> int:
 
     N = KM.LIDAR_NUM_RAYS
     suf = "" if N == 12 else f"_n{N}"
+    v2 = bool(getattr(KM, "WAFFLE_V2", False))      # Waffle bản 2: config 17 đầu vào, không có champion demo
+    if v2:
+        suf = "_v2"
     data = ROOT / "data" / "maps"
     geo = os.environ.get("NEAT_GEO_CACHE") or None
     GEO = {"progress": "geodesic", "geo_cache": geo}
@@ -137,7 +140,7 @@ def run_suite(args) -> int:
     ff = evolve(ff_cfg, n_gen, gens, seed=2)
     mut = T.mutants(rec[:6] + ff[:3], str(rec_cfg), seed=9)
     scen = []
-    if N == 12:
+    if N == 12 and not v2:
         spec, champ = T.demo_spec()
         scen.append(("champion demo, kiểu chấm test", [(spec, [p], EUC) for p in M]))
         scen.append(("champion demo, geodesic", [(spec, M, GEO)]))
@@ -230,7 +233,7 @@ def run_suite(args) -> int:
             stats("[gpu-device, KHÔNG exact, chỉ thống kê] mọi kịch bản", all_ref, got, 0.0, time.perf_counter() - t0,
                   count=False)
     if args.timing:
-        timing(args, devices, KM, PAR, BatchEvaluator, np, champ_spec=(T.demo_spec() if N == 12 else None), rec=rec,
+        timing(args, devices, KM, PAR, BatchEvaluator, np, champ_spec=(T.demo_spec() if N == 12 and not v2 else None), rec=rec,
                rec_cfg=rec_cfg, geo=geo)
     for ev in evs.values():
         ev.close()

@@ -38,6 +38,12 @@ kinematics.waffle_step (cùng hàm với đường theo lô, gọi với lô 1 l
 ở tâm thân (body_center(): lùi BODY_OFFSET sau tâm quay theo hướng thân), đĩa va chạm bán kính
 COLL_RADIUS. Đích, quỹ đạo, độ dài đường đi và phần đuôi quan sát (rho, sin phi, cos phi) tính
 từ tâm quay như robot cũ. Robot cũ giữ nguyên từng dòng mã.
+
+Waffle bản 2 (NEAT_WAFFLE_V2=1, src/env/kinematics.py): va chạm = đĩa pha thô (COLL_RADIUS = 0,2078 m ở tâm
+thân) rồi, chỉ khi đĩa chạm, thân chữ nhật thật (kinematics.waffle_body_hits, cùng hàm với đường theo lô);
+quan sát thêm (v / 0,26; w / 1,82) thật của bước trước (0 lúc reset); info có "near_steps" (số bước suýt chạm
+1..T, kinematics.waffle_near_miss trên độ gần LiDAR của quan sát bước đó) và "idle_steps" (số bước 1..T có |v thật|
+< 0,02 m/s, kinematics.waffle_idle, cho phạt NEAT_V2_IDLE). Tắt cờ thì không đổi gì.
 """
 
 from __future__ import annotations
@@ -53,6 +59,7 @@ from src.env.kinematics import (
     GOAL_RADIUS, LIDAR_MAX_RANGE, LIDAR_NUM_RAYS, LIDAR_MODE,
     ARENA_DIAGONAL, step_kinematics, is_spinning,
     ROBOT, SECTOR_LAYOUT, COLL_RADIUS, BODY_OFFSET, waffle_step,
+    OBS_DIM, WAFFLE_V2, waffle_step_vw, waffle_vw_obs, waffle_near_miss, waffle_body_hits, waffle_idle,
 )
 from src.env.lidar import FastLiDAR2D
 from src.env.collision import check_collision
@@ -102,7 +109,7 @@ class RobotNavEnv(gym.Env):
             low=-1.0, high=1.0, shape=(2,), dtype=np.float32,
         )
         self.observation_space = spaces.Box(
-            low=-1.0, high=1.0, shape=(LIDAR_NUM_RAYS + 3,), dtype=np.float32,
+            low=-1.0, high=1.0, shape=(OBS_DIM,), dtype=np.float32,       # N + 3 (bản 2 Waffle: N + 5)
         )
 
         # ── Internals ────────────────────────────────────────────────
@@ -120,6 +127,11 @@ class RobotNavEnv(gym.Env):
         self.d_min: float = 0.0
         self.trajectory: list[np.ndarray] = []
         self._last_proximity: np.ndarray | None = None
+        # Waffle bản 2: (v, w) thật float32 của bước trước (đầu vào thêm), số bước suýt chạm, số bước đứng yên
+        self._v_prev: np.ndarray = np.zeros(1, dtype=np.float32)
+        self._w_prev: np.ndarray = np.zeros(1, dtype=np.float32)
+        self.near_count: int = 0
+        self.idle_count: int = 0
 
     # ================================================================== #
     #  Gymnasium API                                                       #
@@ -138,6 +150,10 @@ class RobotNavEnv(gym.Env):
         self.step_count = 0
         self.spin_count = 0
         self.trajectory = [self.pos.copy()]
+        self._v_prev = np.zeros(1, dtype=np.float32)
+        self._w_prev = np.zeros(1, dtype=np.float32)
+        self.near_count = 0
+        self.idle_count = 0
 
         self.d0 = float(np.linalg.norm(self.pos - self.goal_pos))
         self.d_min = self.d0
@@ -188,6 +204,8 @@ class RobotNavEnv(gym.Env):
 
         # ── Observation ───────────────────────────────────────────────
         obs = self._get_obs()
+        if WAFFLE_V2:          # suýt chạm đo trên độ gần LiDAR của quan sát vừa dựng (cả bước cuối)
+            self.near_count += int(waffle_near_miss(np, self._last_proximity[None, :])[0])
 
         # ── Info dict (consumed by NEAT evaluator & Novelty module) ───
         info: dict[str, Any] = {
@@ -204,6 +222,9 @@ class RobotNavEnv(gym.Env):
         if self._geo is not None:
             info["g0"] = self.g0          # khoảng cách theo đường đi lúc xuất phát
             info["g_min"] = self.g_min    # nhỏ nhất đạt được trong lượt
+        if WAFFLE_V2:
+            info["near_steps"] = self.near_count
+            info["idle_steps"] = self.idle_count
 
         # Reward is unused — NEAT evaluates fitness *after* the episode
         reward = 0.0
@@ -223,6 +244,8 @@ class RobotNavEnv(gym.Env):
         """Một bước Waffle bằng kinematics.waffle_step với lô 1 lượt; trả cờ va chạm ở tư thế mới."""
         a32 = np.asarray(action, dtype=np.float32).reshape(1, 2)
         th32 = np.array([self.theta], dtype=np.float32)          # bước 1: float32 của hướng xuất phát
+        if WAFFLE_V2:
+            return self._move_waffle_v2(a32, th32)
         xn, yn, th, spin = waffle_step(np, np.cos, np.sin, np.array([self.pos[0]]), np.array([self.pos[1]]),
                                        th32, a32)
         if spin[0]:
@@ -231,6 +254,29 @@ class RobotNavEnv(gym.Env):
         self.theta = th[0]                                       # np.float32 như robot cũ
         self.trajectory.append(self.pos.copy())
         return check_collision(self.body_center(), self.segments, COLL_RADIUS)
+
+    def _move_waffle_v2(self, a32, th32) -> bool:
+        """Bản 2: như _move_waffle, giữ (v, w) thật của bước; va chạm = đĩa pha thô (COLL_RADIUS) rồi thân chữ nhật."""
+        xn, yn, th, spin, v, w = waffle_step_vw(np, np.cos, np.sin, np.array([self.pos[0]]), np.array([self.pos[1]]),
+                                                th32, a32)
+        if spin[0]:
+            self.spin_count += 1
+        self.idle_count += int(waffle_idle(np, v)[0])            # đứng yên: |v thật| < 0,02 m/s (mọi bước 1..T)
+        self.pos = np.array([xn[0], yn[0]])
+        self.theta = th[0]
+        self.trajectory.append(self.pos.copy())
+        self._v_prev, self._w_prev = v, w
+        return self.body_collides_v2()
+
+    def body_collides_v2(self) -> bool:
+        """Bản 2: va chạm của thân chữ nhật ở tư thế hiện tại: đĩa pha thô (COLL_RADIUS ở tâm thân) rồi, chỉ khi đĩa
+        chạm, waffle_body_hits (cùng hàm với BodyCenterGeometry của đường theo lô)."""
+        t = float(self.theta)                                    # như body_center()
+        c, s = np.cos(t), np.sin(t)
+        center = np.array([self.pos[0] - BODY_OFFSET * c, self.pos[1] - BODY_OFFSET * s])
+        if not check_collision(center, self.segments, COLL_RADIUS):
+            return False
+        return bool(waffle_body_hits(center[0:1], center[1:2], np.array([c]), np.array([s]), self.segments)[0])
 
     def render(self) -> np.ndarray | None:
         if self.render_mode is None:
@@ -287,4 +333,6 @@ class RobotNavEnv(gym.Env):
             proximity,
             np.array([rho, sin_phi, cos_phi], dtype=np.float32),
         ])
+        if WAFFLE_V2:          # (v / 0,26; w / 1,82) thật của bước trước
+            obs = np.concatenate([obs, waffle_vw_obs(np, self._v_prev, self._w_prev)[0]])
         return obs.astype(np.float32)

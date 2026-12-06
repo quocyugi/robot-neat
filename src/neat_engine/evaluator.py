@@ -24,16 +24,28 @@ from typing import Any
 
 import numpy as np
 
-from src.env.kinematics import MAX_STEPS
+from src.env.kinematics import (MAX_STEPS, WAFFLE_V2, WAFFLE_V2_F_OFFSET, WAFFLE_V2_W_COLLISION, WAFFLE_V2_W_IDLE,
+                                 WAFFLE_V2_W_NEAR, WAFFLE_V2_W_TIMEOUT)
 
 
 # ── Fitness weights (Decision #8) ────────────────────────────────────────
 W_PROGRESS: float = 1.0
 W_GOAL: float = 10.0
 W_TIME: float = 5.0
-W_COLLISION: float = 2.0
+# Waffle bản 2 (NEAT_WAFFLE_V2=1): phạt va chạm 8 (bản cũ 2) và phạt suýt chạm 5 x near_steps / max_steps; đổi được
+# bằng NEAT_V2_COLL / NEAT_V2_NEAR, thêm phạt hết giờ NEAT_V2_TIMEOUT và phạt đứng yên NEAT_V2_IDLE x idle_steps /
+# max_steps (mặc định 0: không phạt), xem src/env/kinematics.py
+W_COLLISION: float = WAFFLE_V2_W_COLLISION if WAFFLE_V2 else 2.0
+W_NEAR: float = WAFFLE_V2_W_NEAR if WAFFLE_V2 else 0.0
+W_TIMEOUT: float = WAFFLE_V2_W_TIMEOUT if WAFFLE_V2 else 0.0
+W_IDLE: float = WAFFLE_V2_W_IDLE if WAFFLE_V2 else 0.0
 W_SPIN: float = 1.0
-F_OFFSET: float = 3.0       # ensures F > 0 for neat-python
+# ensures F > 0 for neat-python. Bản cũ: 3 = W_COLLISION + W_SPIN (tổng mọi mức phạt), nên sàn 0,01 không bao giờ cắt
+# fitness. Bản 2 giữ đúng quy tắc đó: 14 = 8 + 1 + 5; với 3, mọi lượt va chạm có tiến độ geodesic < 0,5 đều bị cắt về
+# 0,01 (mất phân biệt giữa các lượt va chạm, phạt 8 chỉ còn hiệu lực một phần). Chọn lọc của NEAT / GA và chọn champion
+# không phụ thuộc hằng cộng thêm, nên đổi hằng này chỉ bỏ phần bị sàn cắt. Bản 2 đọc hằng này từ NEAT_V2_OFFSET
+# (mặc định 14); giữ quy tắc thì đặt >= max(phạt va chạm, phạt hết giờ) + 1 + phạt suýt chạm + phạt đứng yên.
+F_OFFSET: float = WAFFLE_V2_F_OFFSET if WAFFLE_V2 else 3.0
 W_PROGRESS_GEO: float = 10.0  # trọng số tiến độ khi đo theo đường đi thật (L26)
 
 PROGRESS_MODES = ("geodesic", "euclid", "auto")
@@ -96,6 +108,13 @@ def compute_episode_fitness(
         - w4 * is_col
         - w5 * spin_penalty
     )
+    if WAFFLE_V2:      # phạt suýt chạm (số bước 1..T có khoảng hở thân < 0,10 m, xem kinematics.waffle_near_miss)
+        f_raw = f_raw - W_NEAR * (info["near_steps"] / max_steps)
+        if W_TIMEOUT:  # phạt hết giờ: lượt kết thúc vì đủ max_steps bước mà không tới đích, không va chạm
+            is_timeout = float(not is_goal and not is_col and steps >= max_steps)
+            f_raw = f_raw - W_TIMEOUT * is_timeout
+        if W_IDLE:     # phạt đứng yên: số bước 1..T có |v thật| < 0,02 m/s (kinematics.waffle_idle)
+            f_raw = f_raw - W_IDLE * (info["idle_steps"] / max_steps)
 
     # 5. Offset to guarantee positivity
     return max(f_raw + F_OFFSET, 0.01)

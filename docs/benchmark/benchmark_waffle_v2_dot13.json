@@ -1,0 +1,1922 @@
+{
+ "mo_ta": "Đợt 13, BARN 2D, robot Waffle bản 2, chỉ học BARN (P1), fitness B; 5 thuật toán",
+ "sang_loc_seed_0_2": {
+  "NEAT khởi đầu cỡ GA": {
+   "ma_trong_lenh": "N5",
+   "val": {
+    "complete": true,
+    "missing_seeds": [],
+    "c1_bad_seeds": [],
+    "co_che_bad_seeds": [],
+    "mean_val_sr": {
+     "points": 80.66666666666667,
+     "exact": "242/3"
+    },
+    "mean_train_sr": {
+     "points": 85.11111111111111,
+     "exact": "766/9"
+    },
+    "poor_seeds": 0,
+    "c2_count": 3,
+    "mean_A": {
+     "points": 11.333333333333334,
+     "exact": "34/3"
+    },
+    "eligible": true,
+    "c2_count_alt": 3,
+    "mean_A_alt": {
+     "points": 12.0,
+     "exact": "12/1"
+    },
+    "eligible_alt": true
+   },
+   "t100": {
+    "n_seeds": 3,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "SR": 76.0,
+    "SR_sd": 6.082762530298219,
+    "SR_min": 72.0,
+    "SR_max": 83.0,
+    "CR": 24.0,
+    "TC": 24.0,
+    "timeout": 0.0,
+    "SPL": 70.5463950199238,
+    "MTT_pooled": 42.67,
+    "SR_test_barn": 80.66666666666667,
+    "SR_test_barn2": 71.33333333333333,
+    "lehman": "0/6",
+    "val_sr": 80.66666666666667,
+    "train_sr": 85.11,
+    "poor_seeds": 0,
+    "minutes": 39.1,
+    "check_vs_results": true,
+    "max_species": {
+     "0": 1,
+     "1": 1,
+     "2": 1
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "0": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 83,
+      "SR": 83.0,
+      "CR": 17.0,
+      "TC": 17,
+      "timeout": 0.0,
+      "SPL": 74.53739594087571,
+      "steps_success": 36498,
+      "n_success": 83,
+      "MTT": 43.97,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 46,
+       "SR": 92.0,
+       "CR": 8.0,
+       "TC": 4,
+       "timeout": 0.0,
+       "SPL": 83.54134162352184,
+       "steps_success": 19892,
+       "n_success": 46,
+       "MTT": 43.24
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 65.53345025822958,
+       "steps_success": 16606,
+       "n_success": 37,
+       "MTT": 44.88
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 88.0,
+     "train_sr": 87.33,
+     "poor": false,
+     "job_minutes": 41.4,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "1": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 73,
+      "SR": 73.0,
+      "CR": 27.0,
+      "TC": 27,
+      "timeout": 0.0,
+      "SPL": 69.77785742042364,
+      "steps_success": 29749,
+      "n_success": 73,
+      "MTT": 40.75,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 70.34782991544256,
+       "steps_success": 15148,
+       "n_success": 37,
+       "MTT": 40.94
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 69.20788492540471,
+       "steps_success": 14601,
+       "n_success": 36,
+       "MTT": 40.56
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 78.0,
+     "train_sr": 85.33,
+     "poor": false,
+     "job_minutes": 39.3,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "2": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 72,
+      "SR": 72.0,
+      "CR": 28.0,
+      "TC": 28,
+      "timeout": 0.0,
+      "SPL": 67.32393169847207,
+      "steps_success": 31033,
+      "n_success": 72,
+      "MTT": 43.1,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 38,
+       "SR": 76.0,
+       "CR": 24.0,
+       "TC": 12,
+       "timeout": 0.0,
+       "SPL": 70.69846415483195,
+       "steps_success": 16592,
+       "n_success": 38,
+       "MTT": 43.66
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 34,
+       "SR": 68.0,
+       "CR": 32.0,
+       "TC": 16,
+       "timeout": 0.0,
+       "SPL": 63.94939924211219,
+       "steps_success": 14441,
+       "n_success": 34,
+       "MTT": 42.47
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 76.0,
+     "train_sr": 82.67,
+     "poor": false,
+     "job_minutes": 36.6,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   }
+  },
+  "NEAT khởi đầu cỡ GA + xen kẽ pha": {
+   "ma_trong_lenh": "N6",
+   "val": {
+    "complete": true,
+    "missing_seeds": [],
+    "c1_bad_seeds": [],
+    "co_che_bad_seeds": [],
+    "mean_val_sr": {
+     "points": 78.66666666666667,
+     "exact": "236/3"
+    },
+    "mean_train_sr": {
+     "points": 81.77777777777777,
+     "exact": "736/9"
+    },
+    "poor_seeds": 0,
+    "c2_count": 2,
+    "mean_A": {
+     "points": 2.0,
+     "exact": "2/1"
+    },
+    "eligible": true,
+    "c2_count_alt": 2,
+    "mean_A_alt": {
+     "points": 2.0,
+     "exact": "2/1"
+    },
+    "eligible_alt": true
+   },
+   "t100": {
+    "n_seeds": 3,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "SR": 76.0,
+    "SR_sd": 1.0,
+    "SR_min": 75.0,
+    "SR_max": 77.0,
+    "CR": 24.0,
+    "TC": 24.0,
+    "timeout": 0.0,
+    "SPL": 71.57128838846988,
+    "MTT_pooled": 40.72,
+    "SR_test_barn": 76.0,
+    "SR_test_barn2": 76.0,
+    "lehman": "0/6",
+    "val_sr": 78.66666666666667,
+    "train_sr": 81.78,
+    "poor_seeds": 0,
+    "minutes": 35.166666666666664,
+    "check_vs_results": true,
+    "max_species": {
+     "0": 1,
+     "1": 1,
+     "2": 1
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "0": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 76,
+      "SR": 76.0,
+      "CR": 24.0,
+      "TC": 24,
+      "timeout": 0.0,
+      "SPL": 70.2735477834855,
+      "steps_success": 33521,
+      "n_success": 76,
+      "MTT": 44.11,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 40,
+       "SR": 80.0,
+       "CR": 20.0,
+       "TC": 10,
+       "timeout": 0.0,
+       "SPL": 74.35212267771327,
+       "steps_success": 17443,
+       "n_success": 40,
+       "MTT": 43.61
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 66.19497288925773,
+       "steps_success": 16078,
+       "n_success": 36,
+       "MTT": 44.66
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 82.0,
+     "train_sr": 84.0,
+     "poor": false,
+     "job_minutes": 33.8,
+     "champion_generation": 120,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "1": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 77,
+      "SR": 77.0,
+      "CR": 23.0,
+      "TC": 23,
+      "timeout": 0.0,
+      "SPL": 72.38023173055122,
+      "steps_success": 30177,
+      "n_success": 77,
+      "MTT": 39.19,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 69.83467697412668,
+       "steps_success": 14383,
+       "n_success": 37,
+       "MTT": 38.87
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 40,
+       "SR": 80.0,
+       "CR": 20.0,
+       "TC": 10,
+       "timeout": 0.0,
+       "SPL": 74.92578648697575,
+       "steps_success": 15794,
+       "n_success": 40,
+       "MTT": 39.48
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 78.0,
+     "train_sr": 82.67,
+     "poor": false,
+     "job_minutes": 36.0,
+     "champion_generation": 140,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "2": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 75,
+      "SR": 75.0,
+      "CR": 25.0,
+      "TC": 25,
+      "timeout": 0.0,
+      "SPL": 72.06008565137292,
+      "steps_success": 29144,
+      "n_success": 75,
+      "MTT": 38.86,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 70.95210815184207,
+       "steps_success": 14393,
+       "n_success": 37,
+       "MTT": 38.9
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 38,
+       "SR": 76.0,
+       "CR": 24.0,
+       "TC": 12,
+       "timeout": 0.0,
+       "SPL": 73.16806315090375,
+       "steps_success": 14751,
+       "n_success": 38,
+       "MTT": 38.82
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 76.0,
+     "train_sr": 78.67,
+     "poor": false,
+     "job_minutes": 35.7,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   }
+  },
+  "NEAT + trọng số kiểu GA": {
+   "ma_trong_lenh": "N1",
+   "val": {
+    "complete": true,
+    "missing_seeds": [],
+    "c1_bad_seeds": [],
+    "co_che_bad_seeds": [],
+    "mean_val_sr": {
+     "points": 71.33333333333333,
+     "exact": "214/3"
+    },
+    "mean_train_sr": {
+     "points": 72.22222222222223,
+     "exact": "650/9"
+    },
+    "poor_seeds": 0,
+    "c2_count": 3,
+    "mean_A": {
+     "points": 49.333333333333336,
+     "exact": "148/3"
+    },
+    "eligible": true,
+    "c2_count_alt": 3,
+    "mean_A_alt": {
+     "points": 44.666666666666664,
+     "exact": "134/3"
+    },
+    "eligible_alt": true
+   },
+   "t100": {
+    "n_seeds": 3,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "SR": 63.333333333333336,
+    "SR_sd": 10.115993936995679,
+    "SR_min": 57.0,
+    "SR_max": 75.0,
+    "CR": 35.333333333333336,
+    "TC": 35.333333333333336,
+    "timeout": 1.3333333333333333,
+    "SPL": 57.467798106487415,
+    "MTT_pooled": 51.87,
+    "SR_test_barn": 62.666666666666664,
+    "SR_test_barn2": 64.0,
+    "lehman": "0/6",
+    "val_sr": 71.33333333333333,
+    "train_sr": 72.22333333333334,
+    "poor_seeds": 0,
+    "minutes": 29.433333333333334,
+    "check_vs_results": true,
+    "max_species": {
+     "0": 1,
+     "1": 1,
+     "2": 1
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "0": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 58,
+      "SR": 58.0,
+      "CR": 40.0,
+      "TC": 40,
+      "timeout": 2.0,
+      "SPL": 56.85292302528354,
+      "steps_success": 21012,
+      "n_success": 58,
+      "MTT": 36.23,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 29,
+       "SR": 58.0,
+       "CR": 40.0,
+       "TC": 20,
+       "timeout": 2.0,
+       "SPL": 56.91189730351354,
+       "steps_success": 10512,
+       "n_success": 29,
+       "MTT": 36.25
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 29,
+       "SR": 58.0,
+       "CR": 40.0,
+       "TC": 20,
+       "timeout": 2.0,
+       "SPL": 56.793948747053534,
+       "steps_success": 10500,
+       "n_success": 29,
+       "MTT": 36.21
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 66.0,
+     "train_sr": 64.67,
+     "poor": false,
+     "job_minutes": 26.6,
+     "champion_generation": 140,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "1": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 57,
+      "SR": 57.0,
+      "CR": 41.0,
+      "TC": 41,
+      "timeout": 2.0,
+      "SPL": 55.320297217751296,
+      "steps_success": 22567,
+      "n_success": 57,
+      "MTT": 39.59,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 26,
+       "SR": 52.0,
+       "CR": 46.0,
+       "TC": 23,
+       "timeout": 2.0,
+       "SPL": 50.392095896513226,
+       "steps_success": 10331,
+       "n_success": 26,
+       "MTT": 39.73
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 31,
+       "SR": 62.0,
+       "CR": 36.0,
+       "TC": 18,
+       "timeout": 2.0,
+       "SPL": 60.24849853898935,
+       "steps_success": 12236,
+       "n_success": 31,
+       "MTT": 39.47
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 68.0,
+     "train_sr": 67.33,
+     "poor": false,
+     "job_minutes": 27.9,
+     "champion_generation": 90,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "2": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 75,
+      "SR": 75.0,
+      "CR": 25.0,
+      "TC": 25,
+      "timeout": 0.0,
+      "SPL": 60.23017407642742,
+      "steps_success": 54970,
+      "n_success": 75,
+      "MTT": 73.29,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 39,
+       "SR": 78.0,
+       "CR": 22.0,
+       "TC": 11,
+       "timeout": 0.0,
+       "SPL": 62.94193199459612,
+       "steps_success": 28448,
+       "n_success": 39,
+       "MTT": 72.94
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 57.518416158258724,
+       "steps_success": 26522,
+       "n_success": 36,
+       "MTT": 73.67
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 80.0,
+     "train_sr": 84.67,
+     "poor": false,
+     "job_minutes": 33.8,
+     "champion_generation": 70,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   }
+  },
+  "NEAT + trọng số kiểu GA + xen kẽ pha": {
+   "ma_trong_lenh": "N3",
+   "val": {
+    "complete": true,
+    "missing_seeds": [],
+    "c1_bad_seeds": [],
+    "co_che_bad_seeds": [],
+    "mean_val_sr": {
+     "points": 82.0,
+     "exact": "82/1"
+    },
+    "mean_train_sr": {
+     "points": 80.88888888888889,
+     "exact": "728/9"
+    },
+    "poor_seeds": 0,
+    "c2_count": 3,
+    "mean_A": {
+     "points": 82.0,
+     "exact": "82/1"
+    },
+    "eligible": true,
+    "c2_count_alt": 3,
+    "mean_A_alt": {
+     "points": 82.0,
+     "exact": "82/1"
+    },
+    "eligible_alt": true
+   },
+   "t100": {
+    "n_seeds": 3,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "SR": 72.66666666666667,
+    "SR_sd": 2.0816659994661326,
+    "SR_min": 71.0,
+    "SR_max": 75.0,
+    "CR": 27.333333333333332,
+    "TC": 27.333333333333332,
+    "timeout": 0.0,
+    "SPL": 62.30083120795192,
+    "MTT_pooled": 46.56,
+    "SR_test_barn": 78.66666666666667,
+    "SR_test_barn2": 66.66666666666667,
+    "lehman": "0/6",
+    "val_sr": 82.0,
+    "train_sr": 80.88666666666667,
+    "poor_seeds": 0,
+    "minutes": 31.099999999999998,
+    "check_vs_results": true,
+    "max_species": {
+     "0": 1,
+     "1": 1,
+     "2": 1
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "0": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 72,
+      "SR": 72.0,
+      "CR": 28.0,
+      "TC": 28,
+      "timeout": 0.0,
+      "SPL": 61.412587722721334,
+      "steps_success": 32413,
+      "n_success": 72,
+      "MTT": 45.02,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 63.43451022767183,
+       "steps_success": 16615,
+       "n_success": 37,
+       "MTT": 44.91
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 35,
+       "SR": 70.0,
+       "CR": 30.0,
+       "TC": 15,
+       "timeout": 0.0,
+       "SPL": 59.39066521777086,
+       "steps_success": 15798,
+       "n_success": 35,
+       "MTT": 45.14
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 80.0,
+     "train_sr": 85.33,
+     "poor": false,
+     "job_minutes": 29.2,
+     "champion_generation": 140,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "1": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 71,
+      "SR": 71.0,
+      "CR": 29.0,
+      "TC": 29,
+      "timeout": 0.0,
+      "SPL": 65.51437076077427,
+      "steps_success": 29436,
+      "n_success": 71,
+      "MTT": 41.46,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 42,
+       "SR": 84.0,
+       "CR": 16.0,
+       "TC": 8,
+       "timeout": 0.0,
+       "SPL": 76.19917453286878,
+       "steps_success": 17866,
+       "n_success": 42,
+       "MTT": 42.54
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 29,
+       "SR": 58.0,
+       "CR": 42.0,
+       "TC": 21,
+       "timeout": 0.0,
+       "SPL": 54.829566988679744,
+       "steps_success": 11570,
+       "n_success": 29,
+       "MTT": 39.9
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 86.0,
+     "train_sr": 79.33,
+     "poor": false,
+     "job_minutes": 31.9,
+     "champion_generation": 110,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "2": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 75,
+      "SR": 75.0,
+      "CR": 25.0,
+      "TC": 25,
+      "timeout": 0.0,
+      "SPL": 59.975535140360186,
+      "steps_success": 39645,
+      "n_success": 75,
+      "MTT": 52.86,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 39,
+       "SR": 78.0,
+       "CR": 22.0,
+       "TC": 11,
+       "timeout": 0.0,
+       "SPL": 61.97720679617678,
+       "steps_success": 20780,
+       "n_success": 39,
+       "MTT": 53.28
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 57.97386348454361,
+       "steps_success": 18865,
+       "n_success": 36,
+       "MTT": 52.4
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 80.0,
+     "train_sr": 78.0,
+     "poor": false,
+     "job_minutes": 32.2,
+     "champion_generation": 130,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   }
+  },
+  "GA B1 σ 0,01": {
+   "ma_trong_lenh": "ga_b1 --ga-sigma 0.01",
+   "val": {
+    "complete": true,
+    "missing_seeds": [],
+    "c1_bad_seeds": [],
+    "co_che_bad_seeds": [],
+    "mean_val_sr": {
+     "points": 84.0,
+     "exact": "84/1"
+    },
+    "mean_train_sr": {
+     "points": 85.11111111111111,
+     "exact": "766/9"
+    },
+    "poor_seeds": 0,
+    "sigma_in_summary_ok": true
+   },
+   "t100": {
+    "n_seeds": 3,
+    "seeds": [
+     0,
+     1,
+     2
+    ],
+    "SR": 76.66666666666667,
+    "SR_sd": 7.571877794400365,
+    "SR_min": 68.0,
+    "SR_max": 82.0,
+    "CR": 23.0,
+    "TC": 23.0,
+    "timeout": 0.3333333333333333,
+    "SPL": 68.77079712510677,
+    "MTT_pooled": 45.98,
+    "SR_test_barn": 78.66666666666667,
+    "SR_test_barn2": 74.66666666666667,
+    "lehman": "0/6",
+    "val_sr": 84.0,
+    "train_sr": 85.11333333333333,
+    "poor_seeds": 0,
+    "minutes": 31.633333333333336,
+    "check_vs_results": true,
+    "max_species": {
+     "0": null,
+     "1": null,
+     "2": null
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "0": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 68,
+      "SR": 68.0,
+      "CR": 32.0,
+      "TC": 32,
+      "timeout": 0.0,
+      "SPL": 65.59317573251319,
+      "steps_success": 26404,
+      "n_success": 68,
+      "MTT": 38.83,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 71.16607976893218,
+       "steps_success": 14489,
+       "n_success": 37,
+       "MTT": 39.16
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 31,
+       "SR": 62.0,
+       "CR": 38.0,
+       "TC": 19,
+       "timeout": 0.0,
+       "SPL": 60.0202716960942,
+       "steps_success": 11915,
+       "n_success": 31,
+       "MTT": 38.44
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 74.0,
+     "train_sr": 80.0,
+     "poor": false,
+     "job_minutes": 29.4,
+     "champion_generation": 140,
+     "mutation_power": 0.01,
+     "max_species": null,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "1": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 80,
+      "SR": 80.0,
+      "CR": 20.0,
+      "TC": 20,
+      "timeout": 0.0,
+      "SPL": 75.24385998062652,
+      "steps_success": 33137,
+      "n_success": 80,
+      "MTT": 41.42,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 40,
+       "SR": 80.0,
+       "CR": 20.0,
+       "TC": 10,
+       "timeout": 0.0,
+       "SPL": 75.6860097601318,
+       "steps_success": 16382,
+       "n_success": 40,
+       "MTT": 40.95
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 40,
+       "SR": 80.0,
+       "CR": 20.0,
+       "TC": 10,
+       "timeout": 0.0,
+       "SPL": 74.80171020112124,
+       "steps_success": 16755,
+       "n_success": 40,
+       "MTT": 41.89
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 90.0,
+     "train_sr": 88.67,
+     "poor": false,
+     "job_minutes": 31.3,
+     "champion_generation": 90,
+     "mutation_power": 0.01,
+     "max_species": null,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "2": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 82,
+      "SR": 82.0,
+      "CR": 17.0,
+      "TC": 17,
+      "timeout": 1.0,
+      "SPL": 65.4753556621806,
+      "steps_success": 46212,
+      "n_success": 82,
+      "MTT": 56.36,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 41,
+       "SR": 82.0,
+       "CR": 16.0,
+       "TC": 8,
+       "timeout": 2.0,
+       "SPL": 65.93456139850258,
+       "steps_success": 22865,
+       "n_success": 41,
+       "MTT": 55.77
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 41,
+       "SR": 82.0,
+       "CR": 18.0,
+       "TC": 9,
+       "timeout": 0.0,
+       "SPL": 65.01614992585863,
+       "steps_success": 23347,
+       "n_success": 41,
+       "MTT": 56.94
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 88.0,
+     "train_sr": 86.67,
+     "poor": false,
+     "job_minutes": 34.2,
+     "champion_generation": 150,
+     "mutation_power": 0.01,
+     "max_species": null,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   }
+  }
+ },
+ "xac_nhan_seed_10_19": {
+  "NEAT + trọng số kiểu GA + xen kẽ pha": {
+   "t100": {
+    "n_seeds": 10,
+    "seeds": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "SR": 70.7,
+    "SR_sd": 6.254775952999613,
+    "SR_min": 59.0,
+    "SR_max": 81.0,
+    "CR": 28.3,
+    "TC": 28.3,
+    "timeout": 1.0,
+    "SPL": 60.59513172181836,
+    "MTT_pooled": 46.16,
+    "SR_test_barn": 74.8,
+    "SR_test_barn2": 66.6,
+    "lehman": "0/20",
+    "val_sr": 76.8,
+    "train_sr": 75.933,
+    "poor_seeds": 2,
+    "minutes": 32.260000000000005,
+    "check_vs_results": true,
+    "max_species": {
+     "10": 1,
+     "11": 1,
+     "12": 1,
+     "13": 1,
+     "14": 1,
+     "15": 1,
+     "16": 1,
+     "17": 1,
+     "18": 1,
+     "19": 1
+    },
+    "missing_seeds": []
+   },
+   "theo_seed": {
+    "10": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 70,
+      "SR": 70.0,
+      "CR": 30.0,
+      "TC": 30,
+      "timeout": 0.0,
+      "SPL": 61.26445338515409,
+      "steps_success": 30763,
+      "n_success": 70,
+      "MTT": 43.95,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 62.925642866756796,
+       "steps_success": 15896,
+       "n_success": 36,
+       "MTT": 44.16
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 34,
+       "SR": 68.0,
+       "CR": 32.0,
+       "TC": 16,
+       "timeout": 0.0,
+       "SPL": 59.60326390355138,
+       "steps_success": 14867,
+       "n_success": 34,
+       "MTT": 43.73
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 74.0,
+     "train_sr": 76.0,
+     "poor": false,
+     "job_minutes": 30.0,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "11": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 73,
+      "SR": 73.0,
+      "CR": 25.0,
+      "TC": 25,
+      "timeout": 2.0,
+      "SPL": 57.40984890040388,
+      "steps_success": 35906,
+      "n_success": 73,
+      "MTT": 49.19,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 39,
+       "SR": 78.0,
+       "CR": 20.0,
+       "TC": 10,
+       "timeout": 2.0,
+       "SPL": 61.547312583340975,
+       "steps_success": 19076,
+       "n_success": 39,
+       "MTT": 48.91
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 34,
+       "SR": 68.0,
+       "CR": 30.0,
+       "TC": 15,
+       "timeout": 2.0,
+       "SPL": 53.27238521746677,
+       "steps_success": 16830,
+       "n_success": 34,
+       "MTT": 49.5
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 82.0,
+     "train_sr": 84.67,
+     "poor": false,
+     "job_minutes": 32.7,
+     "champion_generation": 120,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "12": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 81,
+      "SR": 81.0,
+      "CR": 19.0,
+      "TC": 19,
+      "timeout": 0.0,
+      "SPL": 66.80137328195792,
+      "steps_success": 37108,
+      "n_success": 81,
+      "MTT": 45.81,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 45,
+       "SR": 90.0,
+       "CR": 10.0,
+       "TC": 5,
+       "timeout": 0.0,
+       "SPL": 73.99692554192659,
+       "steps_success": 20718,
+       "n_success": 45,
+       "MTT": 46.04
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 36,
+       "SR": 72.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 0.0,
+       "SPL": 59.60582102198925,
+       "steps_success": 16390,
+       "n_success": 36,
+       "MTT": 45.53
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 78.0,
+     "train_sr": 83.33,
+     "poor": false,
+     "job_minutes": 31.2,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "13": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 59,
+      "SR": 59.0,
+      "CR": 38.0,
+      "TC": 38,
+      "timeout": 3.0,
+      "SPL": 58.74894011028836,
+      "steps_success": 20126,
+      "n_success": 59,
+      "MTT": 34.11,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 29,
+       "SR": 58.0,
+       "CR": 40.0,
+       "TC": 20,
+       "timeout": 2.0,
+       "SPL": 57.78475597688035,
+       "steps_success": 9991,
+       "n_success": 29,
+       "MTT": 34.45
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 30,
+       "SR": 60.0,
+       "CR": 36.0,
+       "TC": 18,
+       "timeout": 4.0,
+       "SPL": 59.71312424369636,
+       "steps_success": 10135,
+       "n_success": 30,
+       "MTT": 33.78
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 68.0,
+     "train_sr": 64.0,
+     "poor": true,
+     "job_minutes": 30.6,
+     "champion_generation": 100,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "14": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 63,
+      "SR": 63.0,
+      "CR": 37.0,
+      "TC": 37,
+      "timeout": 0.0,
+      "SPL": 47.86498680213259,
+      "steps_success": 34565,
+      "n_success": 63,
+      "MTT": 54.87,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 31,
+       "SR": 62.0,
+       "CR": 38.0,
+       "TC": 19,
+       "timeout": 0.0,
+       "SPL": 46.67776960821213,
+       "steps_success": 17268,
+       "n_success": 31,
+       "MTT": 55.7
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 32,
+       "SR": 64.0,
+       "CR": 36.0,
+       "TC": 18,
+       "timeout": 0.0,
+       "SPL": 49.05220399605305,
+       "steps_success": 17297,
+       "n_success": 32,
+       "MTT": 54.05
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 78.0,
+     "train_sr": 70.0,
+     "poor": false,
+     "job_minutes": 30.9,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "15": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 72,
+      "SR": 72.0,
+      "CR": 28.0,
+      "TC": 28,
+      "timeout": 0.0,
+      "SPL": 57.05561152904628,
+      "steps_success": 35499,
+      "n_success": 72,
+      "MTT": 49.3,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 39,
+       "SR": 78.0,
+       "CR": 22.0,
+       "TC": 11,
+       "timeout": 0.0,
+       "SPL": 61.714187430629615,
+       "steps_success": 19321,
+       "n_success": 39,
+       "MTT": 49.54
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 33,
+       "SR": 66.0,
+       "CR": 34.0,
+       "TC": 17,
+       "timeout": 0.0,
+       "SPL": 52.39703562746294,
+       "steps_success": 16178,
+       "n_success": 33,
+       "MTT": 49.02
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 76.0,
+     "train_sr": 81.33,
+     "poor": false,
+     "job_minutes": 33.0,
+     "champion_generation": 100,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "16": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 69,
+      "SR": 69.0,
+      "CR": 31.0,
+      "TC": 31,
+      "timeout": 0.0,
+      "SPL": 65.07862155530076,
+      "steps_success": 27145,
+      "n_success": 69,
+      "MTT": 39.34,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 38,
+       "SR": 76.0,
+       "CR": 24.0,
+       "TC": 12,
+       "timeout": 0.0,
+       "SPL": 71.3158148712074,
+       "steps_success": 15127,
+       "n_success": 38,
+       "MTT": 39.81
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 31,
+       "SR": 62.0,
+       "CR": 38.0,
+       "TC": 19,
+       "timeout": 0.0,
+       "SPL": 58.84142823939413,
+       "steps_success": 12018,
+       "n_success": 31,
+       "MTT": 38.77
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 76.0,
+     "train_sr": 75.33,
+     "poor": false,
+     "job_minutes": 32.2,
+     "champion_generation": 150,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "17": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 70,
+      "SR": 70.0,
+      "CR": 26.0,
+      "TC": 26,
+      "timeout": 4.0,
+      "SPL": 68.11828810642196,
+      "steps_success": 27246,
+      "n_success": 70,
+      "MTT": 38.92,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 24.0,
+       "TC": 12,
+       "timeout": 2.0,
+       "SPL": 71.74996908418416,
+       "steps_success": 14455,
+       "n_success": 37,
+       "MTT": 39.07
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 33,
+       "SR": 66.0,
+       "CR": 28.0,
+       "TC": 14,
+       "timeout": 6.0,
+       "SPL": 64.48660712865974,
+       "steps_success": 12791,
+       "n_success": 33,
+       "MTT": 38.76
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 70.0,
+     "train_sr": 62.67,
+     "poor": true,
+     "job_minutes": 30.4,
+     "champion_generation": 70,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "18": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 74,
+      "SR": 74.0,
+      "CR": 25.0,
+      "TC": 25,
+      "timeout": 1.0,
+      "SPL": 55.70306913345896,
+      "steps_success": 45021,
+      "n_success": 74,
+      "MTT": 60.84,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 24.0,
+       "TC": 12,
+       "timeout": 2.0,
+       "SPL": 55.96793299728922,
+       "steps_success": 22404,
+       "n_success": 37,
+       "MTT": 60.55
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 37,
+       "SR": 74.0,
+       "CR": 26.0,
+       "TC": 13,
+       "timeout": 0.0,
+       "SPL": 55.43820526962868,
+       "steps_success": 22617,
+       "n_success": 37,
+       "MTT": 61.13
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 82.0,
+     "train_sr": 83.33,
+     "poor": false,
+     "job_minutes": 38.7,
+     "champion_generation": 110,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    },
+    "19": {
+     "missing": false,
+     "t100": {
+      "n": 100,
+      "success": 76,
+      "SR": 76.0,
+      "CR": 24.0,
+      "TC": 24,
+      "timeout": 0.0,
+      "SPL": 67.90612441401876,
+      "steps_success": 32965,
+      "n_success": 76,
+      "MTT": 43.38,
+      "check_vs_results": true
+     },
+     "per_set": {
+      "test_barn": {
+       "n": 50,
+       "success": 43,
+       "SR": 86.0,
+       "CR": 14.0,
+       "TC": 7,
+       "timeout": 0.0,
+       "SPL": 75.87631965507605,
+       "steps_success": 18942,
+       "n_success": 43,
+       "MTT": 44.05
+      },
+      "test_barn2": {
+       "n": 50,
+       "success": 33,
+       "SR": 66.0,
+       "CR": 34.0,
+       "TC": 17,
+       "timeout": 0.0,
+       "SPL": 59.935929172961465,
+       "steps_success": 14023,
+       "n_success": 33,
+       "MTT": 42.49
+      }
+     },
+     "lehman": {
+      "n": 2,
+      "success": 0
+     },
+     "val_sr": 84.0,
+     "train_sr": 78.67,
+     "poor": false,
+     "job_minutes": 32.9,
+     "champion_generation": 140,
+     "mutation_power": null,
+     "max_species": 1,
+     "job_ma": {
+      "code_sha256": "f20020f3ad45954b5c279e1a28694fb27f10c8329a4109ecbb3aaa72a41ebd3e",
+      "code_files": 69,
+      "script_sha256": "18c167e171e48540112935f0a69d9af083058fbad6d2a8ab7c297220493ad360",
+      "python": "C:\\Users\\PC-GAM~1\\Desktop\\MNTNHT~1\\ROBOT-~1\\VENV~1\\Scripts\\python.exe"
+     }
+    }
+   },
+   "cau_truc": {
+    "n": 10,
+    "bad_seeds": [],
+    "quy_uoc": "innovation",
+    "c2_share": 0.9,
+    "c2_count": 9,
+    "mean_A_t100": 51.8,
+    "mean_A_val": 55.4,
+    "dat": true,
+    "cau_bao_cao": null,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 9,
+     "c2_share": 0.9,
+     "mean_A_t100": 51.8,
+     "mean_A_val": 55.4,
+     "dat": true,
+     "ghi_chu": "chỉ mô tả độ nhạy, không đổi kết luận"
+    }
+   }
+  },
+  "doi_chung_GA_B1_sigma_0_02": {
+   "t100": {
+    "n_seeds": 10,
+    "seeds": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "SR": 78.3,
+    "SR_sd": 3.653004851412662,
+    "SR_min": 74.0,
+    "SR_max": 84.0,
+    "CR": 21.3,
+    "TC": 21.3,
+    "timeout": 0.4,
+    "SPL": 71.05449375893099,
+    "MTT_pooled": 44.42,
+    "SR_test_barn": 83.4,
+    "SR_test_barn2": 73.2,
+    "lehman": "0/20",
+    "val_sr": 79.2,
+    "train_sr": 83.801,
+    "poor_seeds": 0,
+    "minutes": 31.869999999999997,
+    "check_vs_results": true,
+    "max_species": {
+     "10": null,
+     "11": null,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": null,
+     "16": null,
+     "17": null,
+     "18": null,
+     "19": null
+    },
+    "missing_seeds": []
+   }
+  },
+  "kiem_dinh_so_voi_GA_B1": {
+   "diff": -7.6,
+   "diff_exact": "-38/5",
+   "p": 0.0033774275260343373,
+   "count": 624,
+   "n_splits": 184756,
+   "ci95": {
+    "lo": -12.0,
+    "hi": -3.4000000000000057,
+    "n_boot": 10000,
+    "seed": 13,
+    "method": "phân vị, lấy lại seed"
+   },
+   "holm": {
+    "p": 0.0033774275260343373,
+    "p_holm": 0.006754855052068675,
+    "reject": true,
+    "alpha_step": 0.025
+   }
+  }
+ }
+}
