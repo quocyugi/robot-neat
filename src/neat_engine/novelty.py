@@ -49,6 +49,15 @@ def behavior_descriptor(final_positions, arena_size=(10.0, 10.0)) -> np.ndarray:
     return p.ravel()
 
 
+MC_THRESHOLD = 30       # Minimal Criteria (Decision #21): va chạm trước bước này thì novelty chỉ còn 20 %
+
+
+def mc_penalized(steps, collisions, mc_threshold: int = MC_THRESHOLD) -> np.ndarray:
+    """Mặt nạ Minimal Criteria: cá thể va chạm trước bước mc_threshold (combine_scores phạt novelty của chúng; NEATRunner
+    đếm số này cho gen_stats.json)."""
+    return np.asarray(collisions) & (np.asarray(steps) < mc_threshold)
+
+
 # ══════════════════════════════════════════════════════════════════════════
 #  Novelty Archive
 # ══════════════════════════════════════════════════════════════════════════
@@ -188,9 +197,6 @@ class NoveltyArchive:
         self._added_this_gen = 0
         self._evaluated_this_gen = 0
 
-    def clear(self):
-        self._archive = []
-
     @property
     def size(self) -> int:
         return len(self._archive)
@@ -280,17 +286,13 @@ class AdaptiveHybridManager:
         self.fixed_lambda = fixed_lambda
         self.fitness_scale = fitness_scale      # L08: thang cố định của fitness
         self.novelty_scale = novelty_scale      # L08: thang cố định của novelty
-
-        self.current_lambda: float = start_lambda
-        self._best_history: list[float] = []
-        self._stagnant_gens: int = 0
-        self.reset()
+        self.reset()                            # đặt λ ban đầu, lịch sử fitness, bộ đếm trì trệ
 
     def reset(self):
         """Gọi khi lên cấp curriculum: thang fitness đổi nên bỏ lịch sử cũ (L09)."""
-        self._best_history = []
-        self._stagnant_gens = 0
-        self.current_lambda = self.fixed_lambda if self.fixed_lambda is not None else self.start_lambda
+        self._best_history: list[float] = []
+        self._stagnant_gens: int = 0
+        self.current_lambda: float = self.fixed_lambda if self.fixed_lambda is not None else self.start_lambda
 
     def update(self, current_max_fitness: float) -> float:
         """Call once per generation with the population's best RAW fitness."""
@@ -321,11 +323,11 @@ class AdaptiveHybridManager:
         raw_novelty: np.ndarray,
         steps: np.ndarray,
         collisions: np.ndarray,
-        mc_threshold: int = 30,
+        mc_threshold: int = MC_THRESHOLD,
     ) -> np.ndarray:
         """Chuẩn hóa theo thang CỐ ĐỊNH (L08) rồi kết hợp fitness + novelty.
 
-        Applies Minimal Criteria (Decision #21): genomes that collide
+        Applies Minimal Criteria (Decision #21, mc_penalized): genomes that collide
         before step *mc_threshold* receive only 20% of their novelty score.
 
         Returns
@@ -336,7 +338,7 @@ class AdaptiveHybridManager:
         n_norm = np.clip(np.asarray(raw_novelty, dtype=np.float64) / self.novelty_scale, 0.0, 1.0)
 
         # MCNS penalty
-        mc_factor = np.where(np.asarray(collisions) & (np.asarray(steps) < mc_threshold), 0.2, 1.0)
+        mc_factor = np.where(mc_penalized(steps, collisions, mc_threshold), 0.2, 1.0)
         adjusted_novelty = n_norm * mc_factor
 
         hybrid = (
@@ -344,7 +346,3 @@ class AdaptiveHybridManager:
             + (1.0 - self.current_lambda) * adjusted_novelty
         )
         return np.maximum(hybrid, 0.01)
-
-    @property
-    def is_exploring(self) -> bool:
-        return self.fixed_lambda is None and self.current_lambda <= self.exploration_lambda

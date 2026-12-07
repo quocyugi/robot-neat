@@ -14,7 +14,6 @@ suy ra từ feed_forward của config (lỗi L21); --recurrent / --no-recurrent 
 
 import argparse
 import json
-import pickle
 import sys
 import time
 from pathlib import Path
@@ -22,10 +21,10 @@ from pathlib import Path
 # Cho phép chạy "python scripts/visualize.py" từ thư mục gốc dự án
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import neat
 import numpy as np
 
 from src.env.robot_env import RobotNavEnv
+from src.neat_engine.parallel import load_genome, make_policy, neat_policy_spec
 
 
 def main():
@@ -40,29 +39,16 @@ def main():
     args = parser.parse_args()
 
     # Load genome
-    with open(args.genome, "rb") as f:
-        genome = pickle.load(f)
+    genome = load_genome(args.genome)
 
     config_path = args.config
     if config_path is None:
         beside = Path(args.genome).with_name("neat_config.ini")
         config_path = str(beside) if beside.exists() else "configs/neat_recurrent.ini"
 
-    # Load NEAT config
-    config = neat.Config(
-        neat.DefaultGenome,
-        neat.DefaultReproduction,
-        neat.DefaultSpeciesSet,
-        neat.DefaultStagnation,
-        config_path,
-    )
-    recurrent = args.recurrent if args.recurrent is not None else not config.genome_config.feed_forward
-
-    # Create network
-    if recurrent:
-        net = neat.nn.RecurrentNetwork.create(genome, config)
-    else:
-        net = neat.nn.FeedForwardNetwork.create(genome, config)
+    # Create network: dựng như phần chấm (parallel.make_policy); kiểu mạng suy từ feed_forward của config (L21)
+    spec, _ = neat_policy_spec(genome, config_path, args.recurrent)
+    net = make_policy(spec)
 
     # Load map
     with open(args.map, "r", encoding="utf-8") as f:
@@ -72,7 +58,7 @@ def main():
     env = RobotNavEnv(map_data=map_data, render_mode="human")
     obs, _ = env.reset()
 
-    if recurrent and hasattr(net, "reset"):
+    if hasattr(net, "reset"):       # mạng hồi quy: xóa trạng thái đầu lượt
         net.reset()
 
     terminated = truncated = False

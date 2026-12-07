@@ -1,0 +1,87 @@
+{
+  "map_id": "lvl1_seed_900005",
+  "difficulty_level": 1,
+  "seed": 900005,
+  "source": "generator",
+  "bounds": [
+    10.0,
+    10.0
+  ],
+  "start": [
+    2.5055145988061738,
+    8.36499209538656
+  ],
+  "goal": [
+    9.326998716778357,
+    4.653883301613401
+  ],
+  "robot_radius": 0.25,
+  "inflation_radius": 0.3,
+  "metrics": {
+    "euclidean_distance": 7.7656,
+    "optimal_path_length": 7.7656,
+    "tortuosity": 1.0,
+    "optimal_path_length_grid": 8.3326,
+    "tortuosity_grid": 1.073,
+    "grid_resolution": 0.05,
+    "bottleneck_clearance": 0.675,
+    "mean_path_clearance": 2.4455,
+    "start_clearance": 1.635,
+    "goal_clearance": 0.673,
+    "greedy_stuck": false,
+    "greedy_progress": 1.0,
+    "trap_depth": 0.0
+  },
+  "optimal_path": [
+    [
+      2.5055,
+      8.365
+    ],
+    [
+      9.327,
+      4.6539
+    ]
+  ],
+  "segments": [
+    [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        10.0,
+        0.0
+      ],
+      [
+        10.0,
+        10.0
+      ]
+    ],
+    [
+      [
+        10.0,
+        10.0
+      ],
+      [
+        0.0,
+        10.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        10.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ]
+  ]
+}

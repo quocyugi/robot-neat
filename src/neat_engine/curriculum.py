@@ -13,7 +13,7 @@ Rules
 -----
 - Evaluate champion on validation set every *eval_interval* generations.
 - Promote when SR_val ≥ *promotion_threshold* (default 80 %).
-- Max level = 4 (U-Traps).
+- Max level = ô cấp lớn nhất của levels (mặc định 4, U-Traps).
 
 Các lỗi đã sửa (báo cáo mục 9)
 -------------------------------
@@ -30,7 +30,10 @@ L14  Mọi lần bốc bản đồ dùng bộ sinh số có seed.
 L23  Thiếu bản đồ thì báo lỗi ngay thay vì lặng lẽ cho fitness 0,01.
 
 Bản đồ được giữ dưới dạng ĐƯỜNG DẪN (worker tự nạp, xem src.neat_engine.parallel).
-Mọi genome trong một thế hệ chạy trên cùng một bộ bản đồ.
+Mọi genome trong một thế hệ chạy trên cùng một bộ bản đồ. Danh sách bản đồ học / val của mọi ô cấp
+nạp một lần lúc dựng lịch (all_train_maps, all_val_maps): nơi cần mọi bản đồ học (bản đồ probe, bước
+chấm lại cuối lượt) lấy từ đó thay vì đọc lại thư mục.
+Module chỉ import numpy, pathlib, typing (script kiểm nạp thẳng file này theo đường dẫn).
 """
 
 from __future__ import annotations
@@ -41,6 +44,12 @@ from typing import Optional, Sequence
 import numpy as np
 
 LEVELS: tuple[int, ...] = (1, 2, 3, 4)
+
+
+def auto_max_gens_per_level(generations: int) -> int:
+    """Giới hạn số thế hệ mỗi cấp của curriculum khi đặt "auto" (L34): max(10, ⌈generations / 5⌉), chung cho NEAT và
+    GA."""
+    return max(10, int(np.ceil(generations / 5)))
 
 
 def list_maps(data_dir: str | Path, split: str, level: int) -> list[str]:
@@ -60,10 +69,30 @@ def _load_split(data_dir, split: str, levels: Sequence[int]) -> dict[int, list[s
     return out
 
 
-class CurriculumManager:
+class _MapSchedule:
+    """Phần chung của hai lịch học: thư mục dữ liệu, bộ sinh số bốc bản đồ, các ô cấp, danh sách lần lên cấp và đường dẫn
+    bản đồ học / val của mọi ô cấp (nạp một lần ở đây, học trước rồi val)."""
+
+    def __init__(self, data_dir: str | Path, rng: Optional[np.random.Generator] = None,
+                 levels: Sequence[int] = LEVELS):
+        self.data_dir = Path(data_dir)
+        self.rng = rng if rng is not None else np.random.default_rng()
+        self.levels = tuple(levels)
+        self.promotions: list[dict] = []
+        self._train_paths = _load_split(data_dir, "train", self.levels)
+        self._val_paths = _load_split(data_dir, "val", self.levels)
+
+    def all_train_maps(self) -> dict[int, list[str]]:
+        """Mọi bản đồ học theo ô cấp (đúng danh sách mà get_train_maps bốc ra, cùng thứ tự list_maps)."""
+        return dict(self._train_paths)
+
+    def all_val_maps(self) -> dict[int, list[str]]:
+        return dict(self._val_paths)
+
+
+class CurriculumManager(_MapSchedule):
     """Manages difficulty progression across 4 levels."""
 
-    MAX_LEVEL: int = 4
     name = "curriculum"
 
     def __init__(
@@ -76,21 +105,15 @@ class CurriculumManager:
         max_gens_per_level: Optional[int] = None,
         levels: Sequence[int] = LEVELS,
     ):
-        self.data_dir = Path(data_dir)
+        super().__init__(data_dir, rng=rng, levels=levels)
         self.eval_interval = eval_interval
         self.promotion_threshold = promotion_threshold
-        self.rng = rng if rng is not None else np.random.default_rng()
         self.mix_lower = mix_lower
         self.max_gens_per_level = max_gens_per_level
-        self.levels = tuple(levels)
         self.MAX_LEVEL = max(self.levels)
         self.current_level: int = self.levels[0]
         self.highest_level: int = self.current_level
         self.gens_at_level: int = 0
-        self.promotions: list[dict] = []
-
-        self._train_paths = _load_split(data_dir, "train", self.levels)
-        self._val_paths = _load_split(data_dir, "val", self.levels)
 
     # ------------------------------------------------------------------ #
     #  Public API                                                          #
@@ -117,9 +140,6 @@ class CurriculumManager:
     def get_val_maps(self) -> list[str]:
         """Return the fixed validation set for the current level."""
         return self._val_paths[self.current_level]
-
-    def all_val_maps(self) -> dict[int, list[str]]:
-        return dict(self._val_paths)
 
     def should_evaluate(self, generation: int) -> bool:
         """True if this generation should trigger a validation check."""
@@ -150,7 +170,7 @@ class CurriculumManager:
         return self.current_level >= self.MAX_LEVEL
 
 
-class UniformSchedule:
+class UniformSchedule(_MapSchedule):
     """Không curriculum (sửa L05): mỗi thế hệ bốc đều từ mọi cấp, cùng một bộ cho cả quần thể.
 
     Đây cũng là lịch học chung nên dùng khi so NEAT với GA (L34).
@@ -164,14 +184,9 @@ class UniformSchedule:
         rng: Optional[np.random.Generator] = None,
         levels: Sequence[int] = LEVELS,
     ):
-        self.data_dir = Path(data_dir)
-        self.rng = rng if rng is not None else np.random.default_rng()
-        self.levels = tuple(levels)
+        super().__init__(data_dir, rng=rng, levels=levels)
         self.current_level = max(self.levels)     # để ghi log: học mọi cấp
         self.highest_level = max(self.levels)
-        self.promotions: list[dict] = []
-        self._train_paths = _load_split(data_dir, "train", self.levels)
-        self._val_paths = _load_split(data_dir, "val", self.levels)
 
     def get_train_maps(self, k: int = 8) -> list[str]:
         per = max(1, k // len(self.levels))
@@ -183,9 +198,6 @@ class UniformSchedule:
 
     def tick(self):
         pass
-
-    def all_val_maps(self) -> dict[int, list[str]]:
-        return dict(self._val_paths)
 
     def should_evaluate(self, generation: int) -> bool:
         return False

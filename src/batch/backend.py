@@ -8,8 +8,8 @@ kết quả có trùng từng bit với đường chạy từng lượt (src/nea
 - exact (mặc định): tính trên host bằng ĐÚNG hàm mà đường từng lượt dùng: np.cos / np.sin /
   np.arctan2 trên mảng NumPy (trên máy này cho cùng kết quả với lời gọi vô hướng; được kiểm
   lại lúc khởi tạo, xem src/batch/numerics.py), math.tanh từng phần tử cho mạng NEAT
-  (np.tanh lệch math.tanh ở bit cuối với khoảng 1/5 giá trị), np.tanh cho FixedMLP (đúng hàm
-  FixedMLP dùng). Với xp = cupy, mỗi lần gọi là một lần chép về host rồi chép lên.
+  (np.tanh lệch math.tanh ở bit cuối với khoảng 1/5 giá trị). Với xp = cupy, mỗi lần gọi là
+  một lần chép về host rồi chép lên.
 - device (chỉ GPU, phải bật tường minh): cupy.cos, cupy.tanh, ... ngay trên GPU. Lệch bit cuối
   nên kết cục một số lượt đổi và lịch sử tiến hóa rẽ nhánh: chỉ để thử, không dùng cho benchmark.
 
@@ -83,8 +83,7 @@ def prefer_ascii_cupy_path() -> str | None:
 
 def import_cupy():
     """Import CuPy (sửa đường dẫn có dấu trước), báo GpuUnavailable kèm lý do nếu không được."""
-    if "cupy" not in sys.modules:
-        prefer_ascii_cupy_path()
+    prefer_ascii_cupy_path()                      # không làm gì nếu CuPy đã được import
     try:
         import cupy
     except Exception as e:  # noqa: BLE001  (ImportError, lỗi nạp DLL CUDA, ...)
@@ -135,11 +134,11 @@ class Backend:
     def any(self, a) -> bool:
         return bool(self.xp.any(a))
 
-    # hàm siêu việt: exact -> hàm NumPy trên host (đúng hàm của đường từng lượt)
-    def _host1(self, fn, a):
+    # hàm siêu việt: exact -> hàm NumPy trên host (đúng hàm của đường từng lượt), device -> hàm cùng tên của xp
+    def _host1(self, fn, *args):
         if self.gpu and self.exact:
-            return self.dev(fn(self.host(a)))
-        return getattr(self.xp, fn.__name__)(a)
+            return self.dev(fn(*[self.host(a) for a in args]))
+        return getattr(self.xp, fn.__name__)(*args)
 
     def cos(self, a):
         return self._host1(np.cos, a)
@@ -148,16 +147,10 @@ class Backend:
         return self._host1(np.sin, a)
 
     def arctan2(self, y, x):
-        if self.gpu and self.exact:
-            return self.dev(np.arctan2(self.host(y), self.host(x)))
-        return self.xp.arctan2(y, x)
+        return self._host1(np.arctan2, y, x)
 
     def tanh_neat(self, z):
         """tanh_activation của neat-python sau bước kẹp: math.tanh từng phần tử (exact)."""
         if not self.exact:
             return self.xp.tanh(z)
         return self.dev(tanh_math_host(self.host(z)))
-
-    def tanh_np(self, z):
-        """np.tanh như FixedMLP.activate."""
-        return self._host1(np.tanh, z)

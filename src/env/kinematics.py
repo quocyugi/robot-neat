@@ -115,9 +115,6 @@ def lidar_settings_from_env() -> tuple[str, int]:
     return mode, n
 
 
-LIDAR_MODE, LIDAR_NUM_RAYS = lidar_settings_from_env()   # mặc định "rays", 12
-OBS_DIM: int = LIDAR_NUM_RAYS + 3   # N độ gần + rho, sin(phi), cos(phi)
-
 # ── Robot (NEAT_ROBOT) và bố cục hình quạt (NEAT_SECTOR_LAYOUT) ─────────────
 ROBOTS: tuple[str, ...] = ("old", "waffle")
 SECTOR_LAYOUTS: tuple[str, ...] = ("", "e32")      # "" = N quạt đều (như robot cũ)
@@ -141,7 +138,9 @@ def robot_settings_from_env() -> tuple[str, str, int, str]:
     """(robot, kiểu cảm biến, N, bố cục quạt) từ NEAT_ROBOT, NEAT_LIDAR_MODE, NEAT_LIDAR_N, NEAT_SECTOR_LAYOUT.
 
     Không đặt biến nào: ("old", "rays", 12, ""). Báo lỗi với tổ hợp không dùng được: "e32" cần kiểu
-    "sector" và N = 32; Waffle chỉ dùng kiểu "sector" (quạt chính xác, không bắn tia)."""
+    "sector" và N = 32; Waffle chỉ dùng kiểu "sector" (quạt chính xác, không bắn tia). Cảm biến được kiểm trước
+    (nhiều biến cùng sai thì lỗi của NEAT_LIDAR_* báo trước)."""
+    mode, n = lidar_settings_from_env()
     robot = os.environ.get("NEAT_ROBOT", "").strip().lower() or "old"
     if robot not in ROBOTS:
         raise ValueError(f"NEAT_ROBOT={robot!r}: chỉ nhận {ROBOTS} (rỗng = old)")
@@ -150,7 +149,6 @@ def robot_settings_from_env() -> tuple[str, str, int, str]:
         layout = ""
     if layout not in SECTOR_LAYOUTS:
         raise ValueError(f"NEAT_SECTOR_LAYOUT={layout!r}: chỉ nhận '' (quạt đều) hoặc 'e32'")
-    mode, n = lidar_settings_from_env()
     if layout == "e32" and (mode != "sector" or n != E32_NUM_SECTORS):
         raise ValueError(f"NEAT_SECTOR_LAYOUT=e32 cần NEAT_LIDAR_MODE=sector và NEAT_LIDAR_N={E32_NUM_SECTORS} "
                          f"(đang là {mode}, {n})")
@@ -160,8 +158,8 @@ def robot_settings_from_env() -> tuple[str, str, int, str]:
     return robot, mode, n, layout
 
 
-ROBOT, _MODE_CHECK, _N_CHECK, SECTOR_LAYOUT = robot_settings_from_env()
-assert (_MODE_CHECK, _N_CHECK) == (LIDAR_MODE, LIDAR_NUM_RAYS)
+# Đọc biến môi trường một lần; mặc định ("old", "rays", 12, "")
+ROBOT, LIDAR_MODE, LIDAR_NUM_RAYS, SECTOR_LAYOUT = robot_settings_from_env()
 
 # ── Waffle bản 2 (NEAT_WAFFLE_V2) ─────────────────────────────────────────────
 WAFFLE_V2_V_HALF: float = 0.13          # m/s: v_c = 0,13 (1 + o1)
@@ -171,6 +169,7 @@ WAFFLE_HALF_LEN: float = 0.1405         # m, nửa dài (dọc hướng thân)
 WAFFLE_HALF_WID: float = 0.153          # m, nửa rộng (ngang)
 WAFFLE_V2_COARSE_RADIUS: float = 0.2078  # m, đĩa pha thô (>= nửa đường chéo 0,207724 m: chứa trọn thân)
 WAFFLE_NEAR_MARGIN: float = 0.10        # m: suýt chạm khi d - WAFFLE_COLL_RADIUS < 0,10
+# 5 hằng fitness bản 2: giá trị mặc định; giá trị tiến trình dùng được gán lại một lần từ WAFFLE_V2_FITNESS bên dưới
 WAFFLE_V2_W_COLLISION: float = 8.0      # phạt va chạm của fitness bản 2 (bản cũ 2)
 WAFFLE_V2_W_NEAR: float = 5.0           # phạt suýt chạm: 5 x số bước suýt chạm / MAX_STEPS
 WAFFLE_V2_F_OFFSET: float = 14.0        # hằng cộng của fitness bản 2 (= 8 + 1 + 5, tổng mọi mức phạt)
@@ -223,15 +222,14 @@ def waffle_v2_fitness_from_env() -> tuple[float, ...]:
 WAFFLE_V2: bool = waffle_v2_from_env()
 if WAFFLE_V2 and ROBOT != "waffle":
     raise ValueError(f"NEAT_WAFFLE_V2=1 chỉ dùng với NEAT_ROBOT=waffle (đang là {ROBOT!r})")
-if WAFFLE_V2:
-    OBS_DIM = LIDAR_NUM_RAYS + 3 + WAFFLE_V2_EXTRA_INPUTS   # sector:12 -> 17
-    # hằng fitness bản 2 theo biến môi trường (cờ tắt: không đọc, fitness cũ giữ nguyên)
-    (WAFFLE_V2_W_COLLISION, WAFFLE_V2_W_NEAR, WAFFLE_V2_F_OFFSET, WAFFLE_V2_W_TIMEOUT,
-     WAFFLE_V2_W_IDLE) = waffle_v2_fitness_from_env()
+# N độ gần + rho, sin(phi), cos(phi); bản 2 thêm v, w của bước trước (sector:12 -> 17)
+OBS_DIM: int = LIDAR_NUM_RAYS + 3 + (WAFFLE_V2_EXTRA_INPUTS if WAFFLE_V2 else 0)
+# hằng fitness bản 2 theo biến môi trường (cờ tắt: không đọc, giữ mặc định; fitness cũ giữ nguyên)
+WAFFLE_V2_FITNESS: tuple[float, ...] = waffle_v2_fitness_from_env() if WAFFLE_V2 else WAFFLE_V2_FITNESS_DEFAULT
+(WAFFLE_V2_W_COLLISION, WAFFLE_V2_W_NEAR, WAFFLE_V2_F_OFFSET, WAFFLE_V2_W_TIMEOUT,
+ WAFFLE_V2_W_IDLE) = WAFFLE_V2_FITNESS
 # Hằng fitness bản 2 khác mặc định: summary ghi thêm w_timeout / w_idle / idle_v, kết quả từng lượt có thêm "idle_steps"
-WAFFLE_V2_FITNESS: tuple[float, ...] = (WAFFLE_V2_W_COLLISION, WAFFLE_V2_W_NEAR, WAFFLE_V2_F_OFFSET,
-                                        WAFFLE_V2_W_TIMEOUT, WAFFLE_V2_W_IDLE)
-WAFFLE_V2_FITNESS_CUSTOM: bool = WAFFLE_V2 and WAFFLE_V2_FITNESS != WAFFLE_V2_FITNESS_DEFAULT
+WAFFLE_V2_FITNESS_CUSTOM: bool = WAFFLE_V2_FITNESS != WAFFLE_V2_FITNESS_DEFAULT
 
 
 def fitness_v2_summary() -> dict | None:

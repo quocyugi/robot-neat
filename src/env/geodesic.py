@@ -23,8 +23,9 @@ from typing import Optional
 
 import numpy as np
 
-GEO_RES: float = 0.05          # m, cạnh ô lưới
-GEO_INFLATION: float = 0.30    # m, = src.maps.validator.INFLATION_RADIUS
+# Cạnh ô lưới 0,05 m và bán kính phình 0,30 m: đúng hằng của bộ kiểm tra A* (src/maps/validator.py)
+from src.maps.validator import GRID_RES as GEO_RES, INFLATION_RADIUS as GEO_INFLATION
+
 DEFAULT_CACHE_DIR: str = os.environ.get("NEAT_GEO_CACHE", os.path.join("output", "geo_cache"))
 
 

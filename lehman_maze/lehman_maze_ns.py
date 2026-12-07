@@ -154,7 +154,8 @@ class BatchRecurrent:
 
 class Maze:
     def __init__(self, path):
-        t = [float(x) for x in open(path, encoding="utf-8").read().split()]
+        with open(path, encoding="utf-8") as f:
+            t = [float(x) for x in f.read().split()]
         n = int(t[0])
         self.start, self.h0, self.goal = np.array(t[1:3]), t[3], np.array(t[4:6])
         L = np.array(t[6:6 + 4 * n]).reshape(n, 4)
@@ -255,25 +256,30 @@ class Done(Exception):
     pass
 
 
+# --config file / team: keys replaced in the team's config file (the task's inputs, outputs, stopping rule, sigmoid activation;
+# pop_size comes from --pop)
+TASK_SUBS = dict(num_inputs="10", num_outputs="2", no_fitness_termination="True", fitness_threshold="1000000",
+                 activation_default="sigmoid", activation_options="sigmoid")
+# --config team (the earlier way) also sets these four
+TEAM_SUBS = dict(compatibility_threshold="2.0", survival_threshold="0.5", weight_replace_rate="0.02", bias_replace_rate="0.02")
+
+
 def make_config(a):
-    p = os.path.join(tempfile.mkdtemp(), "cfg.ini")
     if a.config == "ref":
         txt = REF_CFG.format(pop=a.pop)
-    elif a.config == "file":
-        # a config file used as it is; only the task's inputs, outputs, population and stopping rule are set
-        txt = open(a.team_cfg, encoding="utf-8", errors="ignore").read()
-        subs = dict(num_inputs="10", num_outputs="2", pop_size=str(a.pop), no_fitness_termination="True", fitness_threshold="1000000",
-                    activation_default="sigmoid", activation_options="sigmoid")
-        for k, v in subs.items():
-            txt = re.sub(rf"(?m)^{k}\s*=.*$", f"{k} = {v}", txt)
     else:
-        txt = open(a.team_cfg, encoding="utf-8", errors="ignore").read()
-        subs = dict(num_inputs="10", num_outputs="2", pop_size=str(a.pop), no_fitness_termination="True", fitness_threshold="1000000", compatibility_threshold="2.0",
-                    survival_threshold="0.5", weight_replace_rate="0.02", bias_replace_rate="0.02", activation_default="sigmoid", activation_options="sigmoid")
+        # a config file used as it is apart from the keys above; each key only rewrites the lines that start with it,
+        # so the order of the substitutions does not matter
+        with open(a.team_cfg, encoding="utf-8", errors="ignore") as f:
+            txt = f.read()
+        subs = dict(TASK_SUBS, pop_size=str(a.pop), **(TEAM_SUBS if a.config == "team" else {}))
         for k, v in subs.items():
             txt = re.sub(rf"(?m)^{k}\s*=.*$", f"{k} = {v}", txt)
-    open(p, "w", encoding="utf-8").write(txt)
-    return neat.Config(neat.DefaultGenome, neat.DefaultReproduction, neat.DefaultSpeciesSet, neat.DefaultStagnation, p)
+    with tempfile.TemporaryDirectory() as d:     # neat.Config reads the file in its constructor: the folder goes right after
+        p = os.path.join(d, "cfg.ini")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(txt)
+        return neat.Config(neat.DefaultGenome, neat.DefaultReproduction, neat.DefaultSpeciesSet, neat.DefaultStagnation, p)
 
 
 def unify_hidden(pop, config, n_hidden):

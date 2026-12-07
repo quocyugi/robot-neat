@@ -43,7 +43,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.env.kinematics import LIDAR_MODE, LIDAR_MODES, LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, SECTOR_LAYOUTS
+from src.env.kinematics import (LIDAR_MODE, LIDAR_MODES, LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, SECTOR_LAYOUT,
+                                SECTOR_LAYOUTS)
 
 
 def sector_layout(num_rays: int, layout: str) -> tuple[np.ndarray, np.ndarray]:
@@ -280,6 +281,13 @@ class FastLiDAR2D:
         dt = np.minimum(np.maximum(t_star, t_lo), t_hi) - t_star  # (N, M)
         d2 = np.where(inside, h2 + ss * (dt * dt), np.inf)
         return np.sqrt(np.min(d2, axis=1))
+
+
+def current_lidar() -> FastLiDAR2D:
+    """LiDAR theo cấu hình của tiến trình: N và kiểu (NEAT_LIDAR_N, NEAT_LIDAR_MODE), tầm theo robot
+    (LIDAR_MAX_RANGE) và bố cục quạt (NEAT_SECTOR_LAYOUT). Hàm dựng FastLiDAR2D để layout mặc định "" (quạt đều),
+    nên chỗ nào cần đúng LiDAR mà RobotNavEnv dùng thì gọi hàm này thay vì tự truyền đủ 4 tham số."""
+    return FastLiDAR2D(LIDAR_NUM_RAYS, LIDAR_MAX_RANGE, LIDAR_MODE, SECTOR_LAYOUT)
 
 
 # ------------------------------------------------------------------ #

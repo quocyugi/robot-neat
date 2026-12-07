@@ -42,7 +42,6 @@ import argparse
 import json
 import math
 import os
-import pickle
 import sys
 import time
 import unicodedata
@@ -57,15 +56,15 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")   # không in dòng ch�
 
 import numpy as np  # noqa: E402
 
-from src.env.kinematics import ARENA_H, ARENA_W, DT, MAX_STEPS  # noqa: E402
-from src.env.renderer import _BG as ARENA_BG  # noqa: E402  (màu nền sân do renderer vẽ)
+from src.env.kinematics import DT, MAX_STEPS  # noqa: E402
+from src.env.renderer import _BG as ARENA_BG, _TRAIL  # noqa: E402  (màu nền sân, màu quỹ đạo do renderer vẽ)
 from src.env.robot_env import RobotNavEnv  # noqa: E402
-from src.neat_engine.parallel import make_policy, neat_spec  # noqa: E402
+from src.neat_engine.parallel import load_genome, make_policy, neat_policy_spec, run_config_path  # noqa: E402
+from src.visual_report import ON_OUTCOME, OUTCOMES as REPORT_OUTCOMES  # noqa: E402  (chỉ nạp thư viện chuẩn)
 
 DEMO_DIR = ROOT / "demo"
 DEFAULT_REPORT = ROOT / "output" / "demo" / "ket_qua_demo"   # tiền tố tên file ảnh/HTML kết quả
 ARENA = 600                 # cạnh sân tính bằng px (= Renderer.window_size)
-PX_PER_M = ARENA / max(ARENA_W, ARENA_H)    # như Renderer.scale
 HUD_H = 72                  # chiều cao dải thông tin phía trên sân
 FPS_LADDER = (2, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240)
 GIF_STEP = 5                # GIF: tối đa một khung hình mỗi 5 bước mô phỏng (0,5 s)
@@ -76,19 +75,22 @@ GIF_MAX_FRAMES = 1000
 GIF_MB_PER_FRAME = 0.9
 # Renderer vẽ quỹ đạo nét 1 px, khó thấy trên máy chiếu: demo vẽ thêm nét đậm cùng màu
 # NẰM DƯỚI tường, tia LiDAR, đích và robot (xem Display.render_env).
-TRAIL = (100, 100, 255)     # = _TRAIL của src/env/renderer.py (bỏ kênh alpha)
+TRAIL = _TRAIL[:3]          # màu quỹ đạo của src/env/renderer.py, bỏ kênh alpha
 TRAIL_W = 3
 
-OUTCOMES = {                # mã kết quả -> (chữ hiện ra, màu)
-    "goal": ("TỚI ĐÍCH", (70, 200, 100)),
-    "collision": ("VA CHẠM", (230, 70, 70)),
-    "timeout": ("HẾT GIỜ", (245, 155, 45)),
-}
+
+def _rgb255(hex_color: str) -> tuple[int, int, int]:
+    """Màu '#rrggbb' của src/visual_report.py -> bộ (r, g, b) 0–255 cho pygame."""
+    return tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+# mã kết quả -> (chữ hiện ra, màu): cùng chữ và màu với ảnh kết quả (OUTCOMES của src/visual_report.py)
+OUTCOMES = {k: (text, _rgb255(color)) for k, (text, color) in REPORT_OUTCOMES.items()}
 HUD_BG = (16, 16, 20)
 HUD_LINE = (70, 70, 85)
 TEXT = (235, 235, 240)
 MUTED = (150, 150, 165)
-BADGE_TEXT = (18, 18, 22)
+BADGE_TEXT = _rgb255(ON_OUTCOME)   # chữ trong ô trạng thái (ảnh kết quả dùng cùng màu trên nền màu kết quả)
 RUNNING = (55, 65, 85)
 PAUSED = (235, 200, 70)
 
@@ -158,26 +160,20 @@ def _outcome(info: dict) -> str:
 #  Bộ điều khiển
 # ════════════════════════════════════════════════════════════════════════
 def _neat_controller(genome_path: Path, cfg_path: Path, recurrent: Optional[bool], source: str):
-    import neat
-
     missing = [str(p) for p in (genome_path, cfg_path) if not p.is_file()]
     if missing:
         fail("không thấy file " + ", ".join(missing))
     try:
-        with open(genome_path, "rb") as f:
-            genome = pickle.load(f)
+        genome = load_genome(genome_path)
     except Exception as e:  # noqa: BLE001
         fail(f"không đọc được genome {genome_path}: {e!r}")
     try:
-        cfg = neat.Config(neat.DefaultGenome, neat.DefaultReproduction, neat.DefaultSpeciesSet,
-                          neat.DefaultStagnation, str(cfg_path))
+        spec, cfg = neat_policy_spec(genome, cfg_path, recurrent)    # recurrent None: suy từ feed_forward
     except Exception as e:  # noqa: BLE001
         fail(f"không nạp được config {cfg_path}: {e!r}\n"
              "  Gợi ý: đặt biến môi trường PYTHONUTF8=1 (các cấu hình trong .vscode/launch.json đã đặt sẵn).")
-    if recurrent is None:
-        recurrent = not cfg.genome_config.feed_forward
-    policy = make_policy(neat_spec(genome, str(cfg_path.resolve()), recurrent))
-    kind = "hồi quy" if recurrent else "truyền thẳng"
+    policy = make_policy(spec)
+    kind = "hồi quy" if spec["recurrent"] else "truyền thẳng"
     hidden = len(genome.nodes) - cfg.genome_config.num_outputs
     enabled = sum(1 for c in genome.connections.values() if c.enabled)
     desc = (f"NEAT {kind}: genome {_rel(genome_path)}, config {_rel(cfg_path)} "
@@ -201,15 +197,9 @@ def build_controller(args):
         run = _resolve(args.run_dir)
         if not run.is_dir():
             fail(f"không thấy thư mục {args.run_dir}")
-        cfg = run / "neat_config.ini"
-        if not cfg.is_file() and (run / "summary.json").is_file():
-            # lượt chạy cũ không chép config: lấy đường dẫn ghi trong summary.json (như evaluate.py)
-            try:
-                alt = Path(json.load(open(run / "summary.json", encoding="utf-8"))["config"])
-                if alt.is_file():
-                    cfg = alt
-            except (OSError, KeyError, ValueError):
-                pass
+        # neat_config.ini; lượt chạy cũ không chép config: đường dẫn ghi trong summary.json (như evaluate.py),
+        # không đọc được thì giữ neat_config.ini để _neat_controller báo thiếu file
+        cfg = run_config_path(run, strict=False)
         return _neat_controller(run / "champion_genome.pkl", cfg, args.recurrent, f"champion {run.name}")
 
     if args.genome:
@@ -516,8 +506,8 @@ class Display:
             self._trail_layer = pg.Surface((ARENA, ARENA))
         layer = self._trail_layer
         layer.fill(ARENA_BG)
-        # cùng phép đổi tọa độ với Renderer._to_px (trục y hướng lên)
-        pts = [(int(p[0] * PX_PER_M), int(ARENA - p[1] * PX_PER_M)) for p in traj]
+        to_px = env._renderer._to_px      # đúng phép đổi tọa độ của khung env vừa vẽ (trục y hướng lên)
+        pts = [to_px(p[0], p[1]) for p in traj]
         pg.draw.lines(layer, TRAIL, False, pts, TRAIL_W)
         frame.set_colorkey(ARENA_BG)
         layer.blit(frame, (0, 0))

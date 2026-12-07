@@ -37,7 +37,6 @@ cả 27 lần đều sát đầu tường; khe 0,5 m ở đầu kia trông như 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Optional
 
@@ -46,18 +45,11 @@ import numpy as np
 from src.env.collision import check_collision
 from src.env.kinematics import ARENA_W, ARENA_H, ROBOT_RADIUS
 from src.env.lidar import arena_wall_segments, circle_to_segments
-from src.maps.map_metrics import compute_map_metrics
+# Tortuosity thresholds per level: bảng dải τ chung với map_metrics (assign_level_from_tau)
+from src.maps.map_metrics import LEVEL_TAU_RANGES as _TAU_RANGES, compute_map_metrics
 from src.maps.utrap import generate_u_trap
-from src.maps.validator import INFLATION_RADIUS, validate_map
+from src.maps.validator import GRID_RES, INFLATION_RADIUS, _distance_field, validate_map
 
-
-# ── Tortuosity thresholds per level ──────────────────────────────────────
-_TAU_RANGES: dict[int, tuple[float, float]] = {
-    1: (0.99, 1.01),     # essentially straight line
-    2: (1.05, 1.25),
-    3: (1.25, 1.60),
-    4: (1.60, 5.00),     # upper bound generous for U-traps
-}
 
 _MIN_SG_DIST: float = 5.0   # minimum Start–Goal Euclidean distance
 WALL_THICKNESS_L3: float = 0.20   # m, bề dày tường hành lang cấp 3 (L27)
@@ -112,7 +104,7 @@ class MapGenerator:
     ) -> list[str]:
         """Sinh ĐỦ n bản đồ: thử seed offset, offset+1, ... cho tới khi đủ (seed hỏng thì bỏ qua).
 
-        generate_dataset() cũ dùng đúng n seed, nên seed nào hỏng thì tập thiếu bản đồ.
+        Mỗi bản đồ ghi vào ``out_dir/map_{seed:06d}.json``; trả danh sách đường dẫn đã ghi.
         """
         out_path = Path(out_dir)
         out_path.mkdir(parents=True, exist_ok=True)
@@ -127,31 +119,6 @@ class MapGenerator:
                     json.dump(data, f, indent=2, ensure_ascii=False)
                 written.append(str(fp))
             seed += 1
-        return written
-
-    def generate_dataset(
-        self,
-        level: int,
-        seeds: range,
-        out_dir: str | Path,
-    ) -> list[str]:
-        """Batch-generate maps, saving each to ``out_dir/map_{seed}.json``.
-
-        Returns list of file paths written.
-        """
-        out_path = Path(out_dir)
-        out_path.mkdir(parents=True, exist_ok=True)
-        written = []
-
-        for seed in seeds:
-            data = self.generate(level, seed)
-            if data is None:
-                continue
-            fp = out_path / f"map_{seed:06d}.json"
-            with open(fp, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2, ensure_ascii=False)
-            written.append(str(fp))
-
         return written
 
     # ------------------------------------------------------------------ #
@@ -200,8 +167,9 @@ class MapGenerator:
         elif not (self._is_clear(start, all_segs) and self._is_clear(goal, all_segs)):
             return None  # bẫy / vật cản vừa đặt đè quá sát S hoặc G
 
-        # Validate with A*
-        val = validate_map(all_segs, start, goal)
+        # Validate with A* (trên lưới C-space dựng từ trường khoảng cách, dùng lại cho bộ chỉ số bên dưới)
+        dist_field = _distance_field(all_segs, GRID_RES)
+        val = validate_map(all_segs, start, goal, grid=dist_field <= INFLATION_RADIUS)
         if not val["valid"]:
             return None
 
@@ -211,8 +179,8 @@ class MapGenerator:
         if not (lo <= tau <= hi):
             return None
 
-        # Đo đủ bộ chỉ số độ khó (dùng lại kết quả A* ở trên)
-        metrics = compute_map_metrics(all_segs, start, goal, validation=val)
+        # Đo đủ bộ chỉ số độ khó (dùng lại kết quả A* và trường khoảng cách ở trên)
+        metrics = compute_map_metrics(all_segs, start, goal, validation=val, dist_field=dist_field)
         optimal_path = metrics.pop("optimal_path")
 
         # Build output dict
@@ -282,7 +250,7 @@ class MapGenerator:
         segs = []
         # Bẫy hướng theo đúng trục Start → Goal của bản đồ này
         n_traps = rng.integers(1, 3)
-        for i in range(n_traps):
+        for _ in range(n_traps):
             ratio = rng.uniform(0.35, 0.65)
             width = rng.uniform(1.5, 2.5)
             # Decision #22: độ sâu >= độ rộng (Depth / Width >= 1.0)
@@ -318,7 +286,7 @@ class MapGenerator:
         max_tries: int = 100,
     ) -> tuple[Optional[np.ndarray], Optional[np.ndarray]]:
         """Sample S and G such that d(S,G) ≥ 5 m and both are obstacle-free."""
-        margin = ROBOT_RADIUS + 0.2
+        margin = _SG_CLEARANCE   # cũng là khoảng cách tối thiểu tới tường biên
         for _ in range(max_tries):
             s = rng.uniform(margin, [self.arena_w - margin, self.arena_h - margin])
             g = rng.uniform(margin, [self.arena_w - margin, self.arena_h - margin])

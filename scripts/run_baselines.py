@@ -36,7 +36,6 @@ không đặt thì in như đợt 12. Chỉ đổi phần in, không đổi phé
 
 import argparse
 import json
-import math
 import random
 import sys
 import time
@@ -50,10 +49,11 @@ from src.baselines.fixed_ga import SimpleGA  # noqa: E402
 from src.env.geodesic import DEFAULT_CACHE_DIR  # noqa: E402
 from src.env.kinematics import OBS_DIM, WAFFLE_V2, sensor_summary  # noqa: E402
 from src.experiments.evaluation import evaluate_sets, find_sets, format_report  # noqa: E402
-from src.neat_engine.champion_pool import POOL_SIZE, CandidatePool, params_uid, select_final  # noqa: E402
-from src.neat_engine.curriculum import CurriculumManager, UniformSchedule, list_maps  # noqa: E402
-from src.neat_engine.parallel import (EVAL_BACKENDS, ParallelEvaluator, backend_label, make_evaluator,  # noqa: E402
-                                      mlp_spec, resolve_backend)
+from src.neat_engine.champion_pool import (POOL_SIZE, CandidatePool, final_select_record,  # noqa: E402
+                                           params_uid, val_score)
+from src.neat_engine.curriculum import CurriculumManager, UniformSchedule, auto_max_gens_per_level  # noqa: E402
+from src.neat_engine.parallel import (ParallelEvaluator, add_backend_args, backend_label,  # noqa: E402
+                                      backend_options_from_args, make_evaluator, mlp_spec)
 
 LAYERS = {"ga_b1": [OBS_DIM, 8, 2], "ga_b2": [OBS_DIM, 16, 8, 2]}   # OBS_DIM = N + 3 (mặc định 15; Waffle bản 2: N + 5)
 
@@ -65,7 +65,8 @@ def train(args, ev: ParallelEvaluator, out_dir: Path) -> tuple[np.ndarray, list[
     layers = LAYERS[args.baseline]
     lv = {"levels": tuple(int(x) for x in args.levels.split(","))} if args.levels else {}   # mặc định: 4 ô cấp
     if args.schedule == "curriculum":
-        schedule = CurriculumManager(args.data_dir, rng=rng, max_gens_per_level=max(10, math.ceil(args.generations / 5)), **lv)
+        schedule = CurriculumManager(args.data_dir, rng=rng,
+                                     max_gens_per_level=auto_max_gens_per_level(args.generations), **lv)
     else:
         schedule = UniformSchedule(args.data_dir, rng=rng, **lv)
     val = schedule.all_val_maps()
@@ -101,20 +102,15 @@ def train(args, ev: ParallelEvaluator, out_dir: Path) -> tuple[np.ndarray, list[
             rr = ev.map([(mlp_spec(ga.population[i], layers), val_paths, opts) for i in top])
             best_here = -1.0
             for i, x in zip(top, rr):
-                succ = np.array([r["success"] for r in x], dtype=float)
-                if args.val_key == "per_level":     # mỗi cấp (bộ dữ liệu) nặng như nhau
-                    sr = float(np.mean([succ[val_levels == l].mean() for l in sorted(set(val_levels.tolist()))]))
-                else:
-                    sr = float(succ.mean())
-                key = (sr, float(np.mean([r["fitness"] for r in x])))
+                # khóa (SR val, fitness val); per_level: mỗi cấp (bộ dữ liệu) nặng như nhau (champion_pool.val_score)
+                key, per_level = val_score(x, val_levels, args.val_key == "per_level")
                 best_here = max(best_here, key[0])
                 if champion_key is None or key > champion_key:
                     champion, champion_key, champion_gen = ga.population[i].copy(), key, gen
-                    champion_val = {int(l): round(float(succ[val_levels == l].mean()), 4) for l in sorted(set(val_levels.tolist()))}
+                    champion_val = per_level
                 if pool is not None:
-                    pv = {int(l): round(float(succ[val_levels == l].mean()), 4) for l in sorted(set(val_levels.tolist()))}
                     pool.offer(params_uid(ga.population[i]), key, lambda i=i: ga.population[i].copy(),
-                               {"generation": gen, "val_per_level": pv})
+                               {"generation": gen, "val_per_level": per_level})
             check = round(best_here, 4)
 
         history.append({"generation": gen, "level": schedule.current_level, "best_fitness": float(fit.max()),
@@ -128,26 +124,18 @@ def train(args, ev: ParallelEvaluator, out_dir: Path) -> tuple[np.ndarray, list[
     champion_select = None
     if pool is not None and len(pool):          # chấm lại nhóm ứng viên trên val + toàn bộ bản đồ học
         t_sel = time.time()
-        train_all = [p for lvl in schedule.levels for p in list_maps(args.data_dir, "train", lvl)]
+        train_maps = schedule.all_train_maps()
+        train_all = [p for lvl in schedule.levels for p in train_maps[lvl]]
         rr = ev.map([(mlp_spec(c, layers), val_paths + train_all, opts) for c in pool.objs])
-        best, table = select_final(pool, rr, len(val_paths))
+        best, champion_select = final_select_record(pool, rr, len(val_paths), len(train_all), opts["progress"],
+                                                    champion_gen, args.val_key == "pooled", t_sel)
         it = pool.items[best]
-        old_rule_gen = champion_gen
         champion, champion_key = it["obj"], it["key"]
         champion_gen, champion_val = it["meta"]["generation"], it["meta"]["val_per_level"]
-        champion_select = {
-            "rule": "nhóm tối đa 10 ứng viên theo (SR val, fitness val) qua mọi lần kiểm (top-5 theo fitness học mỗi "
-                    "lần); chấm lại trên val + toàn bộ bản đồ học; champion = SR gộp cao nhất, hòa thì fitness "
-                    "trung bình; không dùng tập test",
-            "pool_size": pool.size, "n_candidates": len(pool), "n_val": len(val_paths), "n_train": len(train_all),
-            "progress": opts["progress"], "chosen_index": best, "chosen_rank_val": best + 1,
-            "chosen_generation": champion_gen, "old_rule_generation": old_rule_gen, "same_as_old_rule": best == 0,
-            "val_consistent": all(abs(r["rescore_val_sr"] - r["val_sr"]) < 1e-9 for r in table)
-            if args.val_key == "pooled" else None,
-            "seconds": round(time.time() - t_sel, 1), "candidates": table}
+        row = champion_select["candidates"][best]
         print(f"  Chọn champion (bản 2): {len(pool)} ứng viên x {len(val_paths) + len(train_all)} bản đồ -> ứng viên "
-              f"{best + 1} (thế hệ {champion_gen}), SR gộp {table[best]['rescore_sr']:.3f}, fitness "
-              f"{table[best]['rescore_fitness']:.3f} | {time.time() - t_sel:.1f}s", flush=True)
+              f"{best + 1} (thế hệ {champion_gen}), SR gộp {row['rescore_sr']:.3f}, fitness "
+              f"{row['rescore_fitness']:.3f} | {time.time() - t_sel:.1f}s", flush=True)
     np.savez(out_dir / "champion_params.npz", params=champion, layers=np.array(layers))
     summary = {"baseline": args.baseline, "layers": layers, "seed": args.seed, "schedule": schedule.name,
                "pop": args.pop, "generations": args.generations, "maps_per_eval": args.maps_per_eval,
@@ -187,18 +175,13 @@ def main():
                     help="các ô cấp trong --data-dir, ví dụ 1 (chỉ một bộ) hoặc 1,2,3,4,5,6 (mặc định 1,2,3,4)")
     ap.add_argument("--val-key", choices=["pooled", "per_level"], default="pooled",
                     help="khóa chọn champion: SR gộp mọi bản đồ val (mặc định) hoặc trung bình SR từng cấp")
-    ap.add_argument("--backend", choices=list(EVAL_BACKENDS), default=None,
-                    help="cách đánh giá: cpu (mặc định, hoặc theo NEAT_EVAL_BACKEND), batch (NumPy theo lô), "
-                         "gpu (theo lô, LiDAR + va chạm trên GPU); batch và gpu cho cùng kết quả từng bit")
-    ap.add_argument("--inexact", action="store_true",
-                    help="chỉ với --backend gpu: hàm siêu việt trên GPU, KHÔNG trùng bit; không dùng cho benchmark")
+    add_backend_args(ap)                   # --backend, --inexact
     ap.add_argument("--mutation-power", type=float, default=None,
                     help="đợt 13: σ đột biến Gauss của GA (mặc định: không đặt, SimpleGA dùng 0,02)")
     ap.add_argument("--khong-in-test", action="store_true",
                     help="đợt 13: không in bảng chấm các tập test ra stdout (t100 niêm phong; số vẫn ở test_results.json)")
     args = ap.parse_args()
-    if args.inexact and resolve_backend(args.backend) != "gpu":
-        ap.error("--inexact chỉ dùng với --backend gpu")
+    backend_options = backend_options_from_args(ap, args)
     if args.mutation_power is not None:
         if args.baseline not in LAYERS:
             ap.error(f"--mutation-power chỉ dùng với baseline có học {tuple(LAYERS)}")
@@ -210,7 +193,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     sets = find_sets(args.data_dir)
 
-    with make_evaluator(args.workers, args.backend, **({"exact": False} if args.inexact else {})) as ev:
+    with make_evaluator(args.workers, args.backend, **backend_options) as ev:
         backend = backend_label(ev)
         if backend != "cpu":               # đường mặc định không in thêm gì
             print(f"Backend đánh giá thực dùng: {backend}", flush=True)

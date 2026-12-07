@@ -75,8 +75,6 @@ OP_KEYS = ("add_node", "add_node_none",
            "add_conn_new", "add_conn_reenable", "add_conn_enabled", "add_conn_rejected",
            "del_conn_disabled", "del_conn_enabled", "del_conn_none",
            "del_node", "del_node_none", "flag_flip")
-STRUCTURAL_OPS = ("add_node", "add_conn_new", "add_conn_reenable", "del_conn_disabled", "del_conn_enabled",
-                  "del_node", "flag_flip")
 
 
 class StructCounter:
@@ -144,6 +142,51 @@ def _sets(g) -> tuple:
     """(tập nút, tập khóa kết nối, tập khóa kết nối bật): dùng để phân loại kết cục ở chế độ "count"."""
     return (frozenset(g.nodes), frozenset(g.connections),
             frozenset(k for k, cg in g.connections.items() if cg.enabled))
+
+
+# ── Hai phần của neat.DefaultGenome.mutate (neat-python 2.0.0), chép từng dòng một lần cho gói ND và chế độ "count" ──
+def _structural_mutations(config, apply) -> None:
+    """Chọn đột biến cấu trúc như DefaultGenome.mutate: nhánh single_structural_mutation rút một random() rồi so với
+    các ngưỡng tỉ lệ cộng dồn; nhánh còn lại rút bốn random(), đọc từng tỉ lệ đúng lúc so. apply(kind) chạy thao tác đã
+    chọn ("add_node", "del_node", "add_conn", "del_conn"). Đây là đoạn quyết định thứ tự rút số ngẫu nhiên: cùng số lần
+    gọi random() và cùng phép so float với bản gốc."""
+    if config.single_structural_mutation:
+        div = max(1, (config.node_add_prob + config.node_delete_prob +
+                      config.conn_add_prob + config.conn_delete_prob))
+        r = random()
+        if r < (config.node_add_prob / div):
+            apply("add_node")
+        elif r < ((config.node_add_prob + config.node_delete_prob) / div):
+            apply("del_node")
+        elif r < ((config.node_add_prob + config.node_delete_prob +
+                   config.conn_add_prob) / div):
+            apply("add_conn")
+        elif r < ((config.node_add_prob + config.node_delete_prob +
+                   config.conn_add_prob + config.conn_delete_prob) / div):
+            apply("del_conn")
+    else:
+        if random() < config.node_add_prob:
+            apply("add_node")
+
+        if random() < config.node_delete_prob:
+            apply("del_node")
+
+        if random() < config.conn_add_prob:
+            apply("add_conn")
+
+        if random() < config.conn_delete_prob:
+            apply("del_conn")
+
+
+def _mutate_attributes(g, config) -> None:
+    """Vòng nhiễu của DefaultGenome.mutate: mọi gen kết nối rồi mọi gen nút (bias, response, ...)."""
+    # Mutate connection genes.
+    for cg in g.connections.values():
+        cg.mutate(config)
+
+    # Mutate node genes (bias, response, etc.).
+    for ng in g.nodes.values():
+        ng.mutate(config)
 
 
 # ── Gói ND ──────────────────────────────────────────────────────────────────
@@ -263,42 +306,14 @@ def nd_mutate(self, config):
     before = _shape(self)
     conn_keys, node_keys = set(self.connections), set(self.nodes)
 
-    if config.single_structural_mutation:
-        div = max(1, (config.node_add_prob + config.node_delete_prob +
-                      config.conn_add_prob + config.conn_delete_prob))
-        r = random()
-        if r < (config.node_add_prob / div):
-            COUNTS.op(_nd_struct_op(self, config, "add_node"))
-        elif r < ((config.node_add_prob + config.node_delete_prob) / div):
-            COUNTS.op(_nd_struct_op(self, config, "del_node"))
-        elif r < ((config.node_add_prob + config.node_delete_prob +
-                   config.conn_add_prob) / div):
-            COUNTS.op(_nd_struct_op(self, config, "add_conn"))
-        elif r < ((config.node_add_prob + config.node_delete_prob +
-                   config.conn_add_prob + config.conn_delete_prob) / div):
-            COUNTS.op(_nd_struct_op(self, config, "del_conn"))
-    else:
-        if random() < config.node_add_prob:
-            COUNTS.op(_nd_struct_op(self, config, "add_node"))
-        if random() < config.node_delete_prob:
-            COUNTS.op(_nd_struct_op(self, config, "del_node"))
-        if random() < config.conn_add_prob:
-            COUNTS.op(_nd_struct_op(self, config, "add_conn"))
-        if random() < config.conn_delete_prob:
-            COUNTS.op(_nd_struct_op(self, config, "del_conn"))
+    _structural_mutations(config, lambda kind: COUNTS.op(_nd_struct_op(self, config, kind)))
 
     if _shape(self) != before:                 # con đổi cấu trúc thật: không nhiễu trọng số, bias
         COUNTS.struct_offspring += 1
         COUNTS.note_new_genes(self, conn_keys, node_keys)
         return
 
-    # Mutate connection genes.
-    for cg in self.connections.values():
-        cg.mutate(config)
-
-    # Mutate node genes (bias, response, etc.).
-    for ng in self.nodes.values():
-        ng.mutate(config)
+    _mutate_attributes(self, config)
 
 
 # ── Chế độ "count": toán tử gốc, chỉ đếm ─────────────────────────────────────
@@ -368,47 +383,16 @@ def _count_struct_op(self, config, kind):
 
 
 def count_mutate(self, config):
-    """neat.DefaultGenome.mutate của neat-python 2.0.0, chép từng dòng, cộng phần đếm (không rút thêm số ngẫu nhiên,
-    không đổi genome)."""
+    """neat.DefaultGenome.mutate của neat-python 2.0.0, chép từng dòng (_structural_mutations, _mutate_attributes), cộng
+    phần đếm (không rút thêm số ngẫu nhiên, không đổi genome)."""
     COUNTS.offspring += 1
     start = _sets(self)
 
-    if config.single_structural_mutation:
-        div = max(1, (config.node_add_prob + config.node_delete_prob +
-                      config.conn_add_prob + config.conn_delete_prob))
-        r = random()
-        if r < (config.node_add_prob / div):
-            _count_struct_op(self, config, "add_node")
-        elif r < ((config.node_add_prob + config.node_delete_prob) / div):
-            _count_struct_op(self, config, "del_node")
-        elif r < ((config.node_add_prob + config.node_delete_prob +
-                   config.conn_add_prob) / div):
-            _count_struct_op(self, config, "add_conn")
-        elif r < ((config.node_add_prob + config.node_delete_prob +
-                   config.conn_add_prob + config.conn_delete_prob) / div):
-            _count_struct_op(self, config, "del_conn")
-    else:
-        if random() < config.node_add_prob:
-            _count_struct_op(self, config, "add_node")
-
-        if random() < config.node_delete_prob:
-            _count_struct_op(self, config, "del_node")
-
-        if random() < config.conn_add_prob:
-            _count_struct_op(self, config, "add_conn")
-
-        if random() < config.conn_delete_prob:
-            _count_struct_op(self, config, "del_conn")
+    _structural_mutations(config, lambda kind: _count_struct_op(self, config, kind))
 
     mid = _sets(self)
 
-    # Mutate connection genes.
-    for cg in self.connections.values():
-        cg.mutate(config)
-
-    # Mutate node genes (bias, response, etc.).
-    for ng in self.nodes.values():
-        ng.mutate(config)
+    _mutate_attributes(self, config)
 
     end = _sets(self)
     if end[2] != mid[2]:

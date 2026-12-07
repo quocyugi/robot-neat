@@ -168,24 +168,21 @@ class GpuGeometry:
 
     def setup(self, infos, bucket_ids=None):
         """infos: MapInfo của từng lượt theo thứ tự mô phỏng (đoạn của mỗi bản đồ chỉ tải lên một lần)."""
+        from src.batch.sim import unique_maps
         cp = self.cp
-        start: dict = {}
+        uniq, mid = unique_maps(infos)
         cols: tuple[list, list, list, list] = ([], [], [], [])
-        off = 0
-        for mi in infos:
-            if id(mi) in start:
-                continue
+        for mi in uniq:
             s = mi.segs
-            start[id(mi)] = (off, s.shape[0])
-            off += s.shape[0]
             cols[0].append(s[:, 0, 0])
             cols[1].append(s[:, 0, 1])
             cols[2].append(s[:, 1, 0] - s[:, 0, 0])          # s = B - A
             cols[3].append(s[:, 1, 1] - s[:, 0, 1])
         self.ax, self.ay, self.sx, self.sy = (cp.asarray(np.ascontiguousarray(np.concatenate(c) if c else np.zeros(1)))
                                               for c in cols)
-        self.s0 = np.array([start[id(mi)][0] for mi in infos], np.int32)
-        self.sn = np.array([start[id(mi)][1] for mi in infos], np.int32)
+        sizes = np.array([mi.segs.shape[0] for mi in uniq], np.int64)
+        first = np.cumsum(sizes) - sizes                     # đoạn đầu của từng bản đồ trong CSR
+        self.s0, self.sn = first[mid].astype(np.int32), sizes[mid].astype(np.int32)
         self._upload_idx()
         self._prox = self._pose = None
 
@@ -281,7 +278,7 @@ def startup_check(lidar, n_poses: int = 96, seed: int = 2024) -> list[str]:
         lid = FastLiDAR2D(n, lidar.max_range, mode, lay)
         geom = GpuGeometry(lid, COLL_RADIUS)
         for segs in synthetic_maps(rng):
-            mi = MapInfo("check", {}, segs, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0)
+            mi = MapInfo.segments_only(segs)
             x, y, th_py, th32 = random_poses(rng, n_poses, segs)
             geom.setup([mi] * n_poses)
             for th_list, thobs in ((th_py, np.array(th_py, dtype=np.float64)),

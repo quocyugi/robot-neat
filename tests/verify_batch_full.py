@@ -8,11 +8,11 @@ Chạy lâu (khoảng 5–30 phút tùy tùy chọn): nên chạy nền ở mứ
     python -B tests/verify_batch_full.py --device cpu,gpu --workers 4 --timing --priority idle
 
 Tùy chọn:
-  --sensors rays:12,sector:12,sector:24   cảm biến cần kiểm; "current" = robot và cảm biến của bốn biến môi
-                                          trường hiện tại (NEAT_ROBOT, NEAT_LIDAR_MODE, NEAT_LIDAR_N,
-                                          NEAT_SECTOR_LAYOUT), cách kiểm Waffle và bố cục e32; đứng một mình
-                                          thì chạy ngay trong tiến trình này, đứng chung danh sách thì chạy
-                                          trong tiến trình con với bốn biến giữ nguyên
+  --sensors rays:12,sector:12,sector:24   cảm biến cần kiểm; "current" = robot và cảm biến của môi trường hiện
+                                          tại (NEAT_ROBOT, NEAT_LIDAR_*, NEAT_SECTOR_LAYOUT, NEAT_WAFFLE_V2,
+                                          NEAT_V2_*), cách kiểm Waffle và bố cục e32; đứng một mình thì chạy
+                                          ngay trong tiến trình này, đứng chung danh sách thì chạy trong tiến
+                                          trình con giữ nguyên mọi biến đó (chỉ bỏ NEAT_EVAL_BACKEND)
   --device cpu[,gpu]                      gpu: BatchEvaluator(device="gpu") exact phải 0 lệch; chế độ device
                                           (không exact) chỉ in thống kê
   --gpu-full                              thêm biến thể "full" exact (mọi mảng trên CuPy, chậm; bản tham chiếu)
@@ -21,8 +21,9 @@ Tùy chọn:
   --quick / --smoke                       ít genome / bản đồ hơn; --smoke rất nhỏ, chỉ để thử script
   --priority idle|below|normal            mức ưu tiên của tiến trình (Windows; tiến trình con thừa hưởng)
 Mỗi cảm biến dạng kiểu:N chạy trong một tiến trình con (NEAT_LIDAR_MODE / NEAT_LIDAR_N được đọc lúc import
-src). Tiến trình con này chạy robot cũ với quạt đều: NEAT_ROBOT và NEAT_SECTOR_LAYOUT bị bỏ khỏi môi trường của
-nó, nên rays:12 vẫn chạy được khi đang đặt NEAT_ROBOT=waffle. "current" giữ nguyên cả bốn biến.
+src). Tiến trình con này chạy robot cũ với quạt đều: mọi biến NEAT_* khác (NEAT_ROBOT, NEAT_SECTOR_LAYOUT,
+NEAT_WAFFLE_V2, NEAT_V2_*, ...; trừ NEAT_GEO_CACHE) bị bỏ khỏi môi trường của nó, nên rays:12 vẫn chạy được khi đang
+đặt NEAT_ROBOT=waffle hay NEAT_WAFFLE_V2=1. "current" giữ nguyên mọi biến NEAT_* (chỉ bỏ NEAT_EVAL_BACKEND).
 N khác 12 dùng configs/neat_*_n{N}.ini. NEAT_GEO_CACHE (nếu đặt) là thư mục đệm geodesic.
 Kịch bản APF được bỏ qua khi APF không chạy được với robot / cảm biến đó (apf_unsupported_reason, ví dụ e32).
 Mỗi kịch bản in: số lượt, số dict lệch (so tới từng bit: khóa, thứ tự khóa, kiểu, float kể cả dấu của số 0),
@@ -34,10 +35,8 @@ Nếu repo nằm dưới thư mục có dấu, chạy GPU bằng python qua đư
 """
 
 import argparse
-import copy
 import math
 import os
-import pickle
 import random
 import subprocess
 import sys
@@ -84,25 +83,22 @@ def run_suite(args) -> int:
     from src.env import kinematics as KM
     from src.neat_engine import parallel as PAR
     from src.batch.evaluator import BatchEvaluator
-    from src.baselines.fixed_ga import FixedMLP
+    from src.batch.numerics import same_bits
     import test_batch_backend as T
 
     N = KM.LIDAR_NUM_RAYS
     suf = "" if N == 12 else f"_n{N}"
-    v2 = bool(getattr(KM, "WAFFLE_V2", False))      # Waffle bản 2: config 17 đầu vào, không có champion demo
+    v2 = KM.WAFFLE_V2                               # Waffle bản 2: config 17 đầu vào, không có champion demo
     if v2:
         suf = "_v2"
     data = ROOT / "data" / "maps"
-    geo = os.environ.get("NEAT_GEO_CACHE") or None
-    GEO = {"progress": "geodesic", "geo_cache": geo}
-    EUC = {"progress": "euclid"}
+    geo, GEO, EUC = T.GEO, T.GEO_OPTS, T.EUC_OPTS   # thư mục đệm geodesic (NEAT_GEO_CACHE), opts geodesic / euclid
     devices = [d.strip() for d in args.device.split(",") if d.strip()]
     size = "smoke" if args.smoke else ("quick" if args.quick else "full")
     per_level = {"smoke": 1, "quick": 2, "full": 3}[size]
     n_gen = {"smoke": 2, "quick": 8, "full": 16}[size]
     n_mlp = {"smoke": 1, "quick": 6, "full": 10}[size]
-    tag = (f"{KM.LIDAR_MODE}:{N}" + (f" {KM.SECTOR_LAYOUT}" if KM.SECTOR_LAYOUT else "")
-           + (f", robot {KM.ROBOT}" if KM.ROBOT != "old" else ""))
+    tag = T.sensor_tag()
     print(f"\n=== cảm biến {tag} | numpy {np.__version__} | {size} | thiết bị {devices} ===", flush=True)
 
     maps = []
@@ -121,9 +117,7 @@ def run_suite(args) -> int:
         PAR._geodesic(p, geo)
 
     def evolve(cfg_path, n, gens, seed):
-        cfg = neat.Config(neat.DefaultGenome, neat.DefaultReproduction, neat.DefaultSpeciesSet,
-                          neat.DefaultStagnation, str(cfg_path))
-        pop = neat.Population(cfg, seed=seed)
+        pop = neat.Population(T.neat_config(cfg_path), seed=seed)
         rng = random.Random(seed)
 
         def fn(genomes, config):
@@ -140,6 +134,7 @@ def run_suite(args) -> int:
     ff = evolve(ff_cfg, n_gen, gens, seed=2)
     mut = T.mutants(rec[:6] + ff[:3], str(rec_cfg), seed=9)
     scen = []
+    champ = None                                  # champion demo (15 đầu vào): chỉ với N = 12, không phải bản 2
     if N == 12 and not v2:
         spec, champ = T.demo_spec()
         scen.append(("champion demo, kiểu chấm test", [(spec, [p], EUC) for p in M]))
@@ -153,15 +148,9 @@ def run_suite(args) -> int:
         ("đột biến có chu trình, hồi quy", [(PAR.neat_spec(g, str(rec_cfg), True), M, GEO) for g in mut]),
         ("đột biến có chu trình, truyền thẳng", [(PAR.neat_spec(g, str(rec_cfg), False), M, EUC) for g in mut]),
     ]
-    rng = np.random.default_rng(5)
-    for name, layers in (("GA B1", [KM.OBS_DIM, 8, 2]), ("GA B2", [KM.OBS_DIM, 16, 8, 2])):
-        npar = FixedMLP(layers).num_params
-        scen.append((name, [(PAR.mlp_spec(rng.normal(0.0, 0.3, npar), layers), M, GEO) for _ in range(n_mlp)]))
-    from src.baselines.apf import apf_unsupported_reason
-    apf_reason = apf_unsupported_reason()
-    if apf_reason is None:
-        scen.append(("APF, kiểu chấm test", [({"kind": "apf"}, [p], EUC) for p in M]))
-    else:
+    base, apf_reason = T.baseline_scenarios(M, n_mlp)          # GA B1, GA B2 (n_mlp mạng mỗi loại), APF
+    scen += base
+    if apf_reason is not None:
         print(f"  (bỏ qua kịch bản APF: {apf_reason})", flush=True)
 
     def stats(name, ref, got, t_ref, t_got, count=True):
@@ -170,7 +159,7 @@ def run_suite(args) -> int:
         for rr, gg in zip(ref, got):
             for r, g in zip(rr, gg):
                 n += 1
-                mism += not T.same_episode(r, g)          # khóa, thứ tự khóa, kiểu, float tới từng bit (cả -0.0)
+                mism += not same_bits(r, g)               # khóa, thứ tự khóa, kiểu, float tới từng bit (cả -0.0)
                 badtype += sum(type(r[k]) is not type(g.get(k)) for k in r)
                 outc += (r["success"], r["collision"]) != (g["success"], g["collision"])
                 dfit = max(dfit, abs(r["fitness"] - g["fitness"]))
@@ -233,29 +222,25 @@ def run_suite(args) -> int:
             stats("[gpu-device, KHÔNG exact, chỉ thống kê] mọi kịch bản", all_ref, got, 0.0, time.perf_counter() - t0,
                   count=False)
     if args.timing:
-        timing(args, devices, KM, PAR, BatchEvaluator, np, champ_spec=(T.demo_spec() if N == 12 and not v2 else None), rec=rec,
-               rec_cfg=rec_cfg, geo=geo)
+        timing(args, devices, champ, rec, rec_cfg, geo)
     for ev in evs.values():
         ev.close()
     print(f"=== cảm biến {tag}: TỔNG LỆCH (exact) = {fails} ===", flush=True)
     return 1 if fails else 0
 
 
-def timing(args, devices, KM, PAR, BatchEvaluator, np, champ_spec, rec, rec_cfg, geo):
-    """Một thế hệ kiểu huấn luyện: 150 genome (champion hoặc genome tiến hóa ngẫu nhiên, cộng nhiễu) x 8 bản đồ."""
-    rng = random.Random(0)
-    if champ_spec is not None:
-        base, cfg = champ_spec[1], str(ROOT / "demo" / "neat_config.ini")
+def timing(args, devices, champ, rec, rec_cfg, geo):
+    """Một thế hệ kiểu huấn luyện: 150 genome (champion demo nếu có, không thì genome tiến hóa ngẫu nhiên, cộng nhiễu)
+    x 8 bản đồ."""
+    import numpy as np
+    from src.neat_engine import parallel as PAR
+    from src.batch.evaluator import BatchEvaluator
+    import test_batch_backend as T
+    if champ is not None:
+        base, cfg = champ, str(ROOT / "demo" / "neat_config.ini")
     else:
         base, cfg = rec[0], str(rec_cfg)
-    pop = []
-    for _ in range(150):
-        g = copy.deepcopy(base)
-        for c in g.connections.values():
-            c.weight += rng.gauss(0.0, 0.1)
-        for nd in g.nodes.values():
-            nd.bias += rng.gauss(0.0, 0.1)
-        pop.append(g)
+    pop = T.noisy_copies(base, 150, seed=0, sigma=0.1)
     data = ROOT / "data" / "maps"
     for kind in ("cấp 1–4", "BARN"):
         if kind == "BARN":
@@ -297,29 +282,30 @@ def timing(args, devices, KM, PAR, BatchEvaluator, np, champ_spec, rec, rec_cfg,
 
 # ── tiến trình cha: mỗi cảm biến một tiến trình con ───────────────────────
 def main():
+    from src.console import utf8_stdout
+    from _common import sub_env
     args = parse_args()
     set_priority(args.priority)
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except (AttributeError, ValueError):
-        pass
+    utf8_stdout()
     if args.child or args.sensors.strip() == "current":
         sys.exit(run_suite(args))
     sensors = [s.strip() for s in args.sensors.split(",") if s.strip()]
-    dropped = [f"{k}={os.environ[k]}" for k in ("NEAT_ROBOT", "NEAT_SECTOR_LAYOUT") if os.environ.get(k, "").strip()]
+    # biến NEAT_* mà tiến trình con kiểu:N bỏ (không kể thư mục đệm geodesic được giữ, hai biến cảm biến được ghi đè và
+    # NEAT_EVAL_BACKEND, biến bị bỏ ở mọi cảm biến)
+    dropped = [f"{k}={v}" for k, v in sorted(os.environ.items()) if k.startswith("NEAT_") and v.strip()
+               and k not in ("NEAT_GEO_CACHE", "NEAT_LIDAR_MODE", "NEAT_LIDAR_N", "NEAT_EVAL_BACKEND")]
     if dropped and any(s != "current" for s in sensors):
         print(f"Lưu ý: cảm biến dạng kiểu:N chạy robot cũ với quạt đều (bỏ {', '.join(dropped)}); muốn kiểm robot / "
               "bố cục đang đặt thì dùng --sensors current.", flush=True)
     fails = 0
     t0 = time.time()
     for sensor in sensors:
-        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         if sensor != "current":                   # kiểu:N: đúng cảm biến ghi trong --sensors, robot cũ, quạt đều
-            mode, n = sensor.split(":")
-            env.update(NEAT_LIDAR_MODE=mode, NEAT_LIDAR_N=str(int(n)))
-            env.pop("NEAT_ROBOT", None)
-            env.pop("NEAT_SECTOR_LAYOUT", None)
-        env.pop("NEAT_EVAL_BACKEND", None)
+            mode, n = sensor.split(":")           # bỏ mọi NEAT_* khác, chỉ giữ thư mục đệm geodesic
+            env = sub_env({"NEAT_LIDAR_MODE": mode, "NEAT_LIDAR_N": str(int(n))}, keep=("NEAT_GEO_CACHE",))
+        else:
+            env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+            env.pop("NEAT_EVAL_BACKEND", None)
         cmd = [sys.executable, "-u", "-B", str(Path(__file__).resolve()), "--child", "--device", args.device,
                "--workers", str(args.workers), "--priority", "normal"]
         cmd += [f for f, on in (("--gpu-full", args.gpu_full), ("--timing", args.timing), ("--quick", args.quick),

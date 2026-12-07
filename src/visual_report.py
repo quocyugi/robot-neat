@@ -71,8 +71,11 @@ OUTCOMES = {
 }
 OUTCOME_ORDER = ("goal", "collision", "timeout")
 ON_OUTCOME = "#121216"       # chữ trên nền màu kết quả (như chữ trong ô trạng thái của demo)
+OUTCOME_COLORS = frozenset(c for _, c in OUTCOMES.values())   # nền màu kết quả: chữ trên đó là ON_OUTCOME (ink_on)
+OUTCOME_LEGEND = tuple(OUTCOMES[k] for k in OUTCOME_ORDER)    # chú giải (nhãn, màu) theo OUTCOME_ORDER
 
-# 8 màu phân loại theo thứ tự cố định (như scripts/plot_benchmark.py)
+# 8 màu phân loại theo thứ tự cố định, cùng bảng màu với biểu đồ của scripts/plot_benchmark.py (ô màu cạnh tên
+# phương pháp trên ảnh bảng nhiệt phải trùng màu cột của phương pháp đó)
 SERIES = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
 # Thang xanh một màu, nhạt -> đậm (bảng nhiệt: giá trị càng lớn ô càng đậm)
 BLUE_RAMP = ("#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5",
@@ -312,6 +315,11 @@ def _contrast(a: str, b: str) -> float:
 def text_on(fill: str) -> str:
     """Màu chữ đặt trên nền `fill`: trắng hoặc gần đen, chọn bên có độ tương phản cao hơn."""
     return WHITE if _contrast(WHITE, fill) > _contrast(INK, fill) else INK
+
+
+def ink_on(fill: str) -> str:
+    """Màu chữ trên nền `fill`: nền màu kết quả dùng ON_OUTCOME (như ô trạng thái của demo), nền khác theo text_on."""
+    return ON_OUTCOME if fill in OUTCOME_COLORS else text_on(fill)
 
 
 def _darker(hex_color: str, k: float = 0.38) -> tuple:
@@ -751,8 +759,7 @@ class Table(_Part):
             bx = {"right": x + w - pad - bw, "center": x + (w - bw) / 2}.get(col.align, x + pad)
             cv.rect(bx, y + (h - bh) / 2, bw, bh, c.badge, r=bh / 2, z=2)
             cv.text(bx + bw / 2, y + h / 2 + m.cap(sz["badge"], "semibold") / 2, c.text, sz["badge"], "semibold",
-                    text_on(c.badge) if c.badge not in [v[1] for v in OUTCOMES.values()] else ON_OUTCOME,
-                    ha="center")
+                    ink_on(c.badge), ha="center")
             return
         if c.bar is not None:
             _thin_bar(cv, x + pad, y + h / 2, w - 2 * pad, c.bar)
@@ -877,7 +884,7 @@ class HBarChart(_Part):
                         corners=(0, r, r, 0) if last else (0, 0, 0, 0))
                 if label and m.w(label, SMALL_PT, "semibold") + 2 * 10 <= wseg:
                     cv.text(xx + 10, cy + m.cap(SMALL_PT, "semibold") / 2, label, SMALL_PT, "semibold",
-                            ON_OUTCOME if color in [o[1] for o in OUTCOMES.values()] else text_on(color), z=6)
+                            ink_on(color), z=6)
                 xx += v * sx
                 end = xx
             if not parts:   # giá trị 0: một vạch 2 px để vẫn thấy dòng có số liệu
@@ -889,9 +896,7 @@ class HBarChart(_Part):
                 crosses = x_ref is not None and end < x_ref - 1 and end + 12 + tw > x_ref - 8
                 if crosses and parts and tw + 24 <= end - x_plot:
                     # chữ ngoài đầu thanh sẽ cắt vạch giới hạn: ghi vào trong thanh, sát đầu thanh
-                    fill = parts[-1][1]
-                    ink = ON_OUTCOME if fill in [o[1] for o in OUTCOMES.values()] else text_on(fill)
-                    cv.text(end - 12, base, b.tip, TICK_PT, "regular", ink, ha="right", z=6)
+                    cv.text(end - 12, base, b.tip, TICK_PT, "regular", ink_on(parts[-1][1]), ha="right", z=6)
                 else:
                     cv.text(end + 12, base, b.tip, TICK_PT, "regular", INK_2)
             yy += self.pitch
@@ -1009,6 +1014,24 @@ def _ordered_sets(results: dict) -> list[str]:
     return known + [s for s in sets if s not in known]
 
 
+def _dash(v: Optional[float], nd: int) -> str:
+    """Số kiểu Việt Nam với nd chữ số thập phân, '—' khi không có số liệu."""
+    return vn_num(v, nd) if v is not None else "—"
+
+
+def _outcome_bar(sr, cr, to) -> list:
+    """Thanh tỉ lệ TỚI ĐÍCH / VA CHẠM / HẾT GIỜ của một dòng bảng (phần không có số liệu tính 0)."""
+    return [(sr or 0, OUTCOMES["goal"][1]), (cr or 0, OUTCOMES["collision"][1]), (to or 0, OUTCOMES["timeout"][1])]
+
+
+def _result_row(label: str, n, sr, cr, tc, to, spl, mtt, **kw) -> Row:
+    """Một dòng của bảng kết quả chấm: tập, số bản đồ, SR, CR, TC, hết giờ, thanh tỉ lệ, SPL, MTT.
+    kw: rule_above, bold của Row (dòng TB cấp 1–4)."""
+    return Row([Cell(label), Cell(vn_int(n)), Cell(vn_pct(sr), weight="semibold"), Cell(vn_pct(cr)),
+                Cell(vn_int(tc) if tc is not None else "—"), Cell(vn_pct(to)), Cell(bar=_outcome_bar(sr, cr, to)),
+                Cell(_dash(spl, 2)), Cell(_dash(mtt, 1))], **kw)
+
+
 def eval_report(results: dict, policy: str, base: Path | str, source: str = "",
                 max_steps: Optional[int] = None, dt: Optional[float] = None) -> list[Path]:
     """Ảnh bảng, ảnh biểu đồ và trang HTML cho kết quả của scripts/evaluate.py.
@@ -1016,6 +1039,8 @@ def eval_report(results: dict, policy: str, base: Path | str, source: str = "",
     results: mục "results" của test_results.json (tập -> {n, SR, CR, timeout, SPL, MTT}).
     max_steps, dt: giới hạn bước và bước thời gian ghi trong định nghĩa HẾT GIỜ (mặc định: của tiến trình này).
     """
+    # TC: cùng luật với bảng chữ (format_report); kết quả cũ chưa có TC thì suy từ CR × n
+    from src.experiments.evaluation import total_collisions as _tc
     odef = outcome_def(max_steps, dt)
     table_path, chart_path, html_path = outputs_for(base)
     sets = _ordered_sets(results)
@@ -1026,15 +1051,6 @@ def eval_report(results: dict, policy: str, base: Path | str, source: str = "",
     mean = results.get(MEAN_SET) if isinstance(results.get(MEAN_SET), dict) else None
     mean_txt = f" · SR trung bình cấp 1–4: {vn_pct(mean.get('SR'))}" if mean and mean.get("SR") is not None else ""
     subtitle = f"{policy} · {vn_int(total)} bản đồ test (không dùng khi huấn luyện){mean_txt}"
-    legend = [(f"{OUTCOMES[k][0]}", OUTCOMES[k][1]) for k in OUTCOME_ORDER]
-
-    def _tc(r: dict):
-        """TC (tổng số va chạm); kết quả cũ chưa có TC thì suy từ CR × n (mỗi lượt nhiều nhất 1 va chạm)."""
-        if r.get("TC") is not None:
-            return int(r["TC"])
-        if r.get("CR") is not None and r.get("n") is not None:
-            return int(round(r["CR"] * r["n"]))
-        return None
 
     # Bảng
     cols = [Col("Tập test"), Col("Số bản đồ", "right"), Col("Tới đích", "right", "SR"),
@@ -1048,31 +1064,19 @@ def eval_report(results: dict, policy: str, base: Path | str, source: str = "",
         timeout = r.get("timeout")
         if timeout is None and r.get("SR") is not None and r.get("CR") is not None:
             timeout = max(0.0, 1 - r["SR"] - r["CR"])
-        bar = [(r.get("SR") or 0, OUTCOMES["goal"][1]), (r.get("CR") or 0, OUTCOMES["collision"][1]),
-               (timeout or 0, OUTCOMES["timeout"][1])]
-        tc = _tc(r)
-        rows.append(Row([Cell(set_label(s)), Cell(vn_int(r["n"])), Cell(vn_pct(r.get("SR")), weight="semibold"),
-                         Cell(vn_pct(r.get("CR"))), Cell(vn_int(tc) if tc is not None else "—"),
-                         Cell(vn_pct(timeout)), Cell(bar=bar),
-                         Cell(vn_num(r["SPL"], 2) if r.get("SPL") is not None else "—"),
-                         Cell(vn_num(r["MTT"], 1) if r.get("MTT") is not None else "—")]))
+        rows.append(_result_row(set_label(s), r["n"], r.get("SR"), r.get("CR"), _tc(r), timeout, r.get("SPL"),
+                                r.get("MTT")))
     if mean and len(levels) >= 2:
         to = [results[s].get("timeout") for s in levels]
         spl = [results[s].get("SPL") for s in levels]
         t_mean = sum(to) / len(to) if all(v is not None for v in to) else None
         spl_mean = sum(spl) / len(spl) if all(v is not None for v in spl) else None
-        bar = [(mean.get("SR") or 0, OUTCOMES["goal"][1]), (mean.get("CR") or 0, OUTCOMES["collision"][1]),
-               (t_mean or 0, OUTCOMES["timeout"][1])]
         n_lv = sum(int(results[s]["n"]) for s in levels)
         tc_lv = [_tc(results[s]) for s in levels]
         tc_mean = mean.get("TC") if mean.get("TC") is not None else (
             sum(tc_lv) if all(v is not None for v in tc_lv) else None)
-        rows.append(Row([Cell(set_label(MEAN_SET)), Cell(vn_int(n_lv)), Cell(vn_pct(mean.get("SR"))),
-                         Cell(vn_pct(mean.get("CR"))), Cell(vn_int(tc_mean) if tc_mean is not None else "—"),
-                         Cell(vn_pct(t_mean)), Cell(bar=bar),
-                         Cell(vn_num(spl_mean, 2) if spl_mean is not None else "—"),
-                         Cell(vn_num(mean["MTT"], 1) if mean.get("MTT") is not None else "—")],
-                        rule_above=True, bold=True))
+        rows.append(_result_row(set_label(MEAN_SET), n_lv, mean.get("SR"), mean.get("CR"), tc_mean, t_mean, spl_mean,
+                                mean.get("MTT"), rule_above=True, bold=True))
     notes = [odef + " " + METRIC_DEF]
     if mean:
         notes.append("TB cấp 1–4: SR, CR, hết giờ, SPL là trung bình cộng của 4 cấp; TC là tổng của 4 cấp; "
@@ -1095,7 +1099,7 @@ def eval_report(results: dict, policy: str, base: Path | str, source: str = "",
                  (100 * timeout, OUTCOMES["timeout"][1], vn_pct(timeout))]
         bars.append(HBar(set_label(s), f"{vn_int(r['n'])} bản đồ", parts))
     chart = HBarChart(bars, 100, [0, 20, 40, 60, 80, 100], "Tỉ lệ số lượt (%)")
-    hdr = Header("Tỉ lệ TỚI ĐÍCH, VA CHẠM, HẾT GIỜ trên từng tập test", subtitle, legend=legend)
+    hdr = Header("Tỉ lệ TỚI ĐÍCH, VA CHẠM, HẾT GIỜ trên từng tập test", subtitle, legend=OUTCOME_LEGEND)
     _compose(chart_path, [hdr, chart, Notes(["Số trong thanh là tỉ lệ số lượt; đoạn quá hẹp không ghi số "
                                              "(xem ảnh bảng). " + odef])])
 
@@ -1179,9 +1183,8 @@ def demo_report(rows: Sequence[dict], name: str, desc: str, base: Path | str, wh
         tiles.append(Tile("Tất cả", f"{n_ok}/{len(rows)}", vn_pct(n_ok / len(rows))))
     if len(tiles) > 6:
         tiles = tiles[-1:]
-    legend = [(OUTCOMES[k][0], OUTCOMES[k][1]) for k in OUTCOME_ORDER]
     hdr = Header(title, "Mỗi thanh là một bản đồ: dài tới bước kết thúc lượt, màu theo kết quả. " + subtitle,
-                 legend=legend, tiles=tiles)
+                 legend=OUTCOME_LEGEND, tiles=tiles)
     _compose(chart_path, [hdr, chart, Notes(["Lượt TỚI ĐÍCH dừng khi robot vào vùng đích, VA CHẠM dừng ngay khi "
                                              "chạm vật cản, HẾT GIỜ chạy đủ giới hạn số bước."
                                              + (" * Bấm N/Esc giữa lượt." if cut else "")])])
@@ -1318,6 +1321,17 @@ def training_report(run_dir: Path | str) -> list[Path]:
                 keep.add(i)
         show = sorted(keep)
     has_lambda = any(abs(float(h.get("lambda", 1.0)) - 1.0) > 1e-12 for h in hist)
+
+    def gen_texts(i: int, h: dict) -> list[str]:
+        """Chữ các cột sau cột Thế hệ của thế hệ thứ i, dùng chung cho bảng PNG và bảng HTML."""
+        cc = h.get("champion_check")
+        lvl = "1–4" if uniform else (f"{lv[i]} → {h['level']}" if h.get("promotion") else str(lv[i]))
+        t = [lvl, vn_num(h["best_raw_fitness"], 2), vn_num(h["mean_raw_fitness"], 2),
+             vn_pct(h["best_solved"], fixed=True), vn_pct(h["mean_solved"], fixed=True), str(h.get("n_species") or "—")]
+        if has_lambda:
+            t.append(vn_num(float(h.get("lambda", 1.0)), 2))
+        return t + [vn_pct(cc["best_val_sr"]) if cc else "", vn_num(float(h.get("seconds") or 0), 1)]
+
     gcols = [Col("Thế hệ", "right"), Col("Cấp", "center")]
     gcols += [Col("Fitness thô", "right", "tốt nhất"), Col("Fitness thô", "right", "trung bình"),
               Col("Tới đích", "right", "tốt nhất"), Col("Tới đích", "right", "trung bình"),
@@ -1329,15 +1343,9 @@ def training_report(run_dir: Path | str) -> list[Path]:
     for i in show:
         h = hist[i]
         g = int(h["generation"])
-        lvl = "1–4" if uniform else (f"{lv[i]} → {h['level']}" if h.get("promotion") else str(lv[i]))
-        cells = [Cell(str(g)), Cell(lvl), Cell(vn_num(h["best_raw_fitness"], 2)), Cell(vn_num(h["mean_raw_fitness"], 2)),
-                 Cell(vn_pct(h["best_solved"], fixed=True)), Cell(vn_pct(h["mean_solved"], fixed=True)),
-                 Cell(str(h.get("n_species") or "—"))]
-        if has_lambda:
-            cells.append(Cell(vn_num(float(h.get("lambda", 1.0)), 2)))
-        cc = h.get("champion_check")
-        cells += [Cell(vn_pct(cc["best_val_sr"]) if cc else "", weight="semibold" if cc else "regular"),
-                  Cell(vn_num(float(h.get("seconds") or 0), 1))]
+        cells = [Cell(str(g))] + [Cell(t) for t in gen_texts(i, h)]
+        if h.get("champion_check"):
+            cells[-2].weight = "semibold"            # ô SR val của thế hệ có chấm val
         grows.append(Row(cells, bold=(g == champ_gen)))
     heading = "Từng thế hệ" + (f" (trích {len(show)}/{G} dòng)" if sampled else "")
     t_gen = Table(gcols, grows, heading=heading)
@@ -1351,16 +1359,7 @@ def training_report(run_dir: Path | str) -> list[Path]:
     # ── HTML: hai ảnh + bảng đủ mọi thế hệ ─────────────────────────────
     head = ["Thế hệ", "Cấp", "Fitness thô tốt nhất", "Fitness thô TB", "Tới đích tốt nhất", "Tới đích TB",
             "Số loài"] + (["λ"] if has_lambda else []) + ["SR val", "Giây"]
-    body = []
-    for i, h in enumerate(hist):
-        cc = h.get("champion_check")
-        lvl = "1–4" if uniform else (f"{lv[i]} → {h['level']}" if h.get("promotion") else str(lv[i]))
-        r = [h["generation"], lvl, vn_num(h["best_raw_fitness"], 2), vn_num(h["mean_raw_fitness"], 2),
-             vn_pct(h["best_solved"], fixed=True), vn_pct(h["mean_solved"], fixed=True), h.get("n_species") or "—"]
-        if has_lambda:
-            r.append(vn_num(float(h.get("lambda", 1.0)), 2))
-        r += [vn_pct(cc["best_val_sr"]) if cc else "", vn_num(float(h.get("seconds") or 0), 1)]
-        body.append(r)
+    body = [[h["generation"]] + gen_texts(i, h) for i, h in enumerate(hist)]
     strong = [i for i, h in enumerate(hist) if int(h["generation"]) == champ_gen]
     nums = [0] + list(range(2, len(head)))
     extra = (f"<details{' open' if G <= 30 else ''}><summary>Bảng đủ {G} thế hệ (chữ chọn và sao chép được)</summary>"

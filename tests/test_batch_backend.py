@@ -23,17 +23,18 @@ import json
 import os
 import pickle
 import random
-import struct
 import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
+from _common import collect_tests, raises, run_tests  # noqa: E402
 from src.env import kinematics as KM  # noqa: E402
 from src.neat_engine import parallel as PAR  # noqa: E402
 
@@ -45,6 +46,12 @@ FF_CFG = ROOT / "configs" / f"neat_feedforward{SUFFIX}.ini"
 GEO_OPTS = {"progress": "geodesic", "geo_cache": GEO}
 EUC_OPTS = {"progress": "euclid"}
 OPTIONS = {"pool": "--pool" in sys.argv, "gpu": "--gpu" in sys.argv}
+
+
+def sensor_tag() -> str:
+    """Nhãn cảm biến / robot của tiến trình, ví dụ "rays:12" hay "sector:32 e32, robot waffle"."""
+    return (f"{KM.LIDAR_MODE}:{KM.LIDAR_NUM_RAYS}" + (f" {KM.SECTOR_LAYOUT}" if KM.SECTOR_LAYOUT else "")
+            + (f", robot {KM.ROBOT}" if KM.ROBOT != "old" else ""))
 
 
 # ── dữ liệu thử ────────────────────────────────────────────────────────────
@@ -69,15 +76,16 @@ def initial_genomes(cfg_path, n: int, seed: int) -> list:
     return [pop.population[k] for k in sorted(pop.population)[:n]]
 
 
-def noisy_copies(g0, n: int, seed: int) -> list:
+def noisy_copies(g0, n: int, seed: int, sigma: float = 0.15) -> list:
+    """n bản sao của g0, cộng nhiễu Gauss (độ lệch sigma, random.Random(seed)) vào mọi trọng số rồi mọi bias."""
     rng = random.Random(seed)
     out = []
     for _ in range(n):
         g = copy.deepcopy(g0)
         for c in g.connections.values():
-            c.weight += rng.gauss(0.0, 0.15)
+            c.weight += rng.gauss(0.0, sigma)
         for nd in g.nodes.values():
-            nd.bias += rng.gauss(0.0, 0.15)
+            nd.bias += rng.gauss(0.0, sigma)
         out.append(g)
     return out
 
@@ -136,22 +144,10 @@ def demo_spec():
     return PAR.neat_spec(champ, str(ROOT / "demo" / "neat_config.ini"), True), champ
 
 
-def bits(v):
-    """Khóa so tới từng bit: float -> 8 byte (nên -0.0 khác 0.0), tuple / list -> từng phần tử; kèm tên kiểu."""
-    if type(v) is float:
-        return ("float", struct.pack("<d", v))
-    if isinstance(v, (tuple, list)):
-        return (type(v).__name__, tuple(bits(x) for x in v))
-    return (type(v).__name__, v)
-
-
-def same_episode(r: dict, g: dict) -> bool:
-    """Cùng khóa, cùng thứ tự khóa, cùng kiểu Python và cùng giá trị tới từng bit."""
-    return list(r) == list(g) and all(bits(r[k]) == bits(g[k]) for k in r)
-
-
 def same_results(ref, got) -> tuple[bool, str]:
-    """Cùng dict (khóa, thứ tự khóa, giá trị tới từng bit) và cùng kiểu Python của mọi giá trị."""
+    """Cùng dict (khóa, thứ tự khóa, kiểu Python và giá trị tới từng bit kể cả dấu của số 0: numerics.same_bits) và
+    final_pos theo lô là float Python."""
+    from src.batch.numerics import same_bits
     if len(ref) != len(got):
         return False, f"số tác vụ {len(ref)} != {len(got)}"
     bad = 0
@@ -160,7 +156,7 @@ def same_results(ref, got) -> tuple[bool, str]:
         if len(rr) != len(gg):
             return False, "số lượt của một tác vụ khác nhau"
         for r, g in zip(rr, gg):
-            ok = same_episode(r, g) and all(type(v) is float for v in g["final_pos"])
+            ok = same_bits(r, g) and all(type(v) is float for v in g["final_pos"])
             if not ok:
                 bad += 1
                 first = first or f"đường từng lượt {r} / theo lô {g}"
@@ -191,18 +187,27 @@ def scenarios() -> list[tuple[str, list]]:
     out.append(("đột biến có chu trình, truyền thẳng", [(PAR.neat_spec(g, mut_cfg, False), M[:3], EUC_OPTS) for g in mut[:2]]))
     ffs = ff0 + [deep_ff(ff0[0], ff_cfg, seed=4)]
     out.append(("truyền thẳng (có nút bias neuron, 3 lớp)", [(PAR.neat_spec(g, ff_cfg, False), M, GEO_OPTS) for g in ffs]))
+    base, reason = baseline_scenarios(M)
+    out += base
+    if reason is not None:
+        print(f"        (bỏ qua kịch bản APF: {reason})")
+    return out
+
+
+def baseline_scenarios(M, n_mlp: int = 2) -> tuple[list, str | None]:
+    """Kịch bản GA B1, GA B2 (n_mlp bộ tham số ngẫu nhiên mỗi loại, rng seed 5, B1 rút trước; geodesic trên M) và APF
+    kiểu chấm test; trả (kịch bản, lý do bỏ kịch bản APF, hoặc None khi APF chạy được với robot / cảm biến này)."""
+    from src.baselines.apf import apf_unsupported_reason
     from src.baselines.fixed_ga import FixedMLP
+    out = []
     rng = np.random.default_rng(5)
     for name, layers in (("GA B1", [KM.OBS_DIM, 8, 2]), ("GA B2", [KM.OBS_DIM, 16, 8, 2])):
         npar = FixedMLP(layers).num_params
-        out.append((name, [(PAR.mlp_spec(rng.normal(0.0, 0.3, npar), layers), M, GEO_OPTS) for _ in range(2)]))
-    from src.baselines.apf import apf_unsupported_reason
+        out.append((name, [(PAR.mlp_spec(rng.normal(0.0, 0.3, npar), layers), M, GEO_OPTS) for _ in range(n_mlp)]))
     reason = apf_unsupported_reason()
     if reason is None:
         out.append(("APF, kiểu chấm test", [({"kind": "apf"}, [p], EUC_OPTS) for p in M]))
-    else:
-        print(f"        (bỏ qua kịch bản APF: {reason})")
-    return out
+    return out, reason
 
 
 _SCEN: dict = {}
@@ -229,21 +234,19 @@ def test_episode_check_detects_unmirrored_change():
     """Phép so trọn lượt của bước tự kiểm phải báo lệch khi fitness đọc khóa info mà bản theo lô không có
     ("trajectory"), dù đọc bằng .get có mặc định (lệch âm thầm) hay bằng [] (bản theo lô báo KeyError)."""
     from src.batch import numerics
-    from src.batch import sim
     from src.neat_engine import evaluator as EV
     assert numerics.episode_check() == []
     base = EV.compute_episode_fitness
     variants = (lambda info, **kw: base(info, **kw) + 1e-3 * len(info.get("trajectory", ())),
                 lambda info, **kw: base(info, **kw) + 1e-3 * len(info["trajectory"]))
     for fn in variants:
-        PAR.compute_episode_fitness = sim.compute_episode_fitness = fn
-        try:
+        # run_episode và simulate cùng dựng dict kết quả bằng parallel.episode_result, hàm này tra
+        # compute_episode_fitness trong parallel lúc gọi
+        with mock.patch.object(PAR, "compute_episode_fitness", fn):
             try:
                 problems = numerics.episode_check()
             except KeyError as e:
                 problems = [repr(e)]
-        finally:
-            PAR.compute_episode_fitness = sim.compute_episode_fitness = base
         assert problems, "phép so trọn lượt không thấy fitness đã đổi"
     assert numerics.episode_check() == []
 
@@ -258,11 +261,7 @@ def test_float64_weights_fall_back_to_eval_task():
     for c in g.connections.values():
         c.weight = np.float64(c.weight) + np.float64(1e-3)
     spec = PAR.neat_spec(g, cfg, True)
-    try:
-        neat_slots(PAR.make_policy(spec), True)
-        raise AssertionError("neat_slots phải báo Unsupported")
-    except Unsupported:
-        pass
+    raises(Unsupported, lambda: neat_slots(PAR.make_policy(spec), True), "neat_slots phải báo Unsupported")
     tasks = [(spec, sample_maps()[:2], GEO_OPTS)]
     ev = BatchEvaluator()
     ok, msg = same_results([PAR.eval_task(t) for t in tasks], ev.map(tasks))
@@ -339,10 +338,9 @@ def test_chunks_and_order_do_not_change_results():
 
 
 def test_unsupported_tasks_fall_back_to_eval_task():
-    import neat  # noqa: F401
     from src.batch.evaluator import BatchEvaluator
     M = sample_maps()[:2]
-    spec, champ = demo_spec() if KM.LIDAR_NUM_RAYS == 12 else (None, None)
+    champ = demo_spec()[1] if KM.LIDAR_NUM_RAYS == 12 else None
     if champ is None:
         print("        (bỏ qua: champion demo chỉ chạy với N = 12)")
         return
@@ -368,8 +366,8 @@ def test_unsupported_tasks_fall_back_to_eval_task():
 
 def test_make_evaluator_selection_and_interface():
     from src.batch.evaluator import BatchEvaluator
-    saved = os.environ.pop("NEAT_EVAL_BACKEND", None)
-    try:
+    with mock.patch.dict(os.environ):            # ra khỏi khối: môi trường trở lại như trước
+        os.environ.pop("NEAT_EVAL_BACKEND", None)
         ev = PAR.make_evaluator(1)
         assert type(ev) is PAR.ParallelEvaluator and PAR.backend_label(ev) == "cpu"
         assert type(PAR.make_evaluator(1, "process")) is PAR.ParallelEvaluator
@@ -384,15 +382,7 @@ def test_make_evaluator_selection_and_interface():
         assert isinstance(PAR.make_evaluator(1), BatchEvaluator)
         for bad_call in (lambda: PAR.resolve_backend("tpu"), lambda: PAR.make_evaluator(1, "batch", exact=False),
                          lambda: PAR.make_evaluator(1, "cpu", exact=False)):
-            try:
-                bad_call()
-                raise AssertionError("phải báo ValueError")
-            except ValueError:
-                pass
-    finally:
-        os.environ.pop("NEAT_EVAL_BACKEND", None)
-        if saved is not None:
-            os.environ["NEAT_EVAL_BACKEND"] = saved
+            raises(ValueError, bad_call, "phải báo ValueError")
 
 
 def test_numerics_mismatch_falls_back_to_default():
@@ -401,10 +391,8 @@ def test_numerics_mismatch_falls_back_to_default():
     import warnings
     from src.batch import numerics
     from src.batch.evaluator import NumericsMismatch
-    saved = numerics.self_check
-    saved_strict = os.environ.pop("NEAT_EVAL_STRICT", None)
-    numerics.self_check = lambda force=False: ["giả lập lệch"]
-    try:
+    with mock.patch.dict(os.environ), mock.patch.object(numerics, "self_check", lambda force=False: ["giả lập lệch"]):
+        os.environ.pop("NEAT_EVAL_STRICT", None)
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             ev = PAR.make_evaluator(1, "batch")
@@ -412,17 +400,8 @@ def test_numerics_mismatch_falls_back_to_default():
         assert any("giả lập lệch" in str(x.message) for x in w)
         os.environ["NEAT_EVAL_STRICT"] = "1"
         for call in (lambda: PAR.make_evaluator(1, "batch"), lambda: PAR.make_evaluator(1, "batch", strict=True)):
-            try:
-                call()
-                raise AssertionError("strict phải báo NumericsMismatch")
-            except NumericsMismatch:
-                pass
+            raises(NumericsMismatch, call, "strict phải báo NumericsMismatch")
         assert type(PAR.make_evaluator(1, "cpu")) is PAR.ParallelEvaluator   # đường mặc định không bị ảnh hưởng
-    finally:
-        numerics.self_check = saved
-        os.environ.pop("NEAT_EVAL_STRICT", None)
-        if saved_strict is not None:
-            os.environ["NEAT_EVAL_STRICT"] = saved_strict
 
 
 def test_evaluate_sets_backend_batch_equals_default():
@@ -516,14 +495,15 @@ def test_gpu_backend():
     from src.batch.gpu import GpuGeometry
     from src.batch.numerics import random_poses, synthetic_maps
     from src.batch.sim import MapInfo
-    from src.env.lidar import FastLiDAR2D
-    # LiDAR giữ lại sau collide() chỉ được dùng khi scan() ở đúng cùng tư thế
-    lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE)
+    from src.env.lidar import current_lidar
+    # LiDAR giữ lại sau collide() chỉ được dùng khi scan() ở đúng cùng tư thế (LiDAR của robot / cảm biến đang đặt,
+    # cả bố cục quạt NEAT_SECTOR_LAYOUT)
+    lid = current_lidar()
     rng = np.random.default_rng(3)
     segs = synthetic_maps(rng)[0]
     x, y, th, _ = random_poses(rng, 32, segs)
     geom = GpuGeometry(lid)
-    geom.setup([MapInfo("check", {}, segs, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0)] * 32)
+    geom.setup([MapInfo.segments_only(segs)] * 32)
     th = np.array(th)
     geom.collide(x, y, th)
     got = geom.scan(x + 0.1, y, th + 0.2)
@@ -542,20 +522,16 @@ def test_gpu_backend():
 def main():
     from src.console import utf8_stdout
     utf8_stdout()
-    tag = (f"{KM.LIDAR_MODE}:{KM.LIDAR_NUM_RAYS}" + (f" {KM.SECTOR_LAYOUT}" if KM.SECTOR_LAYOUT else "")
-           + (f", robot {KM.ROBOT}" if KM.ROBOT != "old" else ""))
-    print(f"cảm biến {tag}, numpy {np.__version__}, đệm geodesic {GEO or '(trong bộ nhớ)'}")
-    tests = [(k, v) for k, v in globals().items() if k.startswith("test_") and callable(v)]
+    print(f"cảm biến {sensor_tag()}, numpy {np.__version__}, đệm geodesic {GEO or '(trong bộ nhớ)'}")
+    tests = collect_tests(globals(), sort=False)                 # theo thứ tự định nghĩa
     failed = 0
     t_all = time.perf_counter()
-    for name, fn in tests:
-        t0 = time.perf_counter()
-        try:
-            fn()
-            print(f"  OK    {name} ({time.perf_counter() - t0:.1f} s)")
-        except Exception as e:  # noqa: BLE001
+    for name, err, sec in run_tests(tests):
+        if err is None:
+            print(f"  OK    {name} ({sec:.1f} s)")
+        else:
             failed += 1
-            print(f"  FAIL  {name}: {e!r}")
+            print(f"  FAIL  {name}: {err!r}")
     print(f"\n{len(tests) - failed}/{len(tests)} passed ({time.perf_counter() - t_all:.1f} s)")
     sys.exit(1 if failed else 0)
 

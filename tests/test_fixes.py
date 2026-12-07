@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
+from _common import collect_tests, load_script, raises, run_tests  # noqa: E402
+
 DATA = ROOT / "data" / "maps"
 
 
@@ -143,11 +145,7 @@ def test_L05_L34_schedules():
 
 def test_L23_missing_maps_raise():
     from src.neat_engine.curriculum import UniformSchedule
-    try:
-        UniformSchedule(ROOT / "khong_ton_tai")
-    except FileNotFoundError:
-        return
-    raise AssertionError("thiếu bản đồ phải báo lỗi")
+    raises(FileNotFoundError, lambda: UniformSchedule(ROOT / "khong_ton_tai"), "thiếu bản đồ phải báo lỗi")
 
 
 def test_L27_level3_walls_are_thick_and_attached():
@@ -193,11 +191,8 @@ def test_sector_sensor_sees_obstacle_between_rays():
 
 def test_sensor_configs_match_their_base():
     """configs/<tên>_n{N}.ini = file gốc, chỉ đổi num_inputs thành N + 3 (scripts/make_sensor_configs.py)."""
-    import importlib.util
     import re
-    spec = importlib.util.spec_from_file_location("make_sensor_configs", ROOT / "scripts" / "make_sensor_configs.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = load_script("make_sensor_configs")
     found = [(p, re.fullmatch(r"(.+)_n(\d+)\.ini", p.name)) for p in sorted((ROOT / "configs").glob("*.ini"))]
     found = [(p, *m.groups()) for p, m in found if m]
     assert found, "thiếu configs/*_n{N}.ini"
@@ -236,15 +231,14 @@ def test_metrics_SR_TC_MTT():
 def main():
     from src.console import utf8_stdout
     utf8_stdout()
-    tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    tests = collect_tests(globals())
     failed = 0
-    for name, fn in tests:
-        try:
-            fn()
+    for name, err, _ in run_tests(tests):
+        if err is None:
             print(f"  OK    {name}")
-        except Exception as e:  # noqa: BLE001
+        else:
             failed += 1
-            print(f"  FAIL  {name}: {e!r}")
+            print(f"  FAIL  {name}: {err!r}")
     print(f"\n{len(tests) - failed}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
 

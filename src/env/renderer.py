@@ -32,7 +32,6 @@ def _ensure_pygame():
 # ── Colour Palette ───────────────────────────────────────────────────
 _BG       = (30,  30,  35)
 _WALL     = (180, 180, 190)
-_OBSTACLE = (220, 80,  80)
 _ROBOT    = (60,  180, 255)
 _HEADING  = (255, 255, 255)
 _GOAL     = (80,  220, 120)
@@ -81,11 +80,11 @@ class Renderer:
         lidar_max_range: float = 3.0,
     ) -> np.ndarray | None:
         """Draw one frame.  Returns RGB array if mode is ``"rgb_array"``."""
-        _ensure_pygame()
-        pg = _pygame
-
         if self.render_mode is None:
             return None
+
+        _ensure_pygame()
+        pg = _pygame
 
         # Initialise window / surface on first call
         if self._surface is None:

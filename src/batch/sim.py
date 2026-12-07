@@ -19,21 +19,22 @@ lidar.py, collision.py, geodesic.py, src/neat_engine/parallel.py):
 - độ dài quãng đường: np.sum trên đúng dãy T độ dài từng bước (cùng thứ tự cộng cặp đôi của NumPy);
 - trường geodesic tra trên lưới đổi sang float64 (GeodesicField.at trả float() của giá trị đang lưu: lưới float32
   đổi sang float64 không làm tròn, lưới float64 giữ nguyên);
-- fitness: gọi lại chính compute_episode_fitness với dict info dựng từ số cuối lượt, cùng các khóa của
-  RobotNavEnv.step trừ "trajectory" (không giữ quỹ đạo; hàm nào đọc khóa này thì bước tự kiểm trọn lượt ở
-  src/batch/numerics.py báo lệch và chương trình quay về đường từng lượt).
+- fitness và dict kết quả: gọi lại chính parallel.episode_result của run_episode (compute_episode_fitness, cùng
+  phép ép kiểu và thứ tự khóa) với dict info dựng từ số cuối lượt, cùng các khóa của RobotNavEnv.step trừ
+  "trajectory" (không giữ quỹ đạo; hàm nào đọc khóa này thì bước tự kiểm trọn lượt ở src/batch/numerics.py báo
+  lệch và chương trình quay về đường từng lượt).
 
 Hình học (LiDAR + va chạm) là một đối tượng thay được: HostGeometry (xp, theo bucket số đoạn) hoặc
 GpuGeometry (src/batch/gpu.py, kernel CUDA gộp). Cả hai có setup / collide / scan / keep.
 
-Waffle (NEAT_ROBOT=waffle): động học là kinematics.waffle_step (cùng hàm với RobotNavEnv); hình học
-điểm (HostGeometry / GpuGeometry, bán kính đĩa KM.COLL_RADIUS) được bọc bởi BodyCenterGeometry, đổi
-tâm quay sang tâm thân (x - BODY_OFFSET cos th, y - BODY_OFFSET sin th, cos / sin float64 ở host) rồi
+Waffle (NEAT_ROBOT=waffle): động học là kinematics.waffle_step (4 giá trị đầu của waffle_step_vw mà RobotNavEnv
+dùng); hình học điểm (HostGeometry / GpuGeometry, bán kính đĩa KM.COLL_RADIUS) được bọc bởi BodyCenterGeometry,
+đổi tâm quay sang tâm thân (x - BODY_OFFSET cos th, y - BODY_OFFSET sin th, cos / sin float64 ở host) rồi
 mới quét LiDAR và kiểm va chạm, đúng như RobotNavEnv.body_center. Kernel GPU không đổi. robot_geometry()
-chọn đúng cách bọc; robot cũ nhận nguyên hình học điểm (không bọc).
+chọn đúng lớp bọc (bản 2: RectBodyGeometry); robot cũ nhận nguyên hình học điểm (không bọc).
 
 Waffle bản 2 (NEAT_WAFFLE_V2=1): động học kinematics.waffle_step_vw (giữ (v, w) thật cho 2 đầu vào thêm của quan
-sát); BodyCenterGeometry.collide dùng đĩa (COLL_RADIUS = 0,2078 m) làm pha thô rồi, chỉ với lượt có đĩa chạm, gọi
+sát); RectBodyGeometry.collide dùng đĩa (COLL_RADIUS = 0,2078 m) làm pha thô rồi, chỉ với lượt có đĩa chạm, gọi
 kinematics.waffle_body_hits ở host theo từng bản đồ (cùng hàm với RobotNavEnv); LiDAR ở tư thế mới quét cho mọi lượt
 TRƯỚC khi nén (GpuGeometry dùng lại kết quả của collide), từ đó đếm bước suýt chạm (kinematics.waffle_near_miss,
 cả bước cuối như RobotNavEnv.step) và dựng quan sát cho lượt còn chạy; info cuối lượt và dict kết quả thêm
@@ -53,7 +54,6 @@ import numpy as np
 
 from src.env import kinematics as KM
 from src.neat_engine import parallel as PAR
-from src.neat_engine.evaluator import compute_episode_fitness
 
 FAR = 1.0e6                       # tọa độ đoạn đệm (luôn bị che bằng mặt nạ)
 LIDAR_ELEMS = 1 << 15             # số phần tử tối đa của một mảng tạm LiDAR (lượt x (N+1) x đoạn), ~256 KB
@@ -93,6 +93,11 @@ class MapInfo:
     g0: Optional[float]
     l_opt: float
 
+    @classmethod
+    def segments_only(cls, segs, path: str = "check") -> MapInfo:
+        """MapInfo chỉ để kiểm hình học (hình học chỉ đọc segs và id của đối tượng); các trường khác trung tính."""
+        return cls(path, {}, segs, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0)
+
 
 def map_info(path: str, progress: str, geo_cache: Optional[str]) -> MapInfo:
     m = PAR.load_map(path)
@@ -101,7 +106,7 @@ def map_info(path: str, progress: str, geo_cache: Optional[str]) -> MapInfo:
     goal = np.array(m["goal"], dtype=np.float64)
     h0 = float(m.get("start_heading", 0.0))
     d0 = float(np.linalg.norm(start.copy() - goal))
-    geo = PAR._geodesic(path, geo_cache) if progress == "geodesic" else None
+    geo = PAR.progress_field(path, progress, geo_cache)
     g0 = geo.at(start[0], start[1]) if geo is not None else None
     l_opt = float((m.get("metrics") or {}).get("optimal_path_length", d0))
     return MapInfo(path, m, segs, start, goal, h0, d0, geo, g0, l_opt)
@@ -122,20 +127,28 @@ def bucketize(ms, tol: float = 1.3, slack: int = 4) -> dict:
     return out
 
 
+def unique_maps(infos) -> tuple[list, np.ndarray]:
+    """(các MapInfo khác nhau theo thứ tự gặp đầu, chỉ số bản đồ int64 của từng lượt); khác nhau theo id(mi)."""
+    pos: dict = {}
+    for mi in infos:
+        pos.setdefault(id(mi), (len(pos), mi))
+    return [mi for _, mi in pos.values()], np.array([pos[id(mi)][0] for mi in infos], np.int64)
+
+
 # ── Động học, quan sát, geodesic theo lô ──────────────────────────────────
 def kinematics_step(be, x, y, th32, act32):
     """RobotNavEnv.step (phần động học) cho A lượt: trả (x mới, y mới, góc float32 mới, cờ quay tại chỗ)."""
     xp = be.xp
-    if KM.ROBOT == "waffle":                           # cùng hàm với RobotNavEnv._move_waffle
+    if KM.ROBOT == "waffle":                           # như RobotNavEnv._move_waffle (waffle_step_vw[:4])
         return KM.waffle_step(xp, be.cos, be.sin, x, y, th32, act32)
     a = xp.clip(act32, -ONE32, ONE32)                  # oL, oR = np.clip(action, -1.0, 1.0)
     oL, oR = a[:, 0], a[:, 1]
     vL, vR = VMAX32 * oL, VMAX32 * oR
     spin = (xp.abs(vL + vR) < EPS_LIN32) & (xp.abs(vL - vR) > EPS_ANG32)
-    vL2 = VMAX32 * xp.clip(oL, -ONE32, ONE32)          # step_kinematics kẹp lại (không đổi giá trị)
-    vR2 = VMAX32 * xp.clip(oR, -ONE32, ONE32)
-    omega = (vR2 - vL2) / L32
-    v = (vR2 + vL2) / TWO32
+    # step_kinematics kẹp oL, oR lần nữa rồi mới nhân V_MAX: np.clip lũy đẳng (giữ nguyên cả -0.0 và NaN), nên
+    # tốc độ bánh của nó đúng là vL, vR ở trên
+    omega = (vR - vL) / L32
+    v = (vR + vL) / TWO32
     th = th32 + omega * DT32
     xn = x + v * be.cos(th) * DT32                     # float32 rồi float64 + float32
     yn = y + v * be.sin(th) * DT32
@@ -323,41 +336,45 @@ class BodyCenterGeometry:
 
     def __init__(self, be, inner, offset: float):
         self.be, self.inner, self.off = be, inner, float(offset)
-        self.segs: list = []                         # bản 2: đoạn (M, 2, 2) float64 của từng bản đồ khác nhau
-        self.mid = np.zeros(0, np.int64)             # bản 2: chỉ số bản đồ của từng lượt (thứ tự mô phỏng, ở host)
 
     def center_cs(self, x, y, thobs):
         c, s = self.be.cos(thobs), self.be.sin(thobs)
         return x - self.off * c, y - self.off * s, c, s
 
-    def center(self, x, y, thobs):
-        bx, by, _, _ = self.center_cs(x, y, thobs)
-        return bx, by
-
     def setup(self, infos, bucket_ids):
         self.inner.setup(infos, bucket_ids)
-        if KM.WAFFLE_V2:
-            first: dict = {}
-            self.segs = []
-            for mi in infos:
-                if id(mi) not in first:
-                    first[id(mi)] = len(self.segs)
-                    self.segs.append(mi.segs)
-            self.mid = np.array([first[id(mi)] for mi in infos], np.int64)
 
     def keep(self, keep):
         self.inner.keep(keep)
-        if KM.WAFFLE_V2:
-            self.mid = self.mid[np.asarray(self.be.host(keep), dtype=bool)]
 
     def collide(self, x, y, thobs):
-        if KM.WAFFLE_V2:
-            return self._collide_v2(x, y, thobs)
-        bx, by = self.center(x, y, thobs)
+        bx, by, _, _ = self.center_cs(x, y, thobs)
         return self.inner.collide(bx, by, thobs)
 
-    def _collide_v2(self, x, y, thobs):
-        """Đĩa pha thô (hình học bên trong, bán kính COLL_RADIUS) rồi thân chữ nhật cho lượt có đĩa chạm, từng bản đồ."""
+    def scan(self, x, y, thobs):
+        bx, by, _, _ = self.center_cs(x, y, thobs)
+        return self.inner.scan(bx, by, thobs)
+
+
+class RectBodyGeometry(BodyCenterGeometry):
+    """Waffle bản 2: như BodyCenterGeometry, nhưng va chạm là thân chữ nhật: đĩa pha thô (hình học bên trong, bán
+    kính COLL_RADIUS) rồi kinematics.waffle_body_hits ở host cho lượt có đĩa chạm, từng bản đồ."""
+
+    def __init__(self, be, inner, offset: float):
+        super().__init__(be, inner, offset)
+        self.segs: list = []                         # đoạn (M, 2, 2) float64 của từng bản đồ khác nhau
+        self.mid = np.zeros(0, np.int64)             # chỉ số bản đồ của từng lượt (thứ tự mô phỏng, ở host)
+
+    def setup(self, infos, bucket_ids):
+        super().setup(infos, bucket_ids)
+        uniq, self.mid = unique_maps(infos)
+        self.segs = [mi.segs for mi in uniq]
+
+    def keep(self, keep):
+        super().keep(keep)
+        self.mid = self.mid[np.asarray(self.be.host(keep), dtype=bool)]
+
+    def collide(self, x, y, thobs):
         be = self.be
         bx, by, c, s = self.center_cs(x, y, thobs)
         coarse = self.inner.collide(bx, by, thobs)
@@ -373,16 +390,13 @@ class BodyCenterGeometry:
             final[idx[sel]] = KM.waffle_body_hits(bxh[sel], byh[sel], ch_c[sel], ch_s[sel], self.segs[int(m)])
         return be.dev(final)
 
-    def scan(self, x, y, thobs):
-        bx, by = self.center(x, y, thobs)
-        return self.inner.scan(bx, by, thobs)
-
 
 def robot_geometry(be, inner):
-    """Hình học theo robot đang chạy: Waffle bọc BodyCenterGeometry; robot cũ trả nguyên `inner`."""
-    if KM.ROBOT == "waffle":
-        return BodyCenterGeometry(be, inner, KM.BODY_OFFSET)
-    return inner
+    """Hình học theo robot đang chạy: Waffle bọc BodyCenterGeometry (bản 2: RectBodyGeometry); robot cũ trả nguyên
+    `inner`. KM.WAFFLE_V2 là hằng đặt lúc import, nên chọn lớp lúc dựng là đủ."""
+    if KM.ROBOT != "waffle":
+        return inner
+    return (RectBodyGeometry if KM.WAFFLE_V2 else BodyCenterGeometry)(be, inner, KM.BODY_OFFSET)
 
 
 def make_host_geometry(be, lidar, lidar_chunk: Optional[int] = None):
@@ -449,11 +463,6 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
                                            ("x", np.float64), ("y", np.float64), ("dist", np.float64),
                                            ("dmin", np.float64), ("gmin", np.float64))}
 
-    def get_obs():
-        prox = geom.scan(st["x"], st["y"], st["thobs"])
-        tail = obs_tail(be, st["x"], st["y"], st["gx"], st["gy"], st["thobs"])
-        return xp.concatenate([prox, tail], axis=1)
-
     v2 = KM.WAFFLE_V2
     if v2:                                    # (v, w) thật của bước trước (0 lúc reset), số bước suýt chạm, số bước đứng yên
         st["v"] = xp.zeros(E, xp.float32)
@@ -463,18 +472,20 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
         out["near"] = np.zeros(E, np.int64)
         out["idle"] = np.zeros(E, np.int64)
 
-    def build_obs(prox):
-        """Quan sát của bản 2 từ độ gần đã quét (cùng tư thế): LiDAR, đuôi hướng đích, (v / 0,26; w / 1,82)."""
-        tail = obs_tail(be, st["x"], st["y"], st["gx"], st["gy"], st["thobs"])
-        return xp.concatenate([prox, tail, KM.waffle_vw_obs(xp, st["v"], st["w"])], axis=1)
+    def make_obs(prox):
+        """Quan sát từ độ gần đã quét ở tư thế hiện tại: LiDAR, đuôi hướng đích, bản 2 thêm (v / 0,26; w / 1,82)."""
+        parts = [prox, obs_tail(be, st["x"], st["y"], st["gx"], st["gy"], st["thobs"])]
+        if v2:
+            parts.append(KM.waffle_vw_obs(xp, st["v"], st["w"]))
+        return xp.concatenate(parts, axis=1)
 
-    obs = build_obs(geom.scan(st["x"], st["y"], st["thobs"])) if v2 else get_obs()
+    obs = make_obs(geom.scan(st["x"], st["y"], st["thobs"]))
     for _ in range(KM.MAX_STEPS):
         act = policy.step(obs).astype(xp.float32)                 # np.asarray(policy.activate(...), float32)
         st["steps"] = st["steps"] + 1
         if v2:
             xn, yn, th, spin, st["v"], st["w"] = KM.waffle_step_vw(xp, be.cos, be.sin, st["x"], st["y"], st["th32"], act)
-            st["idle"] = st["idle"] + KM.waffle_idle(xp, st["v"])  # như RobotNavEnv._move_waffle_v2
+            st["idle"] = st["idle"] + KM.waffle_idle(xp, st["v"])  # như RobotNavEnv._move_waffle
         else:
             xn, yn, th, spin = kinematics_step(be, st["x"], st["y"], st["th32"], act)
         st["spin"] = st["spin"] + spin
@@ -509,7 +520,8 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
                 prox_all = prox_all[keep]
             if st["x"].shape[0] == 0:
                 break
-        obs = build_obs(prox_all) if v2 else get_obs()
+        # bản 2: LiDAR đã quét ở tư thế mới trước khi nén; bản cũ: quét lượt còn chạy
+        obs = make_obs(prox_all if v2 else geom.scan(st["x"], st["y"], st["thobs"]))
 
     seglen_h = be.host(seglen)
     results = []
@@ -527,18 +539,5 @@ def simulate(be, episodes: list[Episode], policy_factory: Callable, geom, maps: 
             info["near_steps"] = int(out["near"][e])
             info["idle_steps"] = int(out["idle"][e])
         length = float(np.sum(seglen_h[e, :T])) if T >= 1 else 0.0
-        res = {                                                   # như run_episode
-            "fitness": compute_episode_fitness(info, progress=ep.progress),
-            "success": bool(info["is_success"]),
-            "collision": bool(info["is_collision"]),
-            "steps": int(info["steps"]),
-            "final_pos": (float(info["final_pos"][0]), float(info["final_pos"][1])),
-            "length": length,
-            "l_opt": mi.l_opt,
-        }
-        if v2:
-            res["near_steps"] = int(info["near_steps"])
-            if KM.WAFFLE_V2_FITNESS_CUSTOM:                       # như parallel.run_episode
-                res["idle_steps"] = int(info["idle_steps"])
-        results.append(res)
+        results.append(PAR.episode_result(info, ep.progress, length, mi.l_opt))   # cùng hàm với run_episode
     return results

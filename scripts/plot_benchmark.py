@@ -56,9 +56,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Bảng màu, nhãn tập và đường dẫn rút gọn dùng chung với ảnh bảng (src/visual_report.py chỉ nạp thư viện chuẩn)
+from src.visual_report import (BASELINE, GRID, INK, INK_2, MEAN_SET, MUTED, SERIES, SURFACE,  # noqa: E402
+                               set_label, short_path)
+
 DEFAULT_SETS = ("test/level_1", "test/level_2", "test/level_3", "test/level_4", "test_barn", "test_lehman")
 LEVELS = ("test/level_1", "test/level_2", "test/level_3", "test/level_4")
-MEAN_SET = "mean_levels_1_4"
 
 METRICS = {
     "SR": {"name": "Tỉ lệ thành công (SR)", "axis": "Tỉ lệ thành công (%)", "better": "Cao hơn là tốt hơn"},
@@ -67,19 +70,11 @@ METRICS = {
             "better": "Cao hơn là tốt hơn"},
     "timeout": {"name": "Tỉ lệ hết giờ", "axis": "Tỉ lệ hết giờ (%)", "better": "Thấp hơn là tốt hơn"},
 }
-SET_LABELS = {"test_barn": "BARN", "test_barn2": "BARN (tập 2)", "test_lehman": "Lehman", MEAN_SET: "TB cấp 1–4"}
 
-# Light chart palette. The 8 categorical slots keep a fixed order: adjacent pairs stay
-# apart under protan/deutan simulation (worst OKLab dE 9.1) and for normal vision
-# (worst 19.6). Yellow, aqua and magenta sit under 3:1 against white, which is why every
-# bar carries its value.
-SURFACE = "#ffffff"
-INK = "#0b0b0b"
-INK_2 = "#52514e"
-MUTED = "#898781"
-GRID = "#e1e0d9"
-BASELINE = "#c3c2b7"
-SERIES = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
+# Light chart palette (SURFACE … SERIES, from src/visual_report.py). The 8 categorical slots keep
+# a fixed order: adjacent pairs stay apart under protan/deutan simulation (worst OKLab dE 9.1) and
+# for normal vision (worst 19.6). Yellow, aqua and magenta sit under 3:1 against white, which is
+# why every bar carries its value.
 # A 9th learning method never gets a made-up hue: the colours repeat with a 45° texture
 # (then 135°, then both), so identity is hue x texture and the legend shows both.
 HATCHES = (None, "///", "\\\\\\", "xxx")
@@ -87,15 +82,6 @@ HATCHES = (None, "///", "\\\\\\", "xxx")
 
 def warn(msg: str) -> None:
     print(f"Cảnh báo: {msg}", file=sys.stderr)
-
-
-def set_label(name: str) -> str:
-    if name in SET_LABELS:
-        return SET_LABELS[name]
-    m = re.fullmatch(r"(train|val|test)/level_(\d+)", name)
-    if m:
-        return f"Cấp {m.group(2)}" if m.group(1) == "test" else f"Cấp {m.group(2)} ({m.group(1)})"
-    return name
 
 
 def scope(sets: list[str]) -> str:
@@ -245,17 +231,9 @@ def portable_dir(d: str) -> str:
     """Folder as written to --json. The JSON is meant to be committed (docs/benchmark/), so it
     must not carry the user's home folder (C:\\Users\\<name>\\...): a relative path stays as
     given; an absolute one becomes relative to the current folder when it lies inside it,
-    otherwise only its last two parts are kept (".../bench_out/M6"). The field is informational."""
-    if not d:
-        return d
-    p = Path(d)
-    if not p.is_absolute():
-        return p.as_posix()
-    try:
-        return p.resolve().relative_to(Path.cwd().resolve()).as_posix()
-    except (OSError, ValueError):
-        tail = [part for part in p.parts if part != p.anchor][-2:]
-        return ".../" + "/".join(tail)
+    otherwise only its last two parts are kept (".../bench_out/M6"). The field is informational.
+    Same rule as the paths written on the images (visual_report.short_path); an empty field stays empty."""
+    return short_path(d) if d else d
 
 
 def aggregate(runs: list[tuple[str, Path]], metric: str) -> dict:

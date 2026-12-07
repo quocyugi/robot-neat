@@ -23,7 +23,7 @@ from pathlib import Path
 # Cho phép chạy "python scripts/train_neat.py" trực tiếp từ thư mục gốc
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.neat_engine.parallel import EVAL_BACKENDS, resolve_backend  # noqa: E402
+from src.neat_engine.parallel import add_backend_args, backend_options_from_args  # noqa: E402
 from src.neat_engine.runner import NEATRunner  # noqa: E402
 
 
@@ -76,17 +76,17 @@ def main():
                         help="curriculum: số thế hệ tối đa mỗi cấp (mặc định generations/5)")
     parser.add_argument("--no-visual", action="store_true",
                         help="không ghi ảnh bảng, ảnh biểu đồ và trang HTML của log huấn luyện")
-    parser.add_argument("--backend", choices=list(EVAL_BACKENDS), default=None,
-                        help="cách đánh giá: cpu = từng lượt như cũ (mặc định, hoặc theo biến NEAT_EVAL_BACKEND), "
-                             "batch = chạy theo lô bằng NumPy (chia cho --workers tiến trình), gpu = chạy theo lô, "
-                             "LiDAR + va chạm trên GPU (CuPy); batch và gpu cho cùng kết quả từng bit")
-    parser.add_argument("--inexact", action="store_true",
-                        help="chỉ với --backend gpu: tính cả hàm siêu việt trên GPU (chế độ device), KHÔNG trùng bit "
-                             "với mặc định; chỉ để thử, không dùng cho benchmark")
+    add_backend_args(
+        parser,
+        backend_help="cách đánh giá: cpu = từng lượt như cũ (mặc định, hoặc theo biến NEAT_EVAL_BACKEND), "
+                     "batch = chạy theo lô bằng NumPy (chia cho --workers tiến trình), gpu = chạy theo lô, "
+                     "LiDAR + va chạm trên GPU (CuPy); batch và gpu cho cùng kết quả từng bit",
+        inexact_help="chỉ với --backend gpu: tính cả hàm siêu việt trên GPU (chế độ device), KHÔNG trùng bit "
+                     "với mặc định; chỉ để thử, không dùng cho benchmark",
+    )
 
     args = parser.parse_args()
-    if args.inexact and resolve_backend(args.backend) != "gpu":
-        parser.error("--inexact chỉ dùng với --backend gpu")
+    backend_options = backend_options_from_args(parser, args)
 
     runner = NEATRunner(
         config_path=args.config,
@@ -108,7 +108,7 @@ def main():
         val_every=args.val_every,
         max_gens_per_level=args.max_gens_per_level if args.max_gens_per_level else "auto",
         backend=args.backend,
-        backend_options={"exact": False} if args.inexact else None,
+        backend_options=backend_options,
     )
 
     print("=" * 60)

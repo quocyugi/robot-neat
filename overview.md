@@ -170,7 +170,7 @@ $$F = \max(F_{\text{raw}} + 3.0, \; 0.01)$$
 | **Cấp 1** | Phòng trống (Empty) | Không vật cản, chỉ có 4 bức tường biên; luyện kỹ năng đi thẳng tới đích. | $\approx 1.0$ |
 | **Cấp 2** | Rải rác (Sparse) | Các khối hộp/trụ phân tán ngẫu nhiên; luyện phản xạ né vật cản đơn giản. | $1.05 - 1.25$ |
 | **Cấp 3** | Hành lang hẹp (Corridors) | Các bức tường xếp zíc-zắc tạo hẻm nhỏ; luyện luồn lách trong không gian hẹp. | $1.25 - 1.60$ |
-| **Cấp 4** | Ngõ cụt (U-Traps) | Chứa các bẫy chữ U, chữ L chắn trước đích; thử thách vượt bẫy đánh lừa. | $> 1.60$ |
+| **Cấp 4** | Ngõ cụt (U-Traps) | Chứa 1–2 bẫy chữ U chắn trước đích; thử thách vượt bẫy đánh lừa. | $> 1.60$ |
 
 * **Quy tắc phân chia tập dữ liệu**:
   * **Tập Train**: Sinh mới ngẫu nhiên mỗi thế hệ bằng dải seed `0 – 99,999` (chống học vẹt).

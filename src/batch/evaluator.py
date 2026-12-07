@@ -28,8 +28,6 @@ khi đó cảnh báo và dùng ParallelEvaluator cho lần chạy đó (hoặc b
 
 from __future__ import annotations
 
-import multiprocessing as mp
-import os
 from typing import Iterable, Optional
 
 import numpy as np
@@ -39,8 +37,7 @@ from src.batch.backend import Backend, GpuUnavailable
 from src.batch.policies import APFPolicy, MLPPolicy, NeatPolicy, Unsupported, neat_slots
 from src.batch.sim import Episode, make_host_geometry, robot_geometry, segments_ok, simulate
 from src.env import kinematics as KM
-from src.env.geodesic import DEFAULT_CACHE_DIR
-from src.env.lidar import FastLiDAR2D
+from src.env.lidar import current_lidar
 from src.neat_engine import parallel as PAR
 from src.neat_engine.evaluator import PROGRESS_MODES
 
@@ -53,6 +50,12 @@ __all__ = ["BatchEvaluator", "NumericsMismatch", "GpuUnavailable", "DEVICES", "G
 
 class NumericsMismatch(RuntimeError):
     """Tự kiểm số học không đạt: chạy theo lô không còn bảo đảm trùng từng bit trên máy này."""
+
+
+def _require_ok(problems: list[str]) -> None:
+    """Báo NumericsMismatch (kèm mọi chỗ lệch) nếu tự kiểm không đạt."""
+    if problems:
+        raise NumericsMismatch("; ".join(problems))
 
 
 def backend_name(device: str, exact: bool, gpu_variant: str) -> str:
@@ -83,7 +86,7 @@ class _Engine:
 
     def __init__(self, device: str = "cpu", exact: bool = True, gpu_variant: str = "hybrid",
                  max_episodes: Optional[int] = None, lidar_chunk: Optional[int] = None):
-        self.lidar = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
+        self.lidar = current_lidar()
         self.max_episodes = int(max_episodes or DEFAULT_MAX_EPISODES[device])
         self.lidar_chunk = lidar_chunk
         self.stats = {"tasks": 0, "episodes": 0, "fallback_tasks": 0}
@@ -94,29 +97,29 @@ class _Engine:
         elif exact and gpu_variant == "hybrid":
             from src.batch import gpu
             self.be = Backend("numpy", True)
-            gpu.GpuGeometry(self.lidar, KM.COLL_RADIUS)      # biên dịch kernel ngay, lỗi báo sớm
-            # Waffle: kernel không đổi; tâm thân (gốc LiDAR, tâm đĩa va chạm) tính ở host (BodyCenterGeometry)
-            gpu_geom = lambda: robot_geometry(self.be, gpu.GpuGeometry(self.lidar, KM.COLL_RADIUS))  # noqa: E731
-            problems = gpu.startup_check(self.lidar)
+            # Waffle: kernel không đổi; tâm thân (gốc LiDAR, tâm đĩa va chạm) tính ở host (robot_geometry bọc
+            # BodyCenterGeometry / RectBodyGeometry); bán kính đĩa mặc định của GpuGeometry là KM.COLL_RADIUS
+            gpu_geom = lambda: robot_geometry(self.be, gpu.GpuGeometry(self.lidar))  # noqa: E731
+            problems = gpu.startup_check(self.lidar)        # việc đầu tiên: biên dịch kernel (lỗi báo sớm)
             problems += _recheck_after_gpu(self.be, gpu_geom)
-            if problems:
-                raise NumericsMismatch("; ".join(problems))
+            _require_ok(problems)
             self._geom = gpu_geom
         else:
             self.be = Backend("cupy", exact)
             self._geom = self._host_geometry
             if exact:                                        # biến thể "full" exact (bản tham chiếu để gỡ lỗi)
-                problems = _recheck_after_gpu(self.be, self._host_geometry)
-                if problems:
-                    raise NumericsMismatch("; ".join(problems))
+                _require_ok(_recheck_after_gpu(self.be, self._host_geometry))
 
     def _host_geometry(self):
         return make_host_geometry(self.be, self.lidar, self.lidar_chunk)
 
     # ── tách nhóm ──
-    def _classify(self, spec, paths, opts, pol_cache: dict, map_ok: dict):
-        """(khóa nhóm, đối tượng bộ điều khiển) hoặc Unsupported."""
-        if opts.get("progress", "geodesic") not in PROGRESS_MODES or not paths:
+    def _classify(self, spec, paths, opts, pol_cache: dict, spec_ok: dict, map_ok: dict):
+        """(khóa nhóm, đối tượng bộ điều khiển, neat_slots của mạng NEAT hoặc None) hoặc Unsupported. Phần theo tác
+        vụ (progress, bản đồ) kiểm cho từng tác vụ; phần chỉ phụ thuộc spec (_classify_spec) đạt rồi thì nhớ theo
+        id(spec) trong spec_ok, nên một spec ở nhiều tác vụ (chấm test: mỗi bản đồ một tác vụ) chỉ kiểm một lần."""
+        progress, _ = PAR.task_progress(opts)
+        if progress not in PROGRESS_MODES or not paths:
             raise Unsupported("progress lạ hoặc không có bản đồ")
         for p in paths:
             ok = map_ok.get(p)
@@ -124,6 +127,15 @@ class _Engine:
                 ok = map_ok[p] = segments_ok(np.array(PAR.load_map(p)["segments"], dtype=np.float64))
             if not ok:
                 raise Unsupported("bản đồ không có đoạn nào")
+        hit = spec_ok.get(id(spec))
+        if hit is None:
+            hit = spec_ok[id(spec)] = self._classify_spec(spec, pol_cache)
+        return hit
+
+    @staticmethod
+    def _classify_spec(spec, pol_cache: dict):
+        """Phần chỉ phụ thuộc spec của _classify: loại, cỡ vào / ra, neat_slots (bộ điều khiển dựng một lần cho mỗi
+        spec, nhớ trong pol_cache)."""
         kind = spec.get("kind")
         if kind not in ("neat", "mlp", "apf"):
             raise Unsupported(f"loại bộ điều khiển {kind!r}")
@@ -135,30 +147,30 @@ class _Engine:
             recurrent = bool(spec["recurrent"])
             if len(pol.input_nodes) != KM.OBS_DIM or len(pol.output_nodes) != 2:
                 raise Unsupported("số đầu vào / đầu ra của mạng khác N + 3 / 2")
-            neat_slots(pol, recurrent)
-            return ("neat", recurrent), pol
+            return ("neat", recurrent), pol, neat_slots(pol, recurrent)
         if kind == "mlp":
             layers = tuple(int(v) for v in spec["layers"])
             if layers[0] != KM.OBS_DIM or layers[-1] != 2:
                 raise Unsupported("lớp vào / ra của MLP khác N + 3 / 2")
-            return ("mlp", layers, float(pol.gain)), pol
-        return ("apf", pol.k_att, pol.k_rep, pol.d_safe), pol
+            return ("mlp", layers, float(pol.gain)), pol, None
+        return ("apf", pol.k_att, pol.k_rep, pol.d_safe), pol, None
 
     def evaluate(self, tasks: list) -> list:
         out: list = [None] * len(tasks)
         groups: dict = {}
         pol_cache: dict = {}
+        spec_ok: dict = {}
         map_ok: dict = {}
         for ti, (spec, paths, opts) in enumerate(tasks):
             try:
-                key, pol = self._classify(spec, paths, opts, pol_cache, map_ok)
+                key, pol, slots = self._classify(spec, paths, opts, pol_cache, spec_ok, map_ok)
             except Exception as e:  # noqa: BLE001  (đường cũ cho cùng kết quả, hoặc báo đúng lỗi của nó)
                 if self.fallback_reason is None:
                     self.fallback_reason = f"{type(e).__name__}: {e}"
                 out[ti] = PAR.eval_task((spec, paths, opts))
                 self.stats["fallback_tasks"] += 1
                 continue
-            groups.setdefault(key, []).append((ti, pol))
+            groups.setdefault(key, []).append((ti, pol, slots))
         for key, items in groups.items():
             chunk, n_ep = [], 0
             for it in items:
@@ -174,16 +186,21 @@ class _Engine:
         return out
 
     def _run(self, key, items, tasks, out):
-        pols = [pol for _, pol in items]
-        episodes = []
-        for local, (ti, _) in enumerate(items):
+        # mỗi bộ điều khiển khác nhau chỉ một lần trong pols (một spec ở nhiều tác vụ là cùng một đối tượng pol), nên
+        # bảng NEAT / trọng số MLP không bị chồng nhiều bản giống hệt; Episode.task là chỉ số của nó trong pols
+        pos: dict = {}
+        pols, slots, episodes = [], [], []
+        for ti, pol, sl in items:
+            j = pos.setdefault(id(pol), len(pols))
+            if j == len(pols):
+                pols.append(pol)
+                slots.append(sl)
             _, paths, opts = tasks[ti]
-            progress = opts.get("progress", "geodesic")
-            cache = opts.get("geo_cache", DEFAULT_CACHE_DIR)
-            episodes.extend(Episode(p, progress, cache, local) for p in paths)
+            progress, cache = PAR.task_progress(opts)
+            episodes.extend(Episode(p, progress, cache, j) for p in paths)
         be = self.be
         if key[0] == "neat":
-            factory = lambda ep_task: NeatPolicy(be, pols, key[1], ep_task)  # noqa: E731
+            factory = lambda ep_task: NeatPolicy(be, pols, key[1], ep_task, slots)  # noqa: E731
         elif key[0] == "mlp":
             factory = lambda ep_task: MLPPolicy(be, pols, ep_task)  # noqa: E731
         else:
@@ -191,7 +208,7 @@ class _Engine:
         res = simulate(be, episodes, factory, self._geom())
         self.stats["episodes"] += len(episodes)
         i = 0
-        for ti, _ in items:
+        for ti, _, _ in items:
             n = len(tasks[ti][1])
             out[ti] = res[i:i + n]
             i += n
@@ -236,8 +253,9 @@ def split_balanced(tasks: list, n_chunks: int) -> list:
 
 
 # ── BatchEvaluator ─────────────────────────────────────────────────────────
-class BatchEvaluator:
-    """Bản chạy theo lô của ParallelEvaluator (cùng map / close / with)."""
+class BatchEvaluator(PAR.PoolLifecycle):
+    """Bản chạy theo lô của ParallelEvaluator (cùng map / close / with; close / with là của parallel.PoolLifecycle,
+    _release giải phóng thêm bộ nhớ GPU)."""
 
     def __init__(self, workers: int = 1, device: str = "cpu", exact: bool = True, gpu_variant: str = "hybrid",
                  max_episodes: Optional[int] = None, lidar_chunk: Optional[int] = None, self_check: bool = True):
@@ -258,24 +276,14 @@ class BatchEvaluator:
         self._fallback_noted = False
         self.pool = None
         if self_check:
-            problems = numerics.self_check()
-            if problems:
-                raise NumericsMismatch("; ".join(problems))
+            _require_ok(numerics.self_check())
         engine_kwargs = dict(device=device, exact=exact, gpu_variant=gpu_variant,
                              max_episodes=max_episodes, lidar_chunk=lidar_chunk)
         self._engine = _Engine(**engine_kwargs)
         if device == "cpu" and self.workers > 1:
-            # như ParallelEvaluator: worker spawn đọc lại robot và cảm biến lúc import, mỗi worker một luồng BLAS
-            env_sensor, have = PAR.env_settings(), PAR.imported_settings()     # gồm cả hằng fitness bản 2 (NEAT_V2_*)
-            if env_sensor != have:
-                raise RuntimeError(
-                    f"robot / cảm biến đã import là {have}, nhưng NEAT_ROBOT / NEAT_LIDAR_MODE / NEAT_LIDAR_N / "
-                    f"NEAT_SECTOR_LAYOUT / NEAT_WAFFLE_V2 / NEAT_V2_* nay cho {env_sensor}: đặt các biến TRƯỚC khi "
-                    f"import src")
-            for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-                os.environ.setdefault(var, "1")
-            self.pool = mp.get_context("spawn").Pool(self.workers, initializer=_worker_init,
-                                                     initargs=(engine_kwargs,))
+            # như ParallelEvaluator: worker spawn đọc lại robot, cảm biến và hằng fitness bản 2 (NEAT_V2_*) lúc import
+            # (spawn_pool báo lỗi nếu biến môi trường đã đổi), mỗi worker một luồng BLAS
+            self.pool = PAR.spawn_pool(self.workers, initializer=_worker_init, initargs=(engine_kwargs,))
 
     def map(self, tasks: Iterable[tuple]) -> list[list[dict]]:
         tasks = [(spec, list(paths), opts) for spec, paths, opts in tasks]
@@ -288,11 +296,7 @@ class BatchEvaluator:
                 self.stats[k] += self._engine.stats[k] - before[k]
             self._note_fallback()
             return res
-        seen: set[str] = set()
-        for _, map_paths, opts in tasks:                # trường geodesic tính sẵn ở tiến trình cha
-            new = [p for p in map_paths if p not in seen]
-            seen.update(new)
-            PAR.prefetch_geodesic(new, opts)
+        PAR.prefetch_tasks(tasks)                       # trường geodesic tính sẵn ở tiến trình cha
         parts = self.pool.map(_worker_evaluate, split_balanced(tasks, self.workers), chunksize=1)
         out = []
         for res, st in parts:
@@ -311,7 +315,8 @@ class BatchEvaluator:
                   f"bằng đường từng lượt (cùng kết quả, chậm hơn)" + (f"; lý do đầu tiên: {reason}" if reason else ""),
                   flush=True)
 
-    def _free_gpu(self):
+    def _release(self):
+        """Giải phóng bộ nhớ GPU (CuPy) khi close() / thoát with, sau khi Pool đã đóng."""
         if self.device == "gpu":
             try:
                 import cupy
@@ -319,21 +324,3 @@ class BatchEvaluator:
                 cupy.get_default_pinned_memory_pool().free_all_blocks()
             except Exception:  # noqa: BLE001
                 pass
-
-    def close(self):
-        if self.pool is not None:
-            self.pool.close()
-            self.pool.join()
-            self.pool = None
-        self._free_gpu()
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        if self.pool is not None:
-            self.pool.terminate()
-            self.pool.join()
-            self.pool = None
-        self._free_gpu()
-        return False

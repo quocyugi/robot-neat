@@ -36,7 +36,7 @@ _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.neat_engine.parallel import EVAL_BACKENDS, resolve_backend  # noqa: E402
+from src.neat_engine.parallel import add_backend_args, backend_options_from_args  # noqa: E402
 from src.neat_engine.runner import NEATRunner  # noqa: E402
 
 # ── Ablation matrix definition ───────────────────────────────────────────
@@ -205,18 +205,13 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--maps-per-eval", type=int, default=8)
     ap.add_argument("--rerun", action="store_true", help="chạy lại cả lượt đã có summary.json")
-    ap.add_argument("--backend", choices=list(EVAL_BACKENDS), default=None,
-                    help="cách đánh giá: cpu (mặc định, hoặc theo NEAT_EVAL_BACKEND), batch (NumPy theo lô), "
-                         "gpu (theo lô, LiDAR + va chạm trên GPU); batch và gpu cho cùng kết quả từng bit")
-    ap.add_argument("--inexact", action="store_true",
-                    help="chỉ với --backend gpu: hàm siêu việt trên GPU, KHÔNG trùng bit; không dùng cho benchmark")
+    add_backend_args(ap)                   # --backend, --inexact
     a = ap.parse_args()
-    if a.inexact and resolve_backend(a.backend) != "gpu":
-        ap.error("--inexact chỉ dùng với --backend gpu")
+    backend_options = backend_options_from_args(ap, a)
     seeds = [int(s) for s in a.seed_list.split(",")] if a.seed_list else list(range(a.seeds))
     failures = run_ablation(a.data_dir, a.output_root, a.generations, models=a.models.split(","),
                             seeds=seeds, workers=a.workers, maps_per_eval=a.maps_per_eval, skip_done=not a.rerun,
-                            backend=a.backend, backend_options={"exact": False} if a.inexact else None)
+                            backend=a.backend, backend_options=backend_options)
     with open(Path(a.output_root) / "failures.json", "w", encoding="utf-8") as f:
         json.dump(failures, f, indent=2)
     sys.exit(1 if failures else 0)

@@ -60,11 +60,18 @@ Patch neat-python cài ở mức lớp sau khi thêm reporter, gỡ trong finall
 DefaultReproduction (champion_genome.pkl vẫn là neat.DefaultGenome). Không rút số từ self.rng (lịch bản đồ) và không thêm
 lần rút random nào trên đường mặc định. summary.json chỉ thêm khóa "dot13" khi bật công tắc; training_history.json không
 đổi.
+
+Đợt 14 (ke_hoach_dot14.md; mặc định TẮT, tắt thì đường chạy trùng từng bit đợt 13):
+  novelty_rng="shared"|"own"      bộ sinh số của archive novelty (nhận ngẫu nhiên 1 %). "shared" = như M5: dùng chung
+                                  self.rng với lịch bản đồ, nên khi bật novelty chuỗi bản đồ học khác nhánh không novelty
+                                  cùng seed. "own" = bộ sinh số riêng default_rng([seed, 14]): cùng seed thì cùng quần thể
+                                  đầu và cùng chuỗi bản đồ học với nhánh không novelty. Chỉ dùng với novelty lai
+                                  (novelty_rule="project", novelty_space="probe"). Bật thì summary.json có khóa "dot14"
+                                  (bản đồ probe, tham số trộn, archive cuối lượt, số lượt chạy trên bản đồ probe).
 """
 
 from __future__ import annotations
 
-import configparser
 import copy
 import json
 import pickle
@@ -79,29 +86,57 @@ import numpy as np
 
 from src.env.geodesic import DEFAULT_CACHE_DIR
 from src.env.kinematics import LIDAR_MODE, LIDAR_NUM_RAYS, OBS_DIM, WAFFLE_V2, sensor_summary
-from src.neat_engine.champion_pool import POOL_SIZE, CandidatePool, select_final
-from src.neat_engine.curriculum import LEVELS, CurriculumManager, UniformSchedule, list_maps
+from src.neat_engine import nd_ops
+from src.neat_engine.champion_pool import POOL_SIZE, CandidatePool, final_select_record, val_score
+from src.neat_engine.curriculum import LEVELS, CurriculumManager, UniformSchedule, auto_max_gens_per_level
 from src.neat_engine.evaluator import max_episode_fitness
-from src.neat_engine.neat_fixes import (check_initial_alignment, check_initial_table, initial_innovation_table,
-                                        unify_initial_hidden_keys)
-from src.neat_engine.novelty import AdaptiveHybridManager, LehmanArchive, NoveltyArchive, behavior_descriptor
+from src.neat_engine.gen_stats import population_stats
+from src.neat_engine.neat_fixes import check_initial_alignment, check_initial_table, unify_initial_hidden_keys
+from src.neat_engine.novelty import (AdaptiveHybridManager, LehmanArchive, NoveltyArchive, behavior_descriptor,
+                                     mc_penalized)
 from src.neat_engine.parallel import (ParallelEvaluator, backend_label, check_backend_options, make_evaluator,
                                       neat_spec, resolve_backend)
+from src.neat_engine.phase_switch import PeriodicStructure
 
 CROSSOVER_FLAGS = ("neat", "fitter")
+NOVELTY_RNG_MODES = ("shared", "own")
+NOVELTY_RNG_TAG = 14          # đợt 14: archive dùng default_rng([seed, 14]) khi novelty_rng="own"
 
 
-def _config_num_hidden(path) -> int:
-    """num_hidden của file cấu hình (đọc trước khi tạo thư mục ra, để kiểm công tắc)."""
-    cp = configparser.ConfigParser()
-    with open(path, encoding="utf-8") as f:
-        cp.read_file(f)
-    return int(cp["DefaultGenome"]["num_hidden"])
+def novelty_generation_stats(raw, scores, novelty, steps, collisions, archive, hybrid, top_n: int = 30) -> dict:
+    """Đợt 14: số đo novelty lai của một thế hệ, ghi vào gen_stats.json để giải thích kết quả (chỉ đọc, không rút số
+    ngẫu nhiên): λ đang dùng, cỡ và ngưỡng archive, novelty TB / lớn nhất, số cá thể bị phạt va chạm sớm (luật × 0,2,
+    novelty.mc_penalized như combine_scores), tương quan hạng Spearman giữa điểm trộn và fitness thật, và số cá thể chung
+    giữa top-N theo điểm trộn và top-N theo fitness thật (N = 30 = 20 % quần thể, phần được làm cha mẹ)."""
+    raw = np.asarray(raw, dtype=np.float64)
+    sc = np.asarray(scores, dtype=np.float64)
+    nov = np.asarray(novelty, dtype=np.float64)
+    k = min(int(top_n), len(raw))
+    top_s = set(np.argsort(-sc, kind="stable")[:k].tolist())
+    top_r = set(np.argsort(-raw, kind="stable")[:k].tolist())
+    rho = None
+    if len(raw) > 2 and np.ptp(raw) > 0 and np.ptp(sc) > 0:
+        from scipy.stats import spearmanr
+        rho = float(spearmanr(sc, raw)[0])
+    return {"lambda": float(hybrid.current_lambda), "archive_size": int(archive.size),
+            "archive_threshold": float(archive.threshold), "novelty_mean": float(nov.mean()),
+            "novelty_max": float(nov.max()),
+            "mc_penalized": int(np.sum(mc_penalized(steps, collisions))),
+            "spearman_score_raw": rho, "top_overlap": len(top_s & top_r), "top_n": k}
 
 
-def check_dot13_switches(config_path, crossover_flag="neat", nd=False, phase_period=None, initial_connections=None,
+def train_maps_sha1(paths) -> str:
+    """Đợt 14: mã băm danh sách bản đồ học của một thế hệ ("level_k/tên file", đúng thứ tự), ghi ở nhánh novelty để kiểm
+    trên lượt thật rằng cùng seed thì cùng chuỗi bản đồ học với nhánh gốc (dựng lại lịch bằng UniformSchedule + seed)."""
+    import hashlib
+    rel = [f"{Path(p).parent.name}/{Path(p).name}" for p in paths]
+    return hashlib.sha1("\n".join(rel).encode("utf-8")).hexdigest()
+
+
+def check_dot13_switches(num_hidden: int, crossover_flag="neat", nd=False, phase_period=None, initial_connections=None,
                          renumber_innovations=False, gen_stats=False, fallback_fatal=False) -> dict:
-    """Kiểm tổ hợp công tắc đợt 13 (ValueError khi sai); trả bản đã chuẩn hóa. Không đọc gì ngoài file cấu hình."""
+    """Kiểm tổ hợp công tắc đợt 13 (ValueError khi sai); trả bản đã chuẩn hóa. num_hidden: số nút ẩn của mạng đầu
+    (genome_config của file cấu hình NEAT)."""
     if crossover_flag not in CROSSOVER_FLAGS:
         raise ValueError(f"crossover_flag={crossover_flag!r}: chỉ nhận {CROSSOVER_FLAGS}")
     for name, v in (("nd", nd), ("renumber_innovations", renumber_innovations), ("gen_stats", gen_stats),
@@ -116,22 +151,20 @@ def check_dot13_switches(config_path, crossover_flag="neat", nd=False, phase_per
     if initial_connections is not None and (isinstance(initial_connections, bool)
                                             or not isinstance(initial_connections, int) or initial_connections < 1):
         raise ValueError(f"initial_connections={initial_connections!r}: phải là số nguyên >= 1 hoặc None")
-    # chỉ đọc file cấu hình khi có công tắc cần (đường mặc định không đọc gì thêm)
-    num_hidden = _config_num_hidden(config_path) if (renumber_innovations or initial_connections is not None) else None
     if renumber_innovations and (initial_connections is None or num_hidden <= 0):
         raise ValueError("renumber_innovations=True chỉ dùng với mạng đầu có nút ẩn (num_hidden > 0) và cần "
                          "initial_connections=N để kiểm 1 loài và N/N gen tương đồng")
-    if initial_connections is not None and num_hidden is not None and num_hidden > 0 and not renumber_innovations:
+    if initial_connections is not None and num_hidden > 0 and not renumber_innovations:
         raise ValueError("mạng đầu có nút ẩn: không đánh lại innovation thì các genome không cùng bảng innovation "
                          "(lai ghép chép nguyên cha mẹ tốt hơn); cần renumber_innovations=True")
     others = crossover_flag != "neat" or nd or phase_period is not None or gen_stats or fallback_fatal
     if others and initial_connections is None:
         raise ValueError("nhánh mới của đợt 13 cần initial_connections=N (bảng mạng đầu lưu cùng lượt chạy, làm mốc cho "
                          "C2 và phép cắt bỏ)")
+    # "on": có công tắc nào bật. Mọi công tắc khác đều cần initial_connections (kiểm ở trên), nên chỉ cần xét nó
     return {"crossover_flag": crossover_flag, "nd": nd, "phase_period": phase_period,
             "initial_connections": initial_connections, "renumber_innovations": renumber_innovations,
-            "gen_stats": gen_stats, "fallback_fatal": fallback_fatal, "num_hidden": num_hidden,
-            "on": bool(others or initial_connections is not None or renumber_innovations)}
+            "gen_stats": gen_stats, "fallback_fatal": fallback_fatal, "on": initial_connections is not None}
 
 
 class NEATRunner:
@@ -171,17 +204,78 @@ class NEATRunner:
         renumber_innovations: bool = False,
         gen_stats: bool = False,
         fallback_fatal: bool = False,
+        novelty_rng: str = "shared",
     ):
         # backend: "cpu" (mặc định, hoặc theo NEAT_EVAL_BACKEND), "batch", "gpu"; backend_options cho
-        # BatchEvaluator, ví dụ {"exact": False} (chế độ device của GPU, không trùng bit). Kiểm trước khi tạo
-        # thư mục ra, nên tên sai không để lại thư mục rỗng.
+        # BatchEvaluator, ví dụ {"exact": False} (chế độ device của GPU, không trùng bit)
         self.backend = resolve_backend(backend)
         self.backend_options = check_backend_options(self.backend, backend_options)
         self.backend_used: Optional[str] = None
 
-        # Công tắc đợt 13 (mặc định tắt; xem docstring của module); kiểm trước khi tạo thư mục ra
-        sw = check_dot13_switches(config_path, crossover_flag=crossover_flag, nd=nd, phase_period=phase_period,
-                                  initial_connections=initial_connections,
+        if novelty_space not in ("probe", "population"):
+            raise ValueError("novelty_space must be 'probe' or 'population'")
+        # novelty_rule: "project" = novelty lai của nhóm (M3–M6); "lehman" = novelty search thuần theo
+        # Lehman & Stanley 2011 (LehmanArchive, điểm chọn lọc = novelty thô, không λ, không Minimal Criteria)
+        if novelty_rule not in ("project", "lehman"):
+            raise ValueError("novelty_rule must be 'project' or 'lehman'")
+        if novelty_rule == "lehman" and (not use_novelty or novelty_space != "probe"):
+            raise ValueError("novelty_rule='lehman' needs use_novelty=True and novelty_space='probe'")
+        # Đợt 14: bộ sinh số của archive novelty (xem docstring của module)
+        if novelty_rng not in NOVELTY_RNG_MODES:
+            raise ValueError(f"novelty_rng={novelty_rng!r}: chỉ nhận {NOVELTY_RNG_MODES}")
+        if novelty_rng == "own" and not (use_novelty and novelty_rule == "project" and novelty_space == "probe"):
+            raise ValueError("novelty_rng='own' chỉ dùng với novelty lai: use_novelty=True, novelty_rule='project', "
+                             "novelty_space='probe'")
+        # val_key: "pooled" = SR trên mọi bản đồ val gộp lại; "per_level" = trung bình SR của từng cấp (mỗi
+        # bộ dữ liệu nặng như nhau khi các ô cấp có số bản đồ val khác nhau)
+        if val_key not in ("pooled", "per_level"):
+            raise ValueError("val_key must be 'pooled' or 'per_level'")
+
+        self.config_path = Path(config_path).resolve()
+        self.data_dir = Path(data_dir)
+        self.output_dir = Path(output_dir)
+
+        self.use_novelty = use_novelty
+        self.use_curriculum = use_curriculum
+        self.maps_per_eval = maps_per_eval
+        self.max_generations = max_generations
+        self.seed = int(seed)
+        self.workers = workers
+        self.val_every = val_every
+        self.val_top_k = val_top_k
+        self.novelty_space = novelty_space
+        self.fixed_lambda = fixed_lambda
+        self.progress = progress
+        self.verbose = verbose
+        self.novelty_rule = novelty_rule
+        self.val_key = val_key
+        self.novelty_rng = novelty_rng
+        self.probe_episodes = 0
+        # levels: các ô cấp trong data_dir (mặc định 1–4). Thêm ô (ví dụ 5 = BARN, 6 = mê cung Lehman) để học
+        # trên nhiều bộ dữ liệu; UniformSchedule bốc maps_per_eval // số ô bản đồ mỗi ô.
+        self.levels = tuple(int(x) for x in levels) if levels else LEVELS
+
+        # NEAT config
+        self.neat_config = neat.Config(
+            neat.DefaultGenome,
+            neat.DefaultReproduction,
+            neat.DefaultSpeciesSet,
+            neat.DefaultStagnation,
+            str(self.config_path),
+        )
+        n_in = self.neat_config.genome_config.num_inputs
+        if n_in != OBS_DIM:              # N + 3 (Waffle bản 2: N + 5)
+            hint = "file gốc configs/neat_*.ini" if LIDAR_NUM_RAYS == 12 else f"configs/neat_*_n{LIDAR_NUM_RAYS}.ini"
+            if WAFFLE_V2:
+                hint = "configs/neat_*_v2.ini"
+            raise ValueError(
+                f"{self.config_path.name}: num_inputs = {n_in}, nhưng cảm biến ({LIDAR_MODE}, N = "
+                f"{LIDAR_NUM_RAYS}) cho {OBS_DIM} đầu vào; dùng {hint} hoặc đặt NEAT_LIDAR_N cho đúng"
+            )
+
+        # Công tắc đợt 13 (mặc định tắt; xem docstring của module)
+        sw = check_dot13_switches(self.neat_config.genome_config.num_hidden, crossover_flag=crossover_flag, nd=nd,
+                                  phase_period=phase_period, initial_connections=initial_connections,
                                   renumber_innovations=renumber_innovations, gen_stats=gen_stats,
                                   fallback_fatal=fallback_fatal)
         self.crossover_flag = sw["crossover_flag"]
@@ -209,58 +303,6 @@ class NEATRunner:
         self._struct_total = {"offspring": 0, "struct_offspring": 0}
         self._fallback_seen = 0
 
-        self.config_path = Path(config_path).resolve()
-        self.data_dir = Path(data_dir)
-        self.output_dir = Path(output_dir)
-        self.output_dir.mkdir(parents=True, exist_ok=True)
-
-        self.use_novelty = use_novelty
-        self.use_curriculum = use_curriculum
-        self.maps_per_eval = maps_per_eval
-        self.max_generations = max_generations
-        self.seed = int(seed)
-        self.workers = workers
-        self.val_every = val_every
-        self.val_top_k = val_top_k
-        self.novelty_space = novelty_space
-        self.fixed_lambda = fixed_lambda
-        self.progress = progress
-        self.verbose = verbose
-        if novelty_space not in ("probe", "population"):
-            raise ValueError("novelty_space must be 'probe' or 'population'")
-        # novelty_rule: "project" = novelty lai của nhóm (M3–M6); "lehman" = novelty search thuần theo
-        # Lehman & Stanley 2011 (LehmanArchive, điểm chọn lọc = novelty thô, không λ, không Minimal Criteria)
-        if novelty_rule not in ("project", "lehman"):
-            raise ValueError("novelty_rule must be 'project' or 'lehman'")
-        if novelty_rule == "lehman" and (not use_novelty or novelty_space != "probe"):
-            raise ValueError("novelty_rule='lehman' needs use_novelty=True and novelty_space='probe'")
-        # val_key: "pooled" = SR trên mọi bản đồ val gộp lại; "per_level" = trung bình SR của từng cấp (mỗi
-        # bộ dữ liệu nặng như nhau khi các ô cấp có số bản đồ val khác nhau)
-        if val_key not in ("pooled", "per_level"):
-            raise ValueError("val_key must be 'pooled' or 'per_level'")
-        self.novelty_rule = novelty_rule
-        self.val_key = val_key
-        # levels: các ô cấp trong data_dir (mặc định 1–4). Thêm ô (ví dụ 5 = BARN, 6 = mê cung Lehman) để học
-        # trên nhiều bộ dữ liệu; UniformSchedule bốc maps_per_eval // số ô bản đồ mỗi ô.
-        self.levels = tuple(int(x) for x in levels) if levels else LEVELS
-
-        # NEAT config
-        self.neat_config = neat.Config(
-            neat.DefaultGenome,
-            neat.DefaultReproduction,
-            neat.DefaultSpeciesSet,
-            neat.DefaultStagnation,
-            str(self.config_path),
-        )
-        n_in = self.neat_config.genome_config.num_inputs
-        if n_in != OBS_DIM:              # N + 3 (Waffle bản 2: N + 5)
-            hint = "file gốc configs/neat_*.ini" if LIDAR_NUM_RAYS == 12 else f"configs/neat_*_n{LIDAR_NUM_RAYS}.ini"
-            if WAFFLE_V2:
-                hint = "configs/neat_*_v2.ini"
-            raise ValueError(
-                f"{self.config_path.name}: num_inputs = {n_in}, nhưng cảm biến ({LIDAR_MODE}, N = "
-                f"{LIDAR_NUM_RAYS}) cho {OBS_DIM} đầu vào; dùng {hint} hoặc đặt NEAT_LIDAR_N cho đúng"
-            )
         # L21: suy ra kiểu mạng từ config thay vì mặc định True
         if is_recurrent is None:
             is_recurrent = not bool(self.neat_config.genome_config.feed_forward)
@@ -272,14 +314,13 @@ class NEATRunner:
         # Lịch học: curriculum (L10, L34) hoặc đều trên 4 cấp (L05)
         if use_curriculum:
             if max_gens_per_level == "auto":
-                max_gens_per_level = max(10, int(np.ceil(max_generations / 5)))
+                max_gens_per_level = auto_max_gens_per_level(max_generations)
             self.schedule = CurriculumManager(
                 data_dir, rng=self.rng, max_gens_per_level=max_gens_per_level,
                 promotion_threshold=promotion_threshold, levels=self.levels,
             )
         else:
             self.schedule = UniformSchedule(data_dir, rng=self.rng, levels=self.levels)
-        self.curriculum = self.schedule if use_curriculum else None   # tên cũ
 
         # Bản đồ val của cả 4 cấp, dùng để chọn champion (L02)
         val = self.schedule.all_val_maps()
@@ -287,10 +328,11 @@ class NEATRunner:
         self.val_levels = [lvl for lvl in sorted(val) for _ in val[lvl]]
 
         # Novelty (L06–L09): bản đồ probe cố định = bản đồ train đầu tiên của mỗi cấp
-        self.probe_maps = (
-            [list_maps(data_dir, "train", lvl)[0] for lvl in self.levels]
-            if use_novelty and novelty_space == "probe" else []
-        )
+        if use_novelty and novelty_space == "probe":
+            train = self.schedule.all_train_maps()
+            self.probe_maps = [train[lvl][0] for lvl in self.levels]
+        else:
+            self.probe_maps = []
         # Thang cố định của novelty (L08): khoảng cách lớn nhất có thể giữa hai descriptor
         # 2K chiều trong hình hộp đơn vị, sqrt(2K), nên điểm novelty chuẩn hóa không bị cắt.
         n_desc_maps = len(self.probe_maps) or maps_per_eval
@@ -299,7 +341,8 @@ class NEATRunner:
         elif novelty_rule == "lehman":
             self.archive = LehmanArchive(n_maps=n_desc_maps)
         else:
-            self.archive = NoveltyArchive(rng=self.rng)
+            self.archive = NoveltyArchive(rng=self.rng if self.novelty_rng == "shared"
+                                          else np.random.default_rng([self.seed, NOVELTY_RNG_TAG]))
         self.hybrid_mgr = (
             AdaptiveHybridManager(fixed_lambda=fixed_lambda, fitness_scale=max_episode_fitness(progress),
                                   novelty_scale=float(np.sqrt(2 * n_desc_maps)))
@@ -324,6 +367,9 @@ class NEATRunner:
         self.wall_seconds: float = 0.0
         self._population = None
         self._evaluator: Optional[ParallelEvaluator] = None
+
+        # Tạo thư mục ra sau cùng: tham số sai hay thiếu dữ liệu ở mọi bước trên thì không để lại thư mục rỗng
+        self.output_dir.mkdir(parents=True, exist_ok=True)
 
     # ================================================================== #
     #  Main entry point                                                    #
@@ -357,33 +403,28 @@ class NEATRunner:
             # Đợt 13: patch neat-python (H8 / gói ND / bộ đếm) và reporter xen kẽ pha (H7), chỉ khi bật công tắc; gỡ
             # trong finally (patch ở mức lớp, có hiệu lực cho cả tiến trình)
             if self._struct_plan is not None:
-                from src.neat_engine import nd_ops
                 mode, h8 = self._struct_plan
                 self._struct_mode = mode
                 nd_ops.install(mode, h8=h8)
                 nd_ops.COUNTS.generation = 1
             if self.phase_period is not None:
-                from src.neat_engine.phase_switch import PeriodicStructure
                 self._phase = PeriodicStructure(self.neat_config.genome_config, self.phase_period)
                 population.add_reporter(self._phase)
 
             t0 = time.time()
-            self._evaluator = make_evaluator(self.workers, self.backend, **self.backend_options)
-            self.backend_used = backend_label(self._evaluator)
-            if self.verbose and self.backend_used != "cpu":     # đường mặc định không in thêm gì
-                print(f"Backend đánh giá thực dùng: {self.backend_used}", flush=True)
-            try:
+            # with: Pool của bộ đánh giá được đóng cả khi có lỗi (kết thúc bình thường thì close() rồi __exit__)
+            with make_evaluator(self.workers, self.backend, **self.backend_options) as self._evaluator:
+                self.backend_used = backend_label(self._evaluator)
+                if self.verbose and self.backend_used != "cpu":     # đường mặc định không in thêm gì
+                    print(f"Backend đánh giá thực dùng: {self.backend_used}", flush=True)
                 library_best = population.run(self._eval_genomes, n=self.max_generations)
                 if self.pool is not None and len(self.pool):
                     self._final_select()
                 self._evaluator.close()
-            finally:
-                self._evaluator.__exit__(None, None, None)
         finally:
             if self._phase is not None:
                 self._phase.restore()
             if self._struct_mode is not None:
-                from src.neat_engine import nd_ops
                 self._struct_run_log = (self._evaluated_run_log(nd_ops.COUNTS.run_log()) if self._struct_mode != "h8"
                                         else None)
                 nd_ops.uninstall()
@@ -413,7 +454,6 @@ class NEATRunner:
         # Đợt 13: số con đổi cấu trúc của lần sinh sản đã tạo quần thể này (không rút số ngẫu nhiên); pha H7
         struct_counts, phase_struct = None, None
         if self._struct_mode in ("nd", "count"):
-            from src.neat_engine import nd_ops
             struct_counts = nd_ops.COUNTS.take()
             nd_ops.COUNTS.generation = gen + 1       # con sinh ở cuối thế hệ này thuộc thế hệ gen + 1
             self._struct_total["offspring"] += struct_counts["offspring"]
@@ -431,6 +471,7 @@ class NEATRunner:
         results = self._evaluator.map(self._tasks(objs, train_paths + self.probe_maps))
         self._check_fallback("học")
         self.train_episodes += len(objs) * n_train
+        self.probe_episodes += len(objs) * len(self.probe_maps)
 
         raw = np.array([np.mean([r["fitness"] for r in res[:n_train]]) for res in results])
         solved = np.array([np.mean([r["success"] for r in res[:n_train]]) for res in results])
@@ -438,6 +479,7 @@ class NEATRunner:
         collisions = np.array([any(r["collision"] for r in res[:n_train]) for res in results])
 
         # ── Novelty scoring & hybrid combination ──────────────────────
+        nov_stats = None
         if self.use_novelty:
             if self.probe_maps:      # L07: hành vi đo trên bản đồ probe cố định, giữ archive
                 beh = np.array([behavior_descriptor([r["final_pos"] for r in res[n_train:]]) for res in results])
@@ -458,6 +500,10 @@ class NEATRunner:
             if self.novelty_rule != "lehman":
                 self.hybrid_mgr.update(float(np.max(raw)))
                 final_scores = self.hybrid_mgr.combine_scores(raw, novelty, steps, collisions)
+                if self.gen_stats:           # đợt 14: số đo novelty của thế hệ cho gen_stats.json (chỉ đọc)
+                    nov_stats = novelty_generation_stats(raw, final_scores, novelty, steps, collisions, self.archive,
+                                                         self.hybrid_mgr)
+                    nov_stats["train_maps_sha1"] = train_maps_sha1(train_paths)
         else:
             final_scores = raw
 
@@ -503,7 +549,6 @@ class NEATRunner:
         }
         self.history.append(gen_log)
         if self.gen_stats:              # đợt 13: file riêng gen_stats.json, chỉ đọc genome
-            from src.neat_engine.gen_stats import population_stats
             row = {"generation": gen, "n_species": n_species}
             row.update(population_stats(objs, raw, self.neat_config.genome_config.output_keys))
             row["phase_period"] = self.phase_period
@@ -514,6 +559,8 @@ class NEATRunner:
                 row["offspring"] = struct_counts["offspring"]
                 row["struct_offspring"] = struct_counts["struct_offspring"]
                 row["ops"] = {k: v for k, v in struct_counts.items() if k not in ("offspring", "struct_offspring")}
+            if nov_stats is not None:   # đợt 14: chỉ nhánh novelty lai (giữ hàng của nhánh khác y nguyên)
+                row["novelty"] = nov_stats
             self.gen_stats_rows.append(row)
 
         if self.verbose:
@@ -545,17 +592,10 @@ class NEATRunner:
         res = self._evaluator.map(self._tasks(top, self.val_maps))
         self._check_fallback("kiểm val")
         best_here = -1.0
-        levels = np.array(self.val_levels)
         for g, rr in zip(top, res):
-            succ = np.array([r["success"] for r in rr], dtype=float)
-            fit = float(np.mean([r["fitness"] for r in rr]))
-            per_level = {int(lvl): round(float(succ[levels == lvl].mean()), 4) for lvl in sorted(set(self.val_levels))}
-            if self.val_key == "per_level":     # mỗi cấp (bộ dữ liệu) nặng như nhau
-                score = float(np.mean([succ[levels == lvl].mean() for lvl in sorted(set(self.val_levels))]))
-            else:
-                score = float(succ.mean())
-            best_here = max(best_here, score)
-            key = (score, fit)
+            # khóa (SR val, fitness val); per_level: mỗi cấp (bộ dữ liệu) nặng như nhau (champion_pool.val_score)
+            key, per_level = val_score(rr, self.val_levels, self.val_key == "per_level")
+            best_here = max(best_here, key[0])
             if self.champion_key is None or key > self.champion_key:
                 self.champion = copy.deepcopy(g)
                 self.champion_key = key
@@ -570,42 +610,27 @@ class NEATRunner:
     def _final_select(self):
         """Bản 2: chấm lại các ứng viên trên val + toàn bộ bản đồ học, champion = SR gộp cao nhất, hòa thì fitness."""
         t0 = time.time()
-        train_all = [p for lvl in self.levels for p in list_maps(self.data_dir, "train", lvl)]
+        train = self.schedule.all_train_maps()
+        train_all = [p for lvl in self.levels for p in train[lvl]]
         maps = list(self.val_maps) + train_all
         res = self._evaluator.map(self._tasks(self.pool.objs, maps))
         self._check_fallback("chọn champion cuối")
-        best, table = select_final(self.pool, res, len(self.val_maps))
+        best, self.champion_select = final_select_record(self.pool, res, len(self.val_maps), len(train_all),
+                                                         self.progress, self.champion_gen, self.val_key == "pooled", t0)
         it = self.pool.items[best]
-        old_rule_gen = self.champion_gen
         self.champion = it["obj"]
         self.champion_key = it["key"]
         self.champion_gen = it["meta"]["generation"]
         self.champion_val = it["meta"]["val_per_level"]
-        self.champion_select = {
-            "rule": "nhóm tối đa 10 ứng viên theo (SR val, fitness val) qua mọi lần kiểm (top-5 theo fitness học mỗi "
-                    "lần); chấm lại trên val + toàn bộ bản đồ học; champion = SR gộp cao nhất, hòa thì fitness "
-                    "trung bình; không dùng tập test",
-            "pool_size": self.pool.size, "n_candidates": len(self.pool), "n_val": len(self.val_maps),
-            "n_train": len(train_all), "progress": self.progress, "chosen_index": best,
-            "chosen_rank_val": best + 1, "chosen_generation": self.champion_gen,
-            "old_rule_generation": old_rule_gen, "same_as_old_rule": best == 0,
-            "val_consistent": all(abs(r["rescore_val_sr"] - r["val_sr"]) < 1e-9 for r in table)
-            if self.val_key == "pooled" else None,
-            "seconds": round(time.time() - t0, 1), "candidates": table,
-        }
         if self.verbose:
+            row = self.champion_select["candidates"][best]
             print(f"  Chọn champion (bản 2): {len(self.pool)} ứng viên x {len(maps)} bản đồ -> ứng viên {best + 1} "
-                  f"(thế hệ {self.champion_gen}), SR gộp {table[best]['rescore_sr']:.3f}, fitness "
-                  f"{table[best]['rescore_fitness']:.3f} | {time.time() - t0:.1f}s", flush=True)
+                  f"(thế hệ {self.champion_gen}), SR gộp {row['rescore_sr']:.3f}, fitness "
+                  f"{row['rescore_fitness']:.3f} | {time.time() - t0:.1f}s", flush=True)
 
     # ================================================================== #
     #  Helpers                                                             #
     # ================================================================== #
-
-    def _create_network(self, genome, config):
-        if self.is_recurrent:
-            return neat.nn.RecurrentNetwork.create(genome, config)
-        return neat.nn.FeedForwardNetwork.create(genome, config)
 
     def _check_fallback(self, where: str) -> None:
         """Đợt 13, fallback_fatal: evaluator theo lô báo tác vụ phải chạy lại bằng đường từng lượt (cùng số nhưng chậm,
@@ -678,6 +703,20 @@ class NEATRunner:
             out["gen_stats_file"] = "gen_stats.json"
         return out
 
+    def _dot14_summary(self) -> dict:
+        """Đợt 14: cài đặt novelty của lượt chạy (bất biến cơ chế cho chuỗi và script phân tích). Chỉ đọc."""
+        hm = self.hybrid_mgr
+        return {"novelty_rng": self.novelty_rng, "novelty_rng_seed": [self.seed, NOVELTY_RNG_TAG],
+                "novelty_rule": self.novelty_rule, "novelty_space": self.novelty_space,
+                "probe_maps": [{"level": int(lvl), "file": Path(p).name} for lvl, p in zip(self.levels, self.probe_maps)],
+                "probe_episodes": int(self.probe_episodes),
+                "hybrid": {"fixed_lambda": hm.fixed_lambda, "start_lambda": hm.start_lambda,
+                           "base_lambda": hm.base_lambda, "exploration_lambda": hm.exploration_lambda,
+                           "stagnation_limit": hm.stagnation_limit, "window": hm.window,
+                           "fitness_scale": hm.fitness_scale, "novelty_scale": hm.novelty_scale},
+                "archive": {"k": self.archive.k, "max_size": self.archive.max_size,
+                            "final_size": self.archive.size, "final_threshold": float(self.archive.threshold)}}
+
     def _save(self, champion, library_best):
         out = self.output_dir
         for name, obj in (("champion_genome.pkl", champion), ("winner_genome.pkl", champion),
@@ -724,6 +763,8 @@ class NEATRunner:
             summary["backend"] = self.backend_used
         if self.champion_select is not None:         # Waffle bản 2: chọn champion bằng nhóm ứng viên
             summary["champion_select"] = self.champion_select
+        if self.novelty_rng != "shared":             # đợt 14: chỉ ghi khi bật (giữ summary cũ y nguyên)
+            summary["dot14"] = self._dot14_summary()
         if self._dot13_on:                           # đợt 13: chỉ ghi khi bật công tắc (giữ summary cũ y nguyên)
             summary["dot13"] = self._dot13_summary()
             if self.gen_stats:

@@ -29,7 +29,7 @@ def run_once(out: Path, workers: int, seed: int = 3) -> tuple[list, dict]:
         h.pop("seconds", None)
     champ = pickle.load(open(out / "champion_genome.pkl", "rb"))
     return hist, {"key": champ.key, "nodes": sorted(champ.nodes), "conns": sorted(champ.connections),
-                  "weights": [round(c.weight, 12) for _, c in sorted(champ.connections.items())]}
+                  "weights": [c.weight for _, c in sorted(champ.connections.items())]}
 
 
 def main():

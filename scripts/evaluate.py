@@ -37,19 +37,16 @@ dùng cho benchmark; "batch->cpu" khi tự kiểm không đạt và đã chạy 
 
 import argparse
 import json
-import pickle
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import neat  # noqa: E402
-import numpy as np  # noqa: E402
-
 from src.env.kinematics import DT, MAX_STEPS, sensor_summary  # noqa: E402
 from src.experiments.evaluation import DEFAULT_SETS, evaluate_sets, find_sets, format_report  # noqa: E402
-from src.neat_engine.parallel import (EVAL_BACKENDS, backend_label, make_evaluator, mlp_spec, neat_spec,  # noqa: E402
-                                      resolve_backend)
+from src.neat_engine.parallel import (add_backend_args, backend_label, backend_options_from_args,  # noqa: E402
+                                      load_genome, make_evaluator, mlp_spec_from_npz, neat_policy_spec,
+                                      run_config_path)
 
 
 def check_sensor(summary_path: Path) -> None:
@@ -87,20 +84,15 @@ def build_spec(args) -> tuple[dict, str]:
     if args.run_dir:
         run = Path(args.run_dir)
         check_sensor(run / "summary.json")
-        cfg = run / "neat_config.ini"
-        if not cfg.exists():
-            cfg = Path(json.load(open(run / "summary.json", encoding="utf-8"))["config"])
-        with open(run / "champion_genome.pkl", "rb") as f:
-            genome = pickle.load(f)
-        return _neat(genome, cfg, args.recurrent), f"NEAT champion {run}"
+        cfg = run_config_path(run)          # neat_config.ini, lượt cũ: "config" trong summary.json
+        genome = load_genome(run / "champion_genome.pkl")
+        return neat_policy_spec(genome, cfg, args.recurrent)[0], f"NEAT champion {run}"
     if args.genome:
-        with open(args.genome, "rb") as f:
-            genome = pickle.load(f)
-        return _neat(genome, Path(args.config), args.recurrent), f"NEAT genome {args.genome}"
+        genome = load_genome(args.genome)
+        return neat_policy_spec(genome, args.config, args.recurrent)[0], f"NEAT genome {args.genome}"
     if args.mlp_params:
         check_sensor(Path(args.mlp_params).parent / "summary.json")
-        z = np.load(args.mlp_params)
-        return mlp_spec(z["params"], [int(x) for x in z["layers"]]), f"MLP {args.mlp_params}"
+        return mlp_spec_from_npz(args.mlp_params), f"MLP {args.mlp_params}"
     if args.controller:
         return {"kind": args.controller}, f"controller {args.controller}"
     raise SystemExit("Cần một trong: --run-dir, --genome, --mlp-params, --controller")
@@ -121,14 +113,6 @@ def display_name(args, spec: dict) -> str:
     return spec["kind"]
 
 
-def _neat(genome, cfg_path: Path, recurrent):
-    cfg = neat.Config(neat.DefaultGenome, neat.DefaultReproduction, neat.DefaultSpeciesSet,
-                      neat.DefaultStagnation, str(cfg_path))
-    if recurrent is None:
-        recurrent = not cfg.genome_config.feed_forward
-    return neat_spec(genome, str(cfg_path.resolve()), recurrent)
-
-
 def main():
     from src.console import utf8_stdout
     utf8_stdout()
@@ -146,18 +130,13 @@ def main():
     ap.add_argument("--out", type=str, default=None)
     ap.add_argument("--no-visual", action="store_true",
                     help="không ghi ảnh bảng, ảnh biểu đồ và trang HTML cạnh file JSON")
-    ap.add_argument("--backend", choices=list(EVAL_BACKENDS), default=None,
-                    help="cách đánh giá: cpu (mặc định, hoặc theo NEAT_EVAL_BACKEND), batch (NumPy theo lô), "
-                         "gpu (theo lô, LiDAR + va chạm trên GPU); batch và gpu cho cùng kết quả từng bit")
-    ap.add_argument("--inexact", action="store_true",
-                    help="chỉ với --backend gpu: hàm siêu việt trên GPU, KHÔNG trùng bit; không dùng cho benchmark")
+    add_backend_args(ap)                   # --backend, --inexact
     args = ap.parse_args()
-    if args.inexact and resolve_backend(args.backend) != "gpu":
-        ap.error("--inexact chỉ dùng với --backend gpu")
+    backend_options = backend_options_from_args(ap, args)
 
     spec, label = build_spec(args)
     sets = find_sets(args.data_dir, args.sets.split(","))
-    with make_evaluator(args.workers, args.backend, **({"exact": False} if args.inexact else {})) as ev:
+    with make_evaluator(args.workers, args.backend, **backend_options) as ev:
         backend = backend_label(ev)
         if backend != "cpu":               # đường mặc định không in thêm gì
             print(f"Backend đánh giá thực dùng: {backend}", flush=True)

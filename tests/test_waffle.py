@@ -14,9 +14,8 @@ Mỗi hàm test_* ghi các cấu hình nó áp dụng trong thuộc tính CONFIG
 
 from __future__ import annotations
 
+import functools
 import json
-import os
-import subprocess
 import sys
 import tempfile
 from fractions import Fraction
@@ -27,15 +26,18 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
+from _common import (F32, W, assert_import_fails, child_json, collect_tests, const_mlp,  # noqa: E402
+                     env_for as _env_for, load_script, per_episode_and_batch, raises, ref_cmd_exact,
+                     ref_cmd_f32_scalar, result_row, run_tests)
+
+# biến NEAT_* của từng cấu hình (mọi biến NEAT_* khác bị bỏ khỏi môi trường của tiến trình con)
 CONFIG_ENV = {
-    "waffle_c": {"NEAT_ROBOT": "waffle", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "12", "NEAT_SECTOR_LAYOUT": ""},
+    "waffle_c": {"NEAT_ROBOT": "waffle", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "12"},
     "waffle_e": {"NEAT_ROBOT": "waffle", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "32", "NEAT_SECTOR_LAYOUT": "e32"},
-    "old": {"NEAT_ROBOT": "old", "NEAT_LIDAR_MODE": "", "NEAT_LIDAR_N": "", "NEAT_SECTOR_LAYOUT": ""},
-    "old_sec": {"NEAT_ROBOT": "old", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "12", "NEAT_SECTOR_LAYOUT": ""},
+    "old": {"NEAT_ROBOT": "old"},
+    "old_sec": {"NEAT_ROBOT": "old", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "12"},
 }
 WAFFLE = ("waffle_c", "waffle_e")
-W = 0.26669137                      # trần mỗi bánh (m/s)
-F32 = np.float32
 
 
 def configs(*names):
@@ -45,74 +47,14 @@ def configs(*names):
     return deco
 
 
-# ── công cụ ──────────────────────────────────────────────────────────────────
-def ref_cmd_exact(o1, o2):
-    """(v, w) bằng số hữu tỉ (Fraction) theo đúng công thức, từ o1, o2 float: tham chiếu độc lập (không float32)."""
-    fr = Fraction
-    o1 = min(max(fr(float(o1)), fr(-1)), fr(1))
-    o2 = min(max(fr(float(o2)), fr(-1)), fr(1))
-    vc = fr("0.26") * max(o1, fr(0))
-    wc = fr("1.82") * o2
-    wm = fr("0.26669137")
-    vl = min(max(vc - fr("0.1435") * wc, -wm), wm)
-    vr = min(max(vc + fr("0.1435") * wc, -wm), wm)
-    return (vl + vr) / 2, (vr - vl) / fr("0.287"), vl, vr
-
-
-def ref_cmd_f32_scalar(o1, o2):
-    """(v, w) float32 bằng phép vô hướng np.float32 (cách viết khác của cùng thứ tự phép trong waffle_command)."""
-    o1 = min(max(F32(o1), F32(-1.0)), F32(1.0))
-    o2 = min(max(F32(o2), F32(-1.0)), F32(1.0))
-    vc = F32(0.26) * (o1 if o1 > F32(0.0) else F32(0.0))
-    wc = F32(1.82) * o2
-    wm = F32(W)
-    vl = min(max(vc - wc * F32(0.1435), -wm), wm)
-    vr = min(max(vc + wc * F32(0.1435), -wm), wm)
-    return (vl + vr) / F32(2.0), (vr - vl) / F32(0.287)
-
-
+# ── công cụ (phần chung ở tests/_common.py) ──────────────────────────────────
 def cmd(o1, o2):
     from src.env.kinematics import waffle_command
     v, w = waffle_command(np, np.array([[o1, o2]], dtype=np.float32))
     return v[0], w[0]
 
 
-def env_for(segments, start, heading, goal=(1.0, 9.0)):
-    from src.env.robot_env import RobotNavEnv
-    m = {"segments": [list(map(list, s)) for s in segments], "start": list(start), "goal": list(goal),
-         "start_heading": float(heading)}
-    return RobotNavEnv(map_data=m), m
-
-
-def const_mlp(o1_bias, o2_bias):
-    """FixedMLP [OBS_DIM, 8, 2] mọi trọng số 0, chỉ bias đầu ra: ra hằng (tanh(2,5 b1), tanh(2,5 b2))."""
-    from src.baselines.fixed_ga import FixedMLP
-    from src.env.kinematics import OBS_DIM
-    net = FixedMLP([OBS_DIM, 8, 2])
-    flat = np.zeros(net.num_params)
-    flat[-2:] = (o1_bias, o2_bias)
-    net.set_params(flat)
-    return net
-
-
-def per_episode_and_batch(policy, m, progress="euclid", key="<test_waffle>/ban_do.json"):
-    """(kết quả run_episode, kết quả simulate theo lô) của một bộ điều khiển FixedMLP trên bản đồ m."""
-    from src.batch.backend import Backend
-    from src.batch.policies import MLPPolicy
-    from src.batch.sim import Episode, make_host_geometry, simulate
-    from src.env import kinematics as KM
-    from src.env.lidar import FastLiDAR2D
-    from src.neat_engine import parallel as PAR
-    PAR._MAPS[key] = m
-    try:
-        ref = PAR.run_episode(policy, key, {"progress": progress, "geo_cache": None})
-        be = Backend("numpy")
-        lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
-        got = simulate(be, [Episode(key, progress, None, 0)], lambda t: MLPPolicy(be, [policy], t),
-                       make_host_geometry(be, lid))[0]
-    finally:
-        PAR._MAPS.pop(key, None)
-    return ref, got
+env_for = functools.partial(_env_for, goal=(1.0, 9.0))     # đích mặc định của file này: (1; 9)
 
 
 # ── hằng, số đầu vào ─────────────────────────────────────────────────────────
@@ -120,7 +62,6 @@ def per_episode_and_batch(policy, m, progress="euclid", key="<test_waffle>/ban_d
 def test_waffle_constants_and_input_counts():
     import re
     from src.env import kinematics as KM
-    from src.env.robot_env import RobotNavEnv  # noqa: F401
     assert KM.ROBOT == "waffle"
     assert (KM.MAX_STEPS, KM.LIDAR_MAX_RANGE, KM.COLL_RADIUS, KM.BODY_OFFSET) == (1000, 3.5, 0.2077, 0.064)
     assert (KM.ROBOT_RADIUS, KM.GOAL_RADIUS, KM.DT) == (0.25, 0.30, 0.10), "hằng chung không đổi"
@@ -130,11 +71,7 @@ def test_waffle_constants_and_input_counts():
     n_in = int(re.search(r"(?m)^num_inputs\s*=\s*(\d+)", cfg.read_text(encoding="utf-8")).group(1))
     assert n_in == KM.OBS_DIM, (cfg.name, n_in)
     # GA B1 = [số đầu vào, 8, 2]
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("rb", ROOT / "scripts" / "run_baselines.py")
-    rb = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rb)
-    assert rb.LAYERS["ga_b1"] == [KM.OBS_DIM, 8, 2]
+    assert load_script("run_baselines").LAYERS["ga_b1"] == [KM.OBS_DIM, 8, 2]
     env, _ = env_for([[[3.0, 3.0], [3.0, 3.0]]], (5.0, 5.0), 0.0)
     obs, _ = env.reset()
     assert obs.shape == (KM.OBS_DIM,) and env.observation_space.shape == (KM.OBS_DIM,) and obs.dtype == np.float32
@@ -150,15 +87,11 @@ def test_neat_runner_checks_num_inputs():
     from src.neat_engine.runner import NEATRunner
     good, bad = ("neat_recurrent.ini", "neat_recurrent_n32.ini")[:: 1 if KM.LIDAR_NUM_RAYS == 12 else -1]
     with tempfile.TemporaryDirectory() as tmp:
-        NEATRunner(ROOT / "configs" / good, ROOT / "data" / "maps_barn", Path(tmp) / "a", use_novelty=False,
-                   use_curriculum=False, max_generations=1, levels=(1,), verbose=False)
-        try:
-            NEATRunner(ROOT / "configs" / bad, ROOT / "data" / "maps_barn", Path(tmp) / "b", use_novelty=False,
-                       use_curriculum=False, max_generations=1, levels=(1,), verbose=False)
-        except ValueError as e:
-            assert "num_inputs" in str(e)
-        else:
-            raise AssertionError("config sai số đầu vào phải báo lỗi")
+        def runner(cfg, out):
+            return NEATRunner(ROOT / "configs" / cfg, ROOT / "data" / "maps_barn", Path(tmp) / out, use_novelty=False,
+                              use_curriculum=False, max_generations=1, levels=(1,), verbose=False)
+        runner(good, "a")
+        assert "num_inputs" in str(raises(ValueError, lambda: runner(bad, "b"), "config sai số đầu vào phải báo lỗi"))
 
 
 # ── lệnh (v, w), kẹp bánh, không lùi ─────────────────────────────────────────
@@ -225,7 +158,7 @@ def test_no_reverse():
 # ── thân, va chạm, gốc LiDAR ─────────────────────────────────────────────────
 @configs(*WAFFLE)
 def test_body_center_and_collision_radius():
-    from src.env.robot_env import RobotNavEnv  # noqa: F401
+    from src.batch.numerics import same_bits
     env, _ = env_for([[[3.0, 3.0], [3.0, 3.0]]], (5.0, 5.0), 0.7)
     env.reset()
     bc = env.body_center()
@@ -242,7 +175,6 @@ def test_body_center_and_collision_radius():
         assert info["is_collision"] is hit and term is hit, (d, info["is_collision"])
         assert tuple(env.pos) == (5.0, 5.0)
         ref, got = per_episode_and_batch(const_mlp(0.0, 0.0), m)
-        from src.batch.numerics import same_bits
         assert same_bits(ref, got), (ref, got)
         assert ref["collision"] is hit and ref["steps"] == (1 if hit else 1000), ref
 
@@ -251,7 +183,7 @@ def test_body_center_and_collision_radius():
 def test_lidar_origin_is_body_center():
     """Vật cản điểm đặt theo tâm thân: quạt đúng hướng đọc đúng 1 - D/3,5, mọi quạt khác 0 (ở cả hai đường)."""
     from src.batch.backend import Backend
-    from src.batch.sim import HostGeometry, MapInfo, robot_geometry
+    from src.batch.sim import MapInfo, make_host_geometry
     from src.env import kinematics as KM
     th0 = 0.7
     rc = np.array([5.0, 5.0])
@@ -271,9 +203,9 @@ def test_lidar_origin_is_body_center():
             want[b] = F32(1.0 - D / 3.5)
             assert np.allclose(obs[:lid], want, atol=2e-7, rtol=0), (beta, D, obs[:lid])
             assert np.flatnonzero(obs[:lid]).tolist() == [b], (beta, obs[:lid])
-            # đường theo lô: BodyCenterGeometry + HostGeometry
+            # đường theo lô: make_host_geometry (BodyCenterGeometry bọc HostGeometry, như backend dùng)
             mi = MapInfo("t", m, env.segments, env.start_pos, env.goal_pos, th0, 0.0, None, None, 0.0)
-            geom = robot_geometry(be, HostGeometry(be, env._lidar, radius=KM.COLL_RADIUS))
+            geom = make_host_geometry(be, env._lidar)
             geom.setup([mi], [0])
             prox = geom.scan(np.array([5.0]), np.array([5.0]), np.array([th0]))
             assert np.array_equal(prox[0], obs[:lid])
@@ -301,12 +233,7 @@ def test_e32_edges():
     for bad in (np.radians([0.0, 90.0, 300.0]),        # quạt 90 -> 300 mở 210 độ
                 np.radians([0.0, 120.0, 100.0]),       # không tăng dần
                 np.radians([10.0, 200.0])):            # 190 độ
-        try:
-            check_sector_edges(bad)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(f"phải báo lỗi: {np.degrees(bad)}")
+        raises(ValueError, lambda: check_sector_edges(bad), f"phải báo lỗi: {np.degrees(bad)}")
     # quạt thấy đúng vật: điểm ở hướng giữa quạt j chỉ thuộc quạt j; điểm ở hướng 0 thuộc cả quạt 14 và 15
     lid = FastLiDAR2D(32, 3.5, "sector", "e32")
     p = np.array([5.0, 5.0])
@@ -326,12 +253,7 @@ def test_e32_edges():
         assert np.flatnonzero(prox).tolist() == [j], (beta, prox)
     # e32 chỉ với sector, 32 quạt
     for args in ((32, 3.5, "rays", "e32"), (12, 3.5, "sector", "e32")):
-        try:
-            FastLiDAR2D(*args)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(f"phải báo lỗi: {args}")
+        raises(ValueError, lambda: FastLiDAR2D(*args), f"phải báo lỗi: {args}")
 
 
 def test_uniform_12_layout_unchanged():
@@ -363,8 +285,9 @@ def test_spin_threshold():
 @configs(*WAFFLE)
 def test_episode_1000_steps_spin_penalty_and_time_bonus():
     from src.batch.numerics import same_bits
+    from src.env.lidar import arena_wall_segments
     from src.neat_engine.evaluator import compute_episode_fitness
-    walls = [[[0.0, 0.0], [10.0, 0.0]], [[10.0, 0.0], [10.0, 10.0]], [[10.0, 10.0], [0.0, 10.0]], [[0.0, 10.0], [0.0, 0.0]]]
+    walls = arena_wall_segments().tolist()                      # 4 tường biên của sân 10 x 10 m
     m = {"segments": walls, "start": [2.0, 2.0], "goal": [5.0, 2.0], "start_heading": 0.0}
     # quay tại chỗ (0; 1): hết giờ đúng 1.000 bước, 1.000 bước xoay, fitness = 3 + 0 - 1 * 1000/1000 = 2
     ref, got = per_episode_and_batch(const_mlp(0.0, 10.0), m)
@@ -431,12 +354,7 @@ def test_apf_rejects_other_sensors_for_waffle_e32():
     if KM.ROBOT == "old" and not KM.SECTOR_LAYOUT:
         assert apf_unsupported_reason() is None and APFController().vw is False   # robot cũ: đầu ra hai bánh
         return
-    try:
-        APFController()
-    except ValueError as e:
-        assert "12" in str(e)
-    else:
-        raise AssertionError("APF với e32 phải báo lỗi")
+    assert "12" in str(raises(ValueError, APFController, "APF với e32 phải báo lỗi"))
 
 
 # ── robot cũ không đổi ───────────────────────────────────────────────────────
@@ -467,6 +385,7 @@ def test_numerics_self_check():
 
 def test_episode_check_outcomes():
     """episode_check (từng lượt = theo lô) có đủ kết cục tới đích, va chạm, hết giờ với robot đang chạy."""
+    from unittest import mock
     import src.batch.numerics as NUM
     from src.neat_engine import parallel as PAR
     outcomes = []
@@ -476,11 +395,8 @@ def test_episode_check_outcomes():
         r = real(policy, path, opts)
         outcomes.append("goal" if r["success"] else ("coll" if r["collision"] else "timeout"))
         return r
-    PAR.run_episode = spy
-    try:
+    with mock.patch.object(PAR, "run_episode", spy):
         assert NUM.episode_check() == []
-    finally:
-        PAR.run_episode = real
     assert {"goal", "coll", "timeout"} <= set(outcomes), outcomes
 
 
@@ -494,32 +410,18 @@ def test_bad_settings_fail_at_import():
            {"NEAT_ROBOT": "jackal", "NEAT_LIDAR_MODE": "sector"},
            {"NEAT_SECTOR_LAYOUT": "e30", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "32"}]
     for extra in bad:
-        env = {k: v for k, v in os.environ.items() if not k.startswith("NEAT_")}
-        env.update(extra)
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", "import src.env.kinematics"], cwd=str(ROOT),
-                           env=env, capture_output=True, text=True, encoding="utf-8")
-        assert r.returncode != 0 and "ValueError" in r.stderr, (extra, r.returncode, r.stderr[-300:])
+        assert_import_fails(extra)
 
 
 # ── chạy ─────────────────────────────────────────────────────────────────────
 def _tests_for(cfg):
-    return [(k, v) for k, v in sorted(globals().items())
-            if k.startswith("test_") and callable(v) and cfg in getattr(v, "CONFIGS", tuple(CONFIG_ENV))]
+    return [(k, v) for k, v in collect_tests(globals()) if cfg in getattr(v, "CONFIGS", tuple(CONFIG_ENV))]
 
 
 def inner(cfg):
     from src.console import utf8_stdout
     utf8_stdout()
-    rows = []
-    for name, fn in _tests_for(cfg):
-        try:
-            fn()
-            rows.append({"cfg": cfg, "test": name, "ok": True})
-        except Exception as e:  # noqa: BLE001
-            import traceback
-            rows.append({"cfg": cfg, "test": name, "ok": False, "error": repr(e)[:1500],
-                         "trace": traceback.format_exc()[-1500:]})
+    rows = [{"cfg": cfg, **result_row(name, err)} for name, err, _ in run_tests(_tests_for(cfg))]
     print("@@RESULT@@" + json.dumps(rows, ensure_ascii=False), flush=True)
 
 
@@ -528,18 +430,13 @@ def main():
     utf8_stdout()
     total, failed, report = 0, 0, []
     for cfg, extra in CONFIG_ENV.items():
-        env = {k: v for k, v in os.environ.items() if not k.startswith("NEAT_")}
-        env.update({k: v for k, v in extra.items() if v != ""})
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--inner", cfg],
-                           cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8")
-        line = [x for x in r.stdout.splitlines() if x.startswith("@@RESULT@@")]
-        if r.returncode != 0 or not line:
+        r, rows = child_json([Path(__file__).resolve(), "--inner", cfg], extra, "@@RESULT@@")
+        if r.returncode != 0 or rows is None:
             print(f"  FAIL  [{cfg}] tiến trình con lỗi (mã {r.returncode}): {r.stderr[-1500:]}")
             failed += 1
             total += 1
             continue
-        for row in json.loads(line[0][len("@@RESULT@@"):]):
+        for row in rows:
             total += 1
             report.append(row)
             if row["ok"]:

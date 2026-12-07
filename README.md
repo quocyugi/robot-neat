@@ -25,7 +25,7 @@ Dự án sử dụng thuật toán **NEAT (NeuroEvolution of Augmenting Topologi
 robot-neat/
 ├── configs/                    # Cấu hình NEAT (feedforward, recurrent; neat_lehman_ref.ini cho LNS_ref; *_n24, *_n36: cảm biến 24, 36 hướng; *_n32: 32 quạt bố cục e32, 35 đầu vào)
 ├── data/raw/                   # Dữ liệu gốc tải về (BARN, mê cung Lehman) — không đưa lên git
-├── data/maps/                  # Bản đồ đã xử lý (có sẵn trong repo): train/val/test, test_barn, barn_all, test_lehman, manifest.csv
+├── data/maps/                  # Bản đồ đã xử lý (có sẵn trong repo): train/val/test, test_v14 (tập test mới của đợt 14), test_barn, barn_all, test_lehman, manifest.csv
 ├── data/maps_barn/             # Bài chỉ học BARN: train/level_1 150, val/level_1 50, test_barn 50 (test/level_1 là bản sao), test_barn2 50, test_lehman 2 (barn_layout.json)
 ├── src/
 │   ├── env/                    # Môi trường Gymnasium 2D
@@ -37,7 +37,7 @@ robot-neat/
 │   │   └── robot_env.py        #   RobotNavEnv chuẩn Gymnasium API
 │   ├── maps/                   # Sinh bản đồ & kiểm định
 │   │   ├── generator.py        #   MapGenerator 4 cấp độ
-│   │   ├── utrap.py            #   Sinh bẫy chữ U/L
+│   │   ├── utrap.py            #   Sinh bẫy chữ U
 │   │   ├── validator.py        #   A* connectivity + tortuosity (+ làm mượt đường)
 │   │   ├── map_metrics.py      #   Chỉ số độ khó: τ, khe hẹp nhất, độ sâu bẫy...
 │   │   └── public_maps.py      #   Đọc/chuyển BARN & mê cung Lehman–Stanley
@@ -79,6 +79,7 @@ robot-neat/
 ├── docs/benchmark_sau_sua_loi.md # Kết quả benchmark sau sửa lỗi (NEAT, GA, APF)
 ├── docs/benchmark_waffle.md    # Kết quả benchmark robot Waffle: chỉ học BARN, chỉ học cấp 1–4 (NEAT, GA, APF)
 ├── docs/benchmark_waffle_v2_dot13.md # Waffle bản 2 trên BARN 2D: NEAT khởi đầu cỡ GA (+ xen kẽ pha), NEAT + trọng số kiểu GA (+ xen kẽ pha), GA B1 σ 0,01
+├── docs/benchmark_waffle_v2_dot14.md # Waffle bản 2 trên cấp 1–4: NEAT khởi đầu cỡ GA (+ xen kẽ pha, + novelty), NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn, GA B1 σ 0,01
 ├── docs/benchmark/             # Bảng, biểu đồ, trang HTML và số liệu benchmark
 ├── docs/huong_dan_demo_vscode.md # Hướng dẫn demo bằng VS Code (thư mục .vscode/ không có trong repo)
 ├── demo/                       # Champion mặc định của demo (demo/README.md)
@@ -208,6 +209,7 @@ python tests/test_fixes.py          # 17 phép thử nhanh, mỗi phép một m�
 python tests/test_reproducible.py   # cùng seed cho cùng log với 1 hay 4 worker (1–3 phút)
 python tests/test_waffle.py         # 40 phép thử: Waffle với cảm biến (c), (e) và robot cũ (hằng số, APF, tự kiểm theo lô); dưới 1 phút
 python tests/test_waffle_v2.py      # 18 phép thử: Waffle bản 2 (thân chữ nhật, lệnh, 17 đầu vào, fitness, chọn champion)
+python tests/test_dot14.py          # 6 phép thử: đợt 14 (bảng nhánh, novelty_rng)
 ```
 `test_fixes.py` kiểm robot cũ: chạy khi không đặt các biến `NEAT_ROBOT`, `NEAT_LIDAR_MODE`, `NEAT_LIDAR_N`,
 `NEAT_SECTOR_LAYOUT`. `test_waffle.py` tự đặt các biến này cho từng cấu hình trong một tiến trình con riêng, nên
@@ -226,6 +228,10 @@ chạy bằng `python tests/test_waffle.py` như trên, không qua pytest.
   số kiểu GA, NEAT + trọng số kiểu GA + xen kẽ pha, GA B1 σ 0,01:
   [docs/benchmark_waffle_v2_dot13.md](docs/benchmark_waffle_v2_dot13.md); số đầy đủ ở
   `docs/benchmark/benchmark_waffle_v2_dot13.json`.
+- Kết quả trên robot Waffle bản 2 (mục 10), bản đồ cấp 1–4, tập test mới test_v14, 10 seed: NEAT + trọng số kiểu GA + cờ
+  lai theo cha mẹ tốt hơn, NEAT khởi đầu cỡ GA (+ xen kẽ pha), NEAT + novelty + khởi đầu cỡ GA (+ xen kẽ pha), GA B1 σ 0,01:
+  [docs/benchmark_waffle_v2_dot14.md](docs/benchmark_waffle_v2_dot14.md); số đầy đủ ở
+  `docs/benchmark/benchmark_waffle_v2_dot14.json`.
 
 ### 8. Chạy theo lô và trên GPU (tùy chọn)
 Mặc định mỗi lượt chạy riêng (`ParallelEvaluator`, `--workers` tiến trình) và **không đổi gì**. Tùy chọn `--backend`
@@ -259,8 +265,9 @@ biến môi trường `NEAT_EVAL_STRICT=1` để báo lỗi thay vì quay về);
 `python tests/test_batch_backend.py` trước khi dùng `batch` / `gpu`. Kiểm nhanh: `python tests/test_batch_backend.py`
 (`--pool`, `--gpu` để thêm Pool và GPU); kiểm đầy đủ trước khi dùng cho số liệu báo cáo:
 `python tests/verify_batch_full.py --device cpu,gpu` (mọi cấp, BARN, Lehman, cảm biến `rays:12`, `sector:12`,
-`sector:24`, phải 0 lệch). Các cảm biến ghi dạng `kiểu:N` luôn chạy robot cũ với quạt đều: tiến trình con bỏ
-`NEAT_ROBOT` và `NEAT_SECTOR_LAYOUT`, nên `rays:12` vẫn chạy được khi đang đặt `NEAT_ROBOT=waffle`. Kiểm Waffle
+`sector:24`, phải 0 lệch). Các cảm biến ghi dạng `kiểu:N` luôn chạy robot cũ với quạt đều: tiến trình con bỏ mọi biến
+`NEAT_*` khác (`NEAT_ROBOT`, `NEAT_SECTOR_LAYOUT`, `NEAT_WAFFLE_V2`, `NEAT_V2_*`, ...; trừ `NEAT_GEO_CACHE`), nên `rays:12`
+vẫn chạy được khi đang đặt `NEAT_ROBOT=waffle` hay `NEAT_WAFFLE_V2=1`. Kiểm Waffle
 (mục 9) thì đặt các biến của nó rồi chạy `python tests/verify_batch_full.py --sensors current --device cpu,gpu`.
 `--inexact` (chỉ với `gpu`) tính cả hàm siêu việt trên GPU: KHÔNG trùng bit, kết cục vài lượt đổi, chỉ để thử, không
 dùng cho benchmark.
@@ -354,6 +361,13 @@ thì Waffle chạy như mục 9.
   kẽ pha (`N3`); NEAT khởi đầu cỡ GA (`N5`), thêm xen kẽ pha (`N6`). Chạy bằng `scripts/bench_job_r10_dot13.py`; GA B1 với
   σ khác mặc định dùng `--ga-sigma` (ví dụ 0.01). Lệnh đầy đủ, kết quả và lưu ý:
   [docs/benchmark_waffle_v2_dot13.md](docs/benchmark_waffle_v2_dot13.md).
+- **Đợt 14, bản đồ cấp 1–4** (bảng ở `src/neat_engine/dot14_branches.py`): dùng `N5`, `N6` và NEAT + trọng số kiểu GA +
+  cờ lai theo cha mẹ tốt hơn (`N2`, đã có trong bảng đợt 13), thêm hai thuật toán NEAT + novelty + khởi đầu cỡ GA (`NS5`)
+  và thêm xen kẽ pha (`NS6`). Novelty lai như M5, archive dùng bộ sinh số riêng (`NEATRunner(..., novelty_rng="own")`) để
+  cùng seed thì cùng quần thể đầu và cùng chuỗi bản đồ học với nhánh không novelty. Chạy bằng
+  `scripts/bench_job_r10_dot14.py` trên `data/maps` (học cấp 1–4; `--protocol P2` chỉ là nhãn ghi vào `job.json`); tập
+  test mới `data/maps/test_v14` (300 bản đồ). Lệnh, kết quả và lưu ý:
+  [docs/benchmark_waffle_v2_dot14.md](docs/benchmark_waffle_v2_dot14.md).
 
 ---
 

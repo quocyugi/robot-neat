@@ -47,8 +47,15 @@ from src.maps.validator import (
 )
 
 
-# Dải τ của 4 cấp độ (giống generator._TAU_RANGES, dùng để xếp cấp bản đồ ngoài)
-LEVEL_TAU_BOUNDS: list[float] = [1.05, 1.25, 1.60]
+# Dải τ (trên đường A* đã làm mượt) của 4 cấp độ: generator lọc bản đồ tự sinh theo bảng này (_TAU_RANGES)
+LEVEL_TAU_RANGES: dict[int, tuple[float, float]] = {
+    1: (0.99, 1.01),     # essentially straight line
+    2: (1.05, 1.25),
+    3: (1.25, 1.60),
+    4: (1.60, 5.00),     # upper bound generous for U-traps
+}
+# Cận dưới của cấp 2–4, dùng để xếp cấp bản đồ ngoài (BARN, mê cung Lehman)
+LEVEL_TAU_BOUNDS: list[float] = [LEVEL_TAU_RANGES[lv][0] for lv in (2, 3, 4)]
 
 # Số lần chia đôi khi dò ngưỡng (25 lần → sai số cỡ 1e-7 m)
 _BISECTION_STEPS: int = 25
@@ -62,6 +69,7 @@ def compute_map_metrics(
     start,
     goal,
     validation: Optional[dict] = None,
+    dist_field: Optional[np.ndarray] = None,
 ) -> Optional[dict]:
     """Tính toàn bộ chỉ số cho một bản đồ.
 
@@ -71,6 +79,8 @@ def compute_map_metrics(
     start, goal : array-like, shape (2,)
     validation : dict, optional
         Kết quả ``validate_map`` đã chạy trước đó (để khỏi chạy A* lần nữa).
+    dist_field : ndarray, optional
+        ``_distance_field(segments, GRID_RES)`` đã dựng trước đó (để khỏi dựng lại trường 200 x 200).
 
     Returns
     -------
@@ -82,7 +92,8 @@ def compute_map_metrics(
     g = np.asarray(goal, dtype=np.float64)
 
     # 1. Trường khoảng cách tới vật cản + lưới C-space (vật cản phình 0.30 m)
-    dist_field = _distance_field(segs, GRID_RES)
+    if dist_field is None:
+        dist_field = _distance_field(segs, GRID_RES)
     grid = dist_field <= INFLATION_RADIUS
     rows, cols = grid.shape
 

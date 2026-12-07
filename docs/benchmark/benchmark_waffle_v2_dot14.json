@@ -1,0 +1,8686 @@
+{
+ "mo_ta": "Đợt 14, bản đồ cấp 1–4, robot Waffle bản 2, chỉ học cấp 1–4 (P2), fitness B, cảm biến sector:12; chấm một lần trên tập test mới test_v14 (300 bản đồ: 50 / 50 / 100 / 100); 10 seed (0–9) mỗi thuật toán; 6 thuật toán. Phần trăm là điểm phần trăm; 'exact' là phân số đúng.",
+ "nhan": {
+  "robot": "Waffle bản 2",
+  "cam_bien": "sector:12 (17 đầu vào)",
+  "giao_thuc": "P2 (chỉ học cấp 1–4)",
+  "fitness": "B",
+  "generations": [
+   150
+  ],
+  "pop": 150,
+  "maps_per_eval": 16,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "tap_chinh": {
+   "test_v14/level_1": 50,
+   "test_v14/level_2": 50,
+   "test_v14/level_3": 100,
+   "test_v14/level_4": 100
+  },
+  "tap_mo_ta": [
+   "test_lehman",
+   "test/level_1",
+   "test/level_2",
+   "test/level_3",
+   "test/level_4"
+  ]
+ },
+ "thu_tu": [
+  "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn",
+  "NEAT khởi đầu cỡ GA",
+  "NEAT khởi đầu cỡ GA + xen kẽ pha",
+  "NEAT + novelty + khởi đầu cỡ GA",
+  "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha",
+  "GA B1 σ 0,01"
+ ],
+ "thuat_toan": {
+  "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn": {
+   "ma_trong_lenh": "N2",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 58.775,
+     "exact": "2351/40"
+    },
+    "TB_sd": 4.103606137695641,
+    "TB_min": 56.0,
+    "TB_max": 70.0,
+    "theo_cap": {
+     "1": {
+      "SR": 97.4,
+      "SR_exact": "487/5",
+      "SR_sd": 1.8973665961010275,
+      "SR_min": 94.0,
+      "SR_max": 100.0,
+      "CR": 0.8,
+      "TC": 0.4,
+      "timeout": 1.8,
+      "SPL": 87.58435896377955,
+      "MTT": 32.04,
+      "n_success": 487
+     },
+     "2": {
+      "SR": 82.6,
+      "SR_exact": "413/5",
+      "SR_sd": 4.526465385804788,
+      "SR_min": 72.0,
+      "SR_max": 90.0,
+      "CR": 11.8,
+      "TC": 5.9,
+      "timeout": 5.6,
+      "SPL": 65.68024158061613,
+      "MTT": 44.2,
+      "n_success": 413
+     },
+     "3": {
+      "SR": 29.3,
+      "SR_exact": "293/10",
+      "SR_sd": 8.192815280611557,
+      "SR_min": 16.0,
+      "SR_max": 40.0,
+      "CR": 57.4,
+      "TC": 57.4,
+      "timeout": 13.3,
+      "SPL": 25.02454815572603,
+      "MTT": 48.85,
+      "n_success": 293
+     },
+     "4": {
+      "SR": 25.8,
+      "SR_exact": "129/5",
+      "SR_sd": 13.423031616508164,
+      "SR_min": 15.0,
+      "SR_max": 60.0,
+      "CR": 72.3,
+      "TC": 72.3,
+      "timeout": 1.9,
+      "SPL": 21.282176481940446,
+      "MTT": 53.33,
+      "n_success": 258
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 35.575,
+     "timeout": 5.65,
+     "SPL": 49.892831295515535,
+     "TC": 136.0,
+     "MTT": 42.68,
+     "n_success": 1451
+    },
+    "cap_3_4": {
+     "CR3": 57.4,
+     "timeout3": 13.3,
+     "CR4": 72.3,
+     "timeout4": 1.9,
+     "CR34": 64.85,
+     "timeout34": 7.6
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 97.4,
+    "cap1_dat": true,
+    "cap1_seed_dat": 10,
+    "cap2_tb": 82.6,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 59.3,
+   "train_sr": 60.169999999999995,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 15.223833333333335,
+    "min": 11.418333333333333,
+    "max": 25.798333333333336
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 15.223833333333335,
+    "min": 11.418333333333333,
+    "max": 25.798333333333336,
+    "so_luot": 10,
+    "bo": []
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 9,
+    "sr_chon": 0.7155,
+    "fitness_chon": 25.7013,
+    "sr_val": 0.7,
+    "sr_hoc": 0.717,
+    "the_he": 150,
+    "tb_test": 70.0,
+    "tb_test_exact": "70",
+    "k_chon_tren_1100": 787
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 49,
+      "2": 45,
+      "3": 24,
+      "4": 23
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 235,
+     "TB": 58.75,
+     "TB_exact": "235/4",
+     "tb4": {
+      "CR": 38.75,
+      "timeout": 2.5,
+      "SPL": 52.188255817555984,
+      "TC": 150
+     },
+     "mtt4": 40.19,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.58,
+     "val_sr": 57.99999999999999,
+     "train_sr": 61.1,
+     "job_minutes": 14.631666666666666,
+     "champion_generation": 100,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 94.17077478557097,
+       "steps_success": 14444,
+       "n_success": 49,
+       "MTT": 29.48
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 4,
+       "timeout_n": 1,
+       "SR": 90.0,
+       "CR": 8.0,
+       "timeout": 2.0,
+       "SPL": 72.93957647819056,
+       "steps_success": 19518,
+       "n_success": 45,
+       "MTT": 43.37
+      },
+      "3": {
+       "n": 100,
+       "success": 24,
+       "collision": 68,
+       "timeout_n": 8,
+       "SR": 24.0,
+       "CR": 68.0,
+       "timeout": 8.0,
+       "SPL": 21.768420509837917,
+       "steps_success": 10594,
+       "n_success": 24,
+       "MTT": 44.14
+      },
+      "4": {
+       "n": 100,
+       "success": 23,
+       "collision": 77,
+       "timeout_n": 0,
+       "SR": 23.0,
+       "CR": 77.0,
+       "timeout": 0.0,
+       "SPL": 19.874251496624478,
+       "steps_success": 12114,
+       "n_success": 23,
+       "MTT": 52.67
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 49,
+      "2": 42,
+      "3": 16,
+      "4": 34
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 232,
+     "TB": 58.0,
+     "TB_exact": "58/1",
+     "tb4": {
+      "CR": 41.5,
+      "timeout": 0.5,
+      "SPL": 51.260812523009164,
+      "TC": 157
+     },
+     "mtt4": 38.64,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.59,
+     "val_sr": 59.0,
+     "train_sr": 59.0,
+     "job_minutes": 16.41166666666667,
+     "champion_generation": 120,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 93.37047784597871,
+       "steps_success": 14326,
+       "n_success": 49,
+       "MTT": 29.24
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 8,
+       "timeout_n": 0,
+       "SR": 84.0,
+       "CR": 16.0,
+       "timeout": 0.0,
+       "SPL": 67.53379830451496,
+       "steps_success": 17218,
+       "n_success": 42,
+       "MTT": 41.0
+      },
+      "3": {
+       "n": 100,
+       "success": 16,
+       "collision": 82,
+       "timeout_n": 2,
+       "SR": 16.0,
+       "CR": 82.0,
+       "timeout": 2.0,
+       "SPL": 14.972144577027123,
+       "steps_success": 6440,
+       "n_success": 16,
+       "MTT": 40.25
+      },
+      "4": {
+       "n": 100,
+       "success": 34,
+       "collision": 66,
+       "timeout_n": 0,
+       "SR": 34.0,
+       "CR": 66.0,
+       "timeout": 0.0,
+       "SPL": 29.166829364515866,
+       "steps_success": 16494,
+       "n_success": 34,
+       "MTT": 48.51
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 47,
+      "2": 41,
+      "3": 33,
+      "4": 15
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 224,
+     "TB": 56.0,
+     "TB_exact": "56/1",
+     "tb4": {
+      "CR": 33.5,
+      "timeout": 10.5,
+      "SPL": 45.12601951898987,
+      "TC": 130
+     },
+     "mtt4": 43.47,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.57,
+     "val_sr": 56.99999999999999,
+     "train_sr": 58.4,
+     "job_minutes": 11.870000000000001,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 47,
+       "collision": 0,
+       "timeout_n": 3,
+       "SR": 94.0,
+       "CR": 0.0,
+       "timeout": 6.0,
+       "SPL": 77.02217773674917,
+       "steps_success": 16750,
+       "n_success": 47,
+       "MTT": 35.64
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 4,
+       "timeout_n": 5,
+       "SR": 82.0,
+       "CR": 8.0,
+       "timeout": 10.0,
+       "SPL": 63.62287188243766,
+       "steps_success": 18567,
+       "n_success": 41,
+       "MTT": 45.29
+      },
+      "3": {
+       "n": 100,
+       "success": 33,
+       "collision": 44,
+       "timeout_n": 23,
+       "SR": 33.0,
+       "CR": 44.0,
+       "timeout": 23.0,
+       "SPL": 27.026501079171457,
+       "steps_success": 16642,
+       "n_success": 33,
+       "MTT": 50.43
+      },
+      "4": {
+       "n": 100,
+       "success": 15,
+       "collision": 82,
+       "timeout_n": 3,
+       "SR": 15.0,
+       "CR": 82.0,
+       "timeout": 3.0,
+       "SPL": 12.83252737760119,
+       "steps_success": 7158,
+       "n_success": 15,
+       "MTT": 47.72
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 49,
+      "2": 42,
+      "3": 29,
+      "4": 16
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 227,
+     "TB": 56.75,
+     "TB_exact": "227/4",
+     "tb4": {
+      "CR": 38.75,
+      "timeout": 4.5,
+      "SPL": 49.01475843235706,
+      "TC": 149
+     },
+     "mtt4": 41.55,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.57,
+     "val_sr": 56.99999999999999,
+     "train_sr": 57.49999999999999,
+     "job_minutes": 12.375,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 86.66323219849744,
+       "steps_success": 15762,
+       "n_success": 49,
+       "MTT": 32.17
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 6,
+       "timeout_n": 2,
+       "SR": 84.0,
+       "CR": 12.0,
+       "timeout": 4.0,
+       "SPL": 69.79499825223152,
+       "steps_success": 18493,
+       "n_success": 42,
+       "MTT": 44.03
+      },
+      "3": {
+       "n": 100,
+       "success": 29,
+       "collision": 60,
+       "timeout_n": 11,
+       "SR": 29.0,
+       "CR": 60.0,
+       "timeout": 11.0,
+       "SPL": 25.38665502077829,
+       "steps_success": 14057,
+       "n_success": 29,
+       "MTT": 48.47
+      },
+      "4": {
+       "n": 100,
+       "success": 16,
+       "collision": 83,
+       "timeout_n": 1,
+       "SR": 16.0,
+       "CR": 83.0,
+       "timeout": 1.0,
+       "SPL": 14.214148257920987,
+       "steps_success": 8196,
+       "n_success": 16,
+       "MTT": 51.23
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 50,
+      "2": 36,
+      "3": 31,
+      "4": 27
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 230,
+     "TB": 57.5,
+     "TB_exact": "115/2",
+     "tb4": {
+      "CR": 37.5,
+      "timeout": 5.0,
+      "SPL": 49.356202349922846,
+      "TC": 141
+     },
+     "mtt4": 42.05,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.56,
+     "val_sr": 56.00000000000001,
+     "train_sr": 57.199999999999996,
+     "job_minutes": 16.038333333333334,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 89.43573832527335,
+       "steps_success": 15923,
+       "n_success": 50,
+       "MTT": 31.85
+      },
+      "2": {
+       "n": 50,
+       "success": 36,
+       "collision": 9,
+       "timeout_n": 5,
+       "SR": 72.0,
+       "CR": 18.0,
+       "timeout": 10.0,
+       "SPL": 58.744245109161426,
+       "steps_success": 15301,
+       "n_success": 36,
+       "MTT": 42.5
+      },
+      "3": {
+       "n": 100,
+       "success": 31,
+       "collision": 61,
+       "timeout_n": 8,
+       "SR": 31.0,
+       "CR": 61.0,
+       "timeout": 8.0,
+       "SPL": 26.233397168804935,
+       "steps_success": 15669,
+       "n_success": 31,
+       "MTT": 50.55
+      },
+      "4": {
+       "n": 100,
+       "success": 27,
+       "collision": 71,
+       "timeout_n": 2,
+       "SR": 27.0,
+       "CR": 71.0,
+       "timeout": 2.0,
+       "SPL": 23.011428796451685,
+       "steps_success": 13665,
+       "n_success": 27,
+       "MTT": 50.61
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 48,
+      "2": 42,
+      "3": 38,
+      "4": 21
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 239,
+     "TB": 59.75,
+     "TB_exact": "239/4",
+     "tb4": {
+      "CR": 33.25,
+      "timeout": 7.0,
+      "SPL": 52.667753774941,
+      "TC": 128
+     },
+     "mtt4": 40.05,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.62,
+     "val_sr": 62.0,
+     "train_sr": 60.099999999999994,
+     "job_minutes": 16.543333333333333,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 0,
+       "timeout_n": 2,
+       "SR": 96.0,
+       "CR": 0.0,
+       "timeout": 4.0,
+       "SPL": 90.09376564527528,
+       "steps_success": 14708,
+       "n_success": 48,
+       "MTT": 30.64
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 5,
+       "timeout_n": 3,
+       "SR": 84.0,
+       "CR": 10.0,
+       "timeout": 6.0,
+       "SPL": 68.63111982261,
+       "steps_success": 17570,
+       "n_success": 42,
+       "MTT": 41.83
+      },
+      "3": {
+       "n": 100,
+       "success": 38,
+       "collision": 46,
+       "timeout_n": 16,
+       "SR": 38.0,
+       "CR": 46.0,
+       "timeout": 16.0,
+       "SPL": 32.84805883325047,
+       "steps_success": 17988,
+       "n_success": 38,
+       "MTT": 47.34
+      },
+      "4": {
+       "n": 100,
+       "success": 21,
+       "collision": 77,
+       "timeout_n": 2,
+       "SR": 21.0,
+       "CR": 77.0,
+       "timeout": 2.0,
+       "SPL": 19.098070798628232,
+       "steps_success": 9411,
+       "n_success": 21,
+       "MTT": 44.81
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 49,
+      "2": 41,
+      "3": 18,
+      "4": 27
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 225,
+     "TB": 56.25,
+     "TB_exact": "225/4",
+     "tb4": {
+      "CR": 42.5,
+      "timeout": 1.25,
+      "SPL": 48.69318162049206,
+      "TC": 160
+     },
+     "mtt4": 40.53,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.58,
+     "val_sr": 57.99999999999999,
+     "train_sr": 61.0,
+     "job_minutes": 11.418333333333333,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 93.08347399545036,
+       "steps_success": 14397,
+       "n_success": 49,
+       "MTT": 29.38
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 9,
+       "timeout_n": 0,
+       "SR": 82.0,
+       "CR": 18.0,
+       "timeout": 0.0,
+       "SPL": 63.13497305865618,
+       "steps_success": 18378,
+       "n_success": 41,
+       "MTT": 44.82
+      },
+      "3": {
+       "n": 100,
+       "success": 18,
+       "collision": 78,
+       "timeout_n": 4,
+       "SR": 18.0,
+       "CR": 78.0,
+       "timeout": 4.0,
+       "SPL": 16.270801317360633,
+       "steps_success": 7552,
+       "n_success": 18,
+       "MTT": 41.96
+      },
+      "4": {
+       "n": 100,
+       "success": 27,
+       "collision": 72,
+       "timeout_n": 1,
+       "SR": 27.0,
+       "CR": 72.0,
+       "timeout": 1.0,
+       "SPL": 22.28347811050107,
+       "steps_success": 14390,
+       "n_success": 27,
+       "MTT": 53.3
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 50,
+      "2": 42,
+      "3": 27,
+      "4": 17
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 228,
+     "TB": 57.0,
+     "TB_exact": "57/1",
+     "tb4": {
+      "CR": 37.25,
+      "timeout": 5.75,
+      "SPL": 42.62213362518834,
+      "TC": 144
+     },
+     "mtt4": 46.66,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.58,
+     "val_sr": 57.99999999999999,
+     "train_sr": 57.599999999999994,
+     "job_minutes": 12.103333333333333,
+     "champion_generation": 90,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 77.52516150452246,
+       "steps_success": 18521,
+       "n_success": 50,
+       "MTT": 37.04
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 5,
+       "timeout_n": 3,
+       "SR": 84.0,
+       "CR": 10.0,
+       "timeout": 6.0,
+       "SPL": 59.15856856725023,
+       "steps_success": 21372,
+       "n_success": 42,
+       "MTT": 50.89
+      },
+      "3": {
+       "n": 100,
+       "success": 27,
+       "collision": 56,
+       "timeout_n": 17,
+       "SR": 27.0,
+       "CR": 56.0,
+       "timeout": 17.0,
+       "SPL": 21.89306620628177,
+       "steps_success": 13133,
+       "n_success": 27,
+       "MTT": 48.64
+      },
+      "4": {
+       "n": 100,
+       "success": 17,
+       "collision": 83,
+       "timeout_n": 0,
+       "SR": 17.0,
+       "CR": 83.0,
+       "timeout": 0.0,
+       "SPL": 11.911738222698903,
+       "steps_success": 10434,
+       "n_success": 17,
+       "MTT": 61.38
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 48,
+      "2": 40,
+      "3": 37,
+      "4": 18
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 231,
+     "TB": 57.75,
+     "TB_exact": "231/4",
+     "tb4": {
+      "CR": 34.5,
+      "timeout": 7.75,
+      "SPL": 48.29434627394093,
+      "TC": 133
+     },
+     "mtt4": 43.57,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.58,
+     "val_sr": 57.99999999999999,
+     "train_sr": 58.099999999999994,
+     "job_minutes": 15.048333333333334,
+     "champion_generation": 120,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 0,
+       "timeout_n": 2,
+       "SR": 96.0,
+       "CR": 0.0,
+       "timeout": 4.0,
+       "SPL": 87.17740015892144,
+       "steps_success": 15628,
+       "n_success": 48,
+       "MTT": 32.56
+      },
+      "2": {
+       "n": 50,
+       "success": 40,
+       "collision": 5,
+       "timeout_n": 5,
+       "SR": 80.0,
+       "CR": 10.0,
+       "timeout": 10.0,
+       "SPL": 61.64174022885494,
+       "steps_success": 17767,
+       "n_success": 40,
+       "MTT": 44.42
+      },
+      "3": {
+       "n": 100,
+       "success": 37,
+       "collision": 46,
+       "timeout_n": 17,
+       "SR": 37.0,
+       "CR": 46.0,
+       "timeout": 17.0,
+       "SPL": 28.785518680595125,
+       "steps_success": 20519,
+       "n_success": 37,
+       "MTT": 55.46
+      },
+      "4": {
+       "n": 100,
+       "success": 18,
+       "collision": 82,
+       "timeout_n": 0,
+       "SR": 18.0,
+       "CR": 82.0,
+       "timeout": 0.0,
+       "SPL": 15.572726027392218,
+       "steps_success": 8394,
+       "n_success": 18,
+       "MTT": 46.63
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 48,
+      "2": 42,
+      "3": 40,
+      "4": 60
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 280,
+     "TB": 70.0,
+     "TB_exact": "70/1",
+     "tb4": {
+      "CR": 18.25,
+      "timeout": 11.75,
+      "SPL": 59.70484901875814,
+      "TC": 68
+     },
+     "mtt4": 48.34,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.7,
+     "val_sr": 70.0,
+     "train_sr": 71.7,
+     "job_minutes": 25.798333333333336,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 1,
+       "timeout_n": 1,
+       "SR": 96.0,
+       "CR": 2.0,
+       "timeout": 2.0,
+       "SPL": 87.30138744155629,
+       "steps_success": 15595,
+       "n_success": 48,
+       "MTT": 32.49
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 4,
+       "timeout_n": 4,
+       "SR": 84.0,
+       "CR": 8.0,
+       "timeout": 8.0,
+       "SPL": 71.60052410225386,
+       "steps_success": 18381,
+       "n_success": 42,
+       "MTT": 43.76
+      },
+      "3": {
+       "n": 100,
+       "success": 40,
+       "collision": 33,
+       "timeout_n": 27,
+       "SR": 40.0,
+       "CR": 33.0,
+       "timeout": 27.0,
+       "SPL": 35.06091816415256,
+       "steps_success": 20524,
+       "n_success": 40,
+       "MTT": 51.31
+      },
+      "4": {
+       "n": 100,
+       "success": 60,
+       "collision": 30,
+       "timeout_n": 10,
+       "SR": 60.0,
+       "CR": 30.0,
+       "timeout": 10.0,
+       "SPL": 44.85656636706986,
+       "steps_success": 37346,
+       "n_success": 60,
+       "MTT": 62.24
+      }
+     }
+    }
+   },
+   "so_loai_lon_nhat": 1,
+   "cau_truc": {
+    "quy_uoc": "innovation",
+    "n": 10,
+    "n_luot": 10,
+    "seeds_thieu_file": [],
+    "mau_so": "số lượt hợp lệ của nhánh",
+    "nguong": {
+     "c2_share": "≥ 80 %",
+     "mean_A_test": "≥ 2 điểm"
+    },
+    "c2_count": 10,
+    "c2_share": 1.0,
+    "c2_share_max": 1.0,
+    "mean_A_test": 10.05,
+    "mean_A_test_exact": "201/20",
+    "mean_A_test_khoang": {
+     "lo": 10.05,
+     "hi": 10.05,
+     "lo_exact": "201/20",
+     "hi_exact": "201/20"
+    },
+    "mean_A_test_tren_file": 10.05,
+    "mean_A_val": 9.1,
+    "mean_A_val_exact": "91/10",
+    "dat": true,
+    "cau_bao_cao": null,
+    "ket_luan": "đạt",
+    "khong_doi_du_thieu": false,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 8,
+     "c2_share": 0.8,
+     "mean_A_test": 10.25,
+     "mean_A_test_khoang": {
+      "lo": 10.25,
+      "hi": 10.25
+     },
+     "mean_A_val": 8.7,
+     "dat": true,
+     "so_luot_ban_cat_trung": 1,
+     "ghi_chu": "chỉ mô tả độ nhạy, không dùng để kết luận"
+    },
+    "per_seed": {
+     "0": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 11,
+      "hidden": 3,
+      "enabled": 34,
+      "A_val": 2.0,
+      "A_test": 3.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 6.0,
+       "3": 2.0,
+       "4": 4.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 2.0,
+      "A_test_khoa": 3.0,
+      "same_cutback": true
+     },
+     "1": {
+      "C2": true,
+      "new_hidden": 4,
+      "new_enabled_conns": 21,
+      "hidden": 4,
+      "enabled": 46,
+      "A_val": 8.0,
+      "A_test": 10.0,
+      "A_test_cap": {
+       "1": -2.0,
+       "2": 6.0,
+       "3": 6.0,
+       "4": 30.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 8.0,
+      "A_test_khoa": 10.75,
+      "same_cutback": false
+     },
+     "2": {
+      "C2": true,
+      "new_hidden": 0,
+      "new_enabled_conns": 3,
+      "hidden": 0,
+      "enabled": 27,
+      "A_val": 2.0,
+      "A_test": -1.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": -1.0,
+       "4": -2.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": false
+     },
+     "3": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 5,
+      "hidden": 1,
+      "enabled": 25,
+      "A_val": 0.0,
+      "A_test": 0.5,
+      "A_test_cap": {
+       "1": 2.0,
+       "2": 4.0,
+       "3": -7.0,
+       "4": 3.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 2.0,
+      "A_test_khoa": -0.5,
+      "same_cutback": false
+     },
+     "4": {
+      "C2": true,
+      "new_hidden": 4,
+      "new_enabled_conns": 22,
+      "hidden": 4,
+      "enabled": 40,
+      "A_val": 10.0,
+      "A_test": 16.75,
+      "A_test_cap": {
+       "1": 18.0,
+       "2": 20.0,
+       "3": 13.0,
+       "4": 16.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 5.0,
+      "A_test_khoa": 14.75,
+      "same_cutback": false
+     },
+     "5": {
+      "C2": true,
+      "new_hidden": 4,
+      "new_enabled_conns": 17,
+      "hidden": 4,
+      "enabled": 34,
+      "A_val": 5.0,
+      "A_test": 7.75,
+      "A_test_cap": {
+       "1": 12.0,
+       "2": 8.0,
+       "3": 4.0,
+       "4": 7.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 6.0,
+      "A_test_khoa": 9.25,
+      "same_cutback": false
+     },
+     "6": {
+      "C2": true,
+      "new_hidden": 2,
+      "new_enabled_conns": 7,
+      "hidden": 2,
+      "enabled": 30,
+      "A_val": 0.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": 0.0,
+       "4": 2.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": -0.25,
+      "same_cutback": false
+     },
+     "7": {
+      "C2": true,
+      "new_hidden": 0,
+      "new_enabled_conns": 3,
+      "hidden": 0,
+      "enabled": 27,
+      "A_val": 2.0,
+      "A_test": 0.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 1.0,
+       "4": 0.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": false
+     },
+     "8": {
+      "C2": true,
+      "new_hidden": 6,
+      "new_enabled_conns": 17,
+      "hidden": 6,
+      "enabled": 38,
+      "A_val": -3.0,
+      "A_test": -1.5,
+      "A_test_cap": {
+       "1": 4.0,
+       "2": -10.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -1.0,
+      "A_test_khoa": 0.5,
+      "same_cutback": false
+     },
+     "9": {
+      "C2": true,
+      "new_hidden": 13,
+      "new_enabled_conns": 44,
+      "hidden": 13,
+      "enabled": 58,
+      "A_val": 65.0,
+      "A_test": 65.0,
+      "A_test_cap": {
+       "1": 84.0,
+       "2": 78.0,
+       "3": 38.0,
+       "4": 60.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 65.0,
+      "A_test_khoa": 65.0,
+      "same_cutback": false
+     }
+    }
+   }
+  },
+  "NEAT khởi đầu cỡ GA": {
+   "ma_trong_lenh": "N5",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 75.55,
+     "exact": "1511/20"
+    },
+    "TB_sd": 4.959278621376747,
+    "TB_min": 66.25,
+    "TB_max": 81.0,
+    "theo_cap": {
+     "1": {
+      "SR": 99.8,
+      "SR_exact": "499/5",
+      "SR_sd": 0.6324555320336759,
+      "SR_min": 98.0,
+      "SR_max": 100.0,
+      "CR": 0.0,
+      "TC": 0.0,
+      "timeout": 0.2,
+      "SPL": 95.38304614748091,
+      "MTT": 29.14,
+      "n_success": 499
+     },
+     "2": {
+      "SR": 89.2,
+      "SR_exact": "446/5",
+      "SR_sd": 6.811754546370561,
+      "SR_min": 78.0,
+      "SR_max": 98.0,
+      "CR": 4.2,
+      "TC": 2.1,
+      "timeout": 6.6,
+      "SPL": 70.6566715552629,
+      "MTT": 45.86,
+      "n_success": 446
+     },
+     "3": {
+      "SR": 45.9,
+      "SR_exact": "459/10",
+      "SR_sd": 3.7549966711037177,
+      "SR_min": 38.0,
+      "SR_max": 51.0,
+      "CR": 22.6,
+      "TC": 22.6,
+      "timeout": 31.5,
+      "SPL": 36.34000058953168,
+      "MTT": 58.16,
+      "n_success": 459
+     },
+     "4": {
+      "SR": 67.3,
+      "SR_exact": "673/10",
+      "SR_sd": 11.25512229066294,
+      "SR_min": 46.0,
+      "SR_max": 82.0,
+      "CR": 19.3,
+      "TC": 19.3,
+      "timeout": 13.4,
+      "SPL": 52.10961388758871,
+      "MTT": 59.35,
+      "n_success": 673
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 11.525,
+     "timeout": 12.925,
+     "SPL": 63.62233304496605,
+     "TC": 44.0,
+     "MTT": 48.93,
+     "n_success": 2077
+    },
+    "cap_3_4": {
+     "CR3": 22.6,
+     "timeout3": 31.5,
+     "CR4": 19.3,
+     "timeout4": 13.4,
+     "CR34": 20.95,
+     "timeout34": 22.45
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 99.8,
+    "cap1_dat": true,
+    "cap1_seed_dat": 10,
+    "cap2_tb": 89.2,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 75.6,
+   "train_sr": 76.99,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 46.321999999999996,
+    "min": 28.858333333333334,
+    "max": 142.90166666666667
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 35.59092592592592,
+    "min": 28.858333333333334,
+    "max": 41.89,
+    "so_luot": 9,
+    "bo": [
+     1
+    ]
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 6,
+    "sr_chon": 0.8145,
+    "fitness_chon": 28.0757,
+    "sr_val": 0.83,
+    "sr_hoc": 0.813,
+    "the_he": 150,
+    "tb_test": 81.0,
+    "tb_test_exact": "81",
+    "k_chon_tren_1100": 896
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 50,
+      "2": 48,
+      "3": 47,
+      "4": 70
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 313,
+     "TB": 78.25,
+     "TB_exact": "313/4",
+     "tb4": {
+      "CR": 10.5,
+      "timeout": 11.25,
+      "SPL": 66.05844077564599,
+      "TC": 41
+     },
+     "mtt4": 49.83,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.82,
+     "val_sr": 82.0,
+     "train_sr": 78.5,
+     "job_minutes": 36.61666666666667,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 95.59238322849123,
+       "steps_success": 14614,
+       "n_success": 50,
+       "MTT": 29.23
+      },
+      "2": {
+       "n": 50,
+       "success": 48,
+       "collision": 1,
+       "timeout_n": 1,
+       "SR": 96.0,
+       "CR": 2.0,
+       "timeout": 2.0,
+       "SPL": 77.53790621125434,
+       "steps_success": 21720,
+       "n_success": 48,
+       "MTT": 45.25
+      },
+      "3": {
+       "n": 100,
+       "success": 47,
+       "collision": 23,
+       "timeout_n": 30,
+       "SR": 47.0,
+       "CR": 23.0,
+       "timeout": 30.0,
+       "SPL": 36.94044487309337,
+       "steps_success": 28074,
+       "n_success": 47,
+       "MTT": 59.73
+      },
+      "4": {
+       "n": 100,
+       "success": 70,
+       "collision": 17,
+       "timeout_n": 13,
+       "SR": 70.0,
+       "CR": 17.0,
+       "timeout": 13.0,
+       "SPL": 54.163028789745006,
+       "steps_success": 42730,
+       "n_success": 70,
+       "MTT": 61.04
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 48,
+      "4": 73
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 311,
+     "TB": 77.75,
+     "TB_exact": "311/4",
+     "tb4": {
+      "CR": 11.75,
+      "timeout": 10.5,
+      "SPL": 64.87844084966774,
+      "TC": 46
+     },
+     "mtt4": 49.77,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.77,
+     "val_sr": 77.0,
+     "train_sr": 80.0,
+     "job_minutes": 142.90166666666667,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.58901409355266,
+       "steps_success": 14717,
+       "n_success": 50,
+       "MTT": 29.43
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 1,
+       "timeout_n": 4,
+       "SR": 90.0,
+       "CR": 2.0,
+       "timeout": 8.0,
+       "SPL": 71.2935968196762,
+       "steps_success": 20639,
+       "n_success": 45,
+       "MTT": 45.86
+      },
+      "3": {
+       "n": 100,
+       "success": 48,
+       "collision": 31,
+       "timeout_n": 21,
+       "SR": 48.0,
+       "CR": 31.0,
+       "timeout": 21.0,
+       "SPL": 36.54633398919693,
+       "steps_success": 28925,
+       "n_success": 48,
+       "MTT": 60.26
+      },
+      "4": {
+       "n": 100,
+       "success": 73,
+       "collision": 14,
+       "timeout_n": 13,
+       "SR": 73.0,
+       "CR": 14.0,
+       "timeout": 13.0,
+       "SPL": 58.084818496245155,
+       "steps_success": 43222,
+       "n_success": 73,
+       "MTT": 59.21
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 48,
+      "4": 73
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 311,
+     "TB": 77.75,
+     "TB_exact": "311/4",
+     "tb4": {
+      "CR": 12.5,
+      "timeout": 9.75,
+      "SPL": 62.889719770035896,
+      "TC": 48
+     },
+     "mtt4": 52.74,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.76,
+     "val_sr": 76.0,
+     "train_sr": 78.10000000000001,
+     "job_minutes": 31.621666666666666,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 96.39032560228972,
+       "steps_success": 14415,
+       "n_success": 50,
+       "MTT": 28.83
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 2,
+       "timeout_n": 3,
+       "SR": 90.0,
+       "CR": 4.0,
+       "timeout": 6.0,
+       "SPL": 65.88087574565044,
+       "steps_success": 22668,
+       "n_success": 45,
+       "MTT": 50.37
+      },
+      "3": {
+       "n": 100,
+       "success": 48,
+       "collision": 24,
+       "timeout_n": 28,
+       "SR": 48.0,
+       "CR": 24.0,
+       "timeout": 28.0,
+       "SPL": 35.7220088951888,
+       "steps_success": 30654,
+       "n_success": 48,
+       "MTT": 63.86
+      },
+      "4": {
+       "n": 100,
+       "success": 73,
+       "collision": 22,
+       "timeout_n": 5,
+       "SR": 73.0,
+       "CR": 22.0,
+       "timeout": 5.0,
+       "SPL": 53.565668837014634,
+       "steps_success": 46178,
+       "n_success": 73,
+       "MTT": 63.26
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 50,
+      "2": 40,
+      "3": 44,
+      "4": 69
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 293,
+     "TB": 73.25,
+     "TB_exact": "293/4",
+     "tb4": {
+      "CR": 12.5,
+      "timeout": 14.25,
+      "SPL": 59.621824608611114,
+      "TC": 47
+     },
+     "mtt4": 51.67,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.7,
+     "val_sr": 70.0,
+     "train_sr": 73.8,
+     "job_minutes": 40.17666666666666,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 92.47211109066018,
+       "steps_success": 16094,
+       "n_success": 50,
+       "MTT": 32.19
+      },
+      "2": {
+       "n": 50,
+       "success": 40,
+       "collision": 3,
+       "timeout_n": 7,
+       "SR": 80.0,
+       "CR": 6.0,
+       "timeout": 14.0,
+       "SPL": 58.6785180952872,
+       "steps_success": 20368,
+       "n_success": 40,
+       "MTT": 50.92
+      },
+      "3": {
+       "n": 100,
+       "success": 44,
+       "collision": 21,
+       "timeout_n": 35,
+       "SR": 44.0,
+       "CR": 21.0,
+       "timeout": 35.0,
+       "SPL": 35.383044347249324,
+       "steps_success": 25935,
+       "n_success": 44,
+       "MTT": 58.94
+      },
+      "4": {
+       "n": 100,
+       "success": 69,
+       "collision": 23,
+       "timeout_n": 8,
+       "SR": 69.0,
+       "CR": 23.0,
+       "timeout": 8.0,
+       "SPL": 51.95362490124775,
+       "steps_success": 42488,
+       "n_success": 69,
+       "MTT": 61.58
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 50,
+      "2": 46,
+      "3": 49,
+      "4": 75
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 316,
+     "TB": 79.0,
+     "TB_exact": "79/1",
+     "tb4": {
+      "CR": 5.5,
+      "timeout": 15.5,
+      "SPL": 67.49041500453708,
+      "TC": 19
+     },
+     "mtt4": 48.29,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.8,
+     "val_sr": 80.0,
+     "train_sr": 80.7,
+     "job_minutes": 41.89,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 97.84806622292086,
+       "steps_success": 14125,
+       "n_success": 50,
+       "MTT": 28.25
+      },
+      "2": {
+       "n": 50,
+       "success": 46,
+       "collision": 3,
+       "timeout_n": 1,
+       "SR": 92.0,
+       "CR": 6.0,
+       "timeout": 2.0,
+       "SPL": 75.47616532901237,
+       "steps_success": 20021,
+       "n_success": 46,
+       "MTT": 43.52
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 8,
+       "timeout_n": 43,
+       "SR": 49.0,
+       "CR": 8.0,
+       "timeout": 43.0,
+       "SPL": 37.48366145269072,
+       "steps_success": 29073,
+       "n_success": 49,
+       "MTT": 59.33
+      },
+      "4": {
+       "n": 100,
+       "success": 75,
+       "collision": 8,
+       "timeout_n": 17,
+       "SR": 75.0,
+       "CR": 8.0,
+       "timeout": 17.0,
+       "SPL": 59.1537670135244,
+       "steps_success": 43008,
+       "n_success": 75,
+       "MTT": 57.34
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 50,
+      "2": 42,
+      "3": 42,
+      "4": 46
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 272,
+     "TB": 68.0,
+     "TB_exact": "68/1",
+     "tb4": {
+      "CR": 22.0,
+      "timeout": 10.0,
+      "SPL": 59.20724212599256,
+      "TC": 83
+     },
+     "mtt4": 45.19,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.72,
+     "val_sr": 72.0,
+     "train_sr": 67.80000000000001,
+     "job_minutes": 28.858333333333334,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 97.13647125045799,
+       "steps_success": 14105,
+       "n_success": 50,
+       "MTT": 28.21
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 5,
+       "timeout_n": 3,
+       "SR": 84.0,
+       "CR": 10.0,
+       "timeout": 6.0,
+       "SPL": 67.0417488102137,
+       "steps_success": 18796,
+       "n_success": 42,
+       "MTT": 44.75
+      },
+      "3": {
+       "n": 100,
+       "success": 42,
+       "collision": 39,
+       "timeout_n": 19,
+       "SR": 42.0,
+       "CR": 39.0,
+       "timeout": 19.0,
+       "SPL": 37.11068799674656,
+       "steps_success": 20658,
+       "n_success": 42,
+       "MTT": 49.19
+      },
+      "4": {
+       "n": 100,
+       "success": 46,
+       "collision": 39,
+       "timeout_n": 15,
+       "SR": 46.0,
+       "CR": 39.0,
+       "timeout": 15.0,
+       "SPL": 35.54006044655198,
+       "steps_success": 27782,
+       "n_success": 46,
+       "MTT": 60.4
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 50,
+      "2": 48,
+      "3": 46,
+      "4": 82
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 324,
+     "TB": 81.0,
+     "TB_exact": "81/1",
+     "tb4": {
+      "CR": 7.5,
+      "timeout": 11.5,
+      "SPL": 70.72586890243291,
+      "TC": 29
+     },
+     "mtt4": 47.74,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.83,
+     "val_sr": 83.0,
+     "train_sr": 81.3,
+     "job_minutes": 36.275,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 98.57017420947489,
+       "steps_success": 13838,
+       "n_success": 50,
+       "MTT": 27.68
+      },
+      "2": {
+       "n": 50,
+       "success": 48,
+       "collision": 1,
+       "timeout_n": 1,
+       "SR": 96.0,
+       "CR": 2.0,
+       "timeout": 2.0,
+       "SPL": 79.82551262085892,
+       "steps_success": 21467,
+       "n_success": 48,
+       "MTT": 44.72
+      },
+      "3": {
+       "n": 100,
+       "success": 46,
+       "collision": 21,
+       "timeout_n": 33,
+       "SR": 46.0,
+       "CR": 21.0,
+       "timeout": 33.0,
+       "SPL": 36.720412783305896,
+       "steps_success": 26367,
+       "n_success": 46,
+       "MTT": 57.32
+      },
+      "4": {
+       "n": 100,
+       "success": 82,
+       "collision": 7,
+       "timeout_n": 11,
+       "SR": 82.0,
+       "CR": 7.0,
+       "timeout": 11.0,
+       "SPL": 67.78737599609195,
+       "steps_success": 46222,
+       "n_success": 82,
+       "MTT": 56.37
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 50,
+      "2": 39,
+      "3": 38,
+      "4": 49
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 265,
+     "TB": 66.25,
+     "TB_exact": "265/4",
+     "tb4": {
+      "CR": 14.75,
+      "timeout": 19.0,
+      "SPL": 53.92574135924239,
+      "TC": 55
+     },
+     "mtt4": 47.66,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.71,
+     "val_sr": 71.0,
+     "train_sr": 73.6,
+     "job_minutes": 34.79666666666667,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.29944814596949,
+       "steps_success": 14859,
+       "n_success": 50,
+       "MTT": 29.72
+      },
+      "2": {
+       "n": 50,
+       "success": 39,
+       "collision": 4,
+       "timeout_n": 7,
+       "SR": 78.0,
+       "CR": 8.0,
+       "timeout": 14.0,
+       "SPL": 54.633708428124365,
+       "steps_success": 19779,
+       "n_success": 39,
+       "MTT": 50.72
+      },
+      "3": {
+       "n": 100,
+       "success": 38,
+       "collision": 20,
+       "timeout_n": 42,
+       "SR": 38.0,
+       "CR": 20.0,
+       "timeout": 42.0,
+       "SPL": 31.39682689710732,
+       "steps_success": 20447,
+       "n_success": 38,
+       "MTT": 53.81
+      },
+      "4": {
+       "n": 100,
+       "success": 49,
+       "collision": 31,
+       "timeout_n": 20,
+       "SR": 49.0,
+       "CR": 31.0,
+       "timeout": 20.0,
+       "SPL": 36.37298196576838,
+       "steps_success": 28802,
+       "n_success": 49,
+       "MTT": 58.78
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 49,
+      "2": 44,
+      "3": 46,
+      "4": 68
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 300,
+     "TB": 75.0,
+     "TB_exact": "75/1",
+     "tb4": {
+      "CR": 7.5,
+      "timeout": 17.5,
+      "SPL": 62.32942555918615,
+      "TC": 29
+     },
+     "mtt4": 48.82,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.7,
+     "val_sr": 70.0,
+     "train_sr": 75.9,
+     "job_minutes": 37.419999999999995,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 92.22318089962387,
+       "steps_success": 14382,
+       "n_success": 49,
+       "MTT": 29.35
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 1,
+       "timeout_n": 5,
+       "SR": 88.0,
+       "CR": 2.0,
+       "timeout": 10.0,
+       "SPL": 72.0479860244065,
+       "steps_success": 18941,
+       "n_success": 44,
+       "MTT": 43.05
+      },
+      "3": {
+       "n": 100,
+       "success": 46,
+       "collision": 16,
+       "timeout_n": 38,
+       "SR": 46.0,
+       "CR": 16.0,
+       "timeout": 38.0,
+       "SPL": 35.82232517636411,
+       "steps_success": 26553,
+       "n_success": 46,
+       "MTT": 57.72
+      },
+      "4": {
+       "n": 100,
+       "success": 68,
+       "collision": 12,
+       "timeout_n": 20,
+       "SR": 68.0,
+       "CR": 12.0,
+       "timeout": 20.0,
+       "SPL": 49.2242101363501,
+       "steps_success": 41186,
+       "n_success": 68,
+       "MTT": 60.57
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 50,
+      "2": 49,
+      "3": 51,
+      "4": 68
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 317,
+     "TB": 79.25,
+     "TB_exact": "317/4",
+     "tb4": {
+      "CR": 10.75,
+      "timeout": 10.0,
+      "SPL": 69.09621149430866,
+      "TC": 43
+     },
+     "mtt4": 47.01,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 80.2,
+     "job_minutes": 32.663333333333334,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 96.70928673136821,
+       "steps_success": 14277,
+       "n_success": 50,
+       "MTT": 28.55
+      },
+      "2": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 84.15069746814503,
+       "steps_success": 20130,
+       "n_success": 49,
+       "MTT": 41.08
+      },
+      "3": {
+       "n": 100,
+       "success": 51,
+       "collision": 23,
+       "timeout_n": 26,
+       "SR": 51.0,
+       "CR": 23.0,
+       "timeout": 26.0,
+       "SPL": 40.27425948437376,
+       "steps_success": 30251,
+       "n_success": 51,
+       "MTT": 59.32
+      },
+      "4": {
+       "n": 100,
+       "success": 68,
+       "collision": 20,
+       "timeout_n": 12,
+       "SR": 68.0,
+       "CR": 20.0,
+       "timeout": 12.0,
+       "SPL": 55.25060229334764,
+       "steps_success": 37821,
+       "n_success": 68,
+       "MTT": 55.62
+      }
+     }
+    }
+   },
+   "so_loai_lon_nhat": 1,
+   "cau_truc": {
+    "quy_uoc": "innovation",
+    "n": 10,
+    "n_luot": 10,
+    "seeds_thieu_file": [],
+    "mau_so": "số lượt hợp lệ của nhánh",
+    "nguong": {
+     "c2_share": "≥ 80 %",
+     "mean_A_test": "≥ 2 điểm"
+    },
+    "c2_count": 10,
+    "c2_share": 1.0,
+    "c2_share_max": 1.0,
+    "mean_A_test": 14.425,
+    "mean_A_test_exact": "577/40",
+    "mean_A_test_khoang": {
+     "lo": 14.425,
+     "hi": 14.425,
+     "lo_exact": "577/40",
+     "hi_exact": "577/40"
+    },
+    "mean_A_test_tren_file": 14.425,
+    "mean_A_val": 12.6,
+    "mean_A_val_exact": "63/5",
+    "dat": true,
+    "cau_bao_cao": null,
+    "ket_luan": "đạt",
+    "khong_doi_du_thieu": false,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 10,
+     "c2_share": 1.0,
+     "mean_A_test": 14.425,
+     "mean_A_test_khoang": {
+      "lo": 14.425,
+      "hi": 14.425
+     },
+     "mean_A_val": 12.6,
+     "dat": true,
+     "so_luot_ban_cat_trung": 10,
+     "ghi_chu": "chỉ mô tả độ nhạy, không dùng để kết luận"
+    },
+    "per_seed": {
+     "0": {
+      "C2": true,
+      "new_hidden": 8,
+      "new_enabled_conns": 27,
+      "hidden": 16,
+      "enabled": 170,
+      "A_val": 15.0,
+      "A_test": 15.75,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 16.0,
+       "4": 45.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 15.0,
+      "A_test_khoa": 15.75,
+      "same_cutback": true
+     },
+     "1": {
+      "C2": true,
+      "new_hidden": 7,
+      "new_enabled_conns": 25,
+      "hidden": 15,
+      "enabled": 171,
+      "A_val": 26.0,
+      "A_test": 28.5,
+      "A_test_cap": {
+       "1": 20.0,
+       "2": 24.0,
+       "3": 28.0,
+       "4": 42.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 26.0,
+      "A_test_khoa": 28.5,
+      "same_cutback": true
+     },
+     "2": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 12,
+      "hidden": 11,
+      "enabled": 161,
+      "A_val": 36.0,
+      "A_test": 38.25,
+      "A_test_cap": {
+       "1": 8.0,
+       "2": 44.0,
+       "3": 40.0,
+       "4": 61.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 36.0,
+      "A_test_khoa": 38.25,
+      "same_cutback": true
+     },
+     "3": {
+      "C2": true,
+      "new_hidden": 8,
+      "new_enabled_conns": 27,
+      "hidden": 16,
+      "enabled": 171,
+      "A_val": -5.0,
+      "A_test": -2.25,
+      "A_test_cap": {
+       "1": 2.0,
+       "2": -8.0,
+       "3": -3.0,
+       "4": 0.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -5.0,
+      "A_test_khoa": -2.25,
+      "same_cutback": true
+     },
+     "4": {
+      "C2": true,
+      "new_hidden": 7,
+      "new_enabled_conns": 30,
+      "hidden": 15,
+      "enabled": 176,
+      "A_val": 27.0,
+      "A_test": 33.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 26.0,
+       "3": 36.0,
+       "4": 70.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 27.0,
+      "A_test_khoa": 33.0,
+      "same_cutback": true
+     },
+     "5": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 15,
+      "hidden": 11,
+      "enabled": 165,
+      "A_val": 3.0,
+      "A_test": 3.75,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 4.0,
+       "3": 7.0,
+       "4": 4.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 3.0,
+      "A_test_khoa": 3.75,
+      "same_cutback": true
+     },
+     "6": {
+      "C2": true,
+      "new_hidden": 6,
+      "new_enabled_conns": 23,
+      "hidden": 14,
+      "enabled": 169,
+      "A_val": 1.0,
+      "A_test": 1.75,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 2.0,
+       "4": 3.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 1.0,
+      "A_test_khoa": 1.75,
+      "same_cutback": true
+     },
+     "7": {
+      "C2": true,
+      "new_hidden": 8,
+      "new_enabled_conns": 29,
+      "hidden": 16,
+      "enabled": 173,
+      "A_val": -1.0,
+      "A_test": -6.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -6.0,
+       "3": -9.0,
+       "4": -9.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -1.0,
+      "A_test_khoa": -6.0,
+      "same_cutback": true
+     },
+     "8": {
+      "C2": true,
+      "new_hidden": 5,
+      "new_enabled_conns": 21,
+      "hidden": 13,
+      "enabled": 168,
+      "A_val": 0.0,
+      "A_test": 0.5,
+      "A_test_cap": {
+       "1": -2.0,
+       "2": 4.0,
+       "3": -1.0,
+       "4": 1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.5,
+      "same_cutback": true
+     },
+     "9": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 19,
+      "hidden": 11,
+      "enabled": 167,
+      "A_val": 24.0,
+      "A_test": 31.0,
+      "A_test_cap": {
+       "1": 4.0,
+       "2": 38.0,
+       "3": 33.0,
+       "4": 49.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 24.0,
+      "A_test_khoa": 31.0,
+      "same_cutback": true
+     }
+    }
+   }
+  },
+  "NEAT khởi đầu cỡ GA + xen kẽ pha": {
+   "ma_trong_lenh": "N6",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 75.35,
+     "exact": "1507/20"
+    },
+    "TB_sd": 6.397916327472041,
+    "TB_min": 63.75,
+    "TB_max": 82.25,
+    "theo_cap": {
+     "1": {
+      "SR": 97.4,
+      "SR_exact": "487/5",
+      "SR_sd": 4.3256341860022225,
+      "SR_min": 86.0,
+      "SR_max": 100.0,
+      "CR": 0.2,
+      "TC": 0.1,
+      "timeout": 2.4,
+      "SPL": 91.62747150139093,
+      "MTT": 30.74,
+      "n_success": 487
+     },
+     "2": {
+      "SR": 90.0,
+      "SR_exact": "90/1",
+      "SR_sd": 5.497474167490214,
+      "SR_min": 82.0,
+      "SR_max": 98.0,
+      "CR": 4.8,
+      "TC": 2.4,
+      "timeout": 5.2,
+      "SPL": 71.32848410319538,
+      "MTT": 47.03,
+      "n_success": 450
+     },
+     "3": {
+      "SR": 46.8,
+      "SR_exact": "234/5",
+      "SR_sd": 6.250333324444918,
+      "SR_min": 34.0,
+      "SR_max": 54.0,
+      "CR": 21.5,
+      "TC": 21.5,
+      "timeout": 31.7,
+      "SPL": 37.68817613898683,
+      "MTT": 57.72,
+      "n_success": 468
+     },
+     "4": {
+      "SR": 67.2,
+      "SR_exact": "336/5",
+      "SR_sd": 14.35889194115541,
+      "SR_min": 44.0,
+      "SR_max": 83.0,
+      "CR": 18.5,
+      "TC": 18.5,
+      "timeout": 14.3,
+      "SPL": 52.83327860295401,
+      "MTT": 58.83,
+      "n_success": 672
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 11.25,
+     "timeout": 13.4,
+     "SPL": 63.369352586631784,
+     "TC": 42.5,
+     "MTT": 49.44,
+     "n_success": 2077
+    },
+    "cap_3_4": {
+     "CR3": 21.5,
+     "timeout3": 31.7,
+     "CR4": 18.5,
+     "timeout4": 14.3,
+     "CR34": 20.0,
+     "timeout34": 23.0
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 97.4,
+    "cap1_dat": true,
+    "cap1_seed_dat": 9,
+    "cap2_tb": 90.0,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 74.4,
+   "train_sr": 76.96000000000001,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 25.85383333333333,
+    "min": 23.401666666666664,
+    "max": 31.171666666666667
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 25.85383333333333,
+    "min": 23.401666666666664,
+    "max": 31.171666666666667,
+    "so_luot": 10,
+    "bo": []
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 4,
+    "sr_chon": 0.8155,
+    "fitness_chon": 28.1178,
+    "sr_val": 0.77,
+    "sr_hoc": 0.82,
+    "the_he": 150,
+    "tb_test": 81.5,
+    "tb_test_exact": "163/2",
+    "k_chon_tren_1100": 897
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 50,
+      "2": 47,
+      "3": 44,
+      "4": 51
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 289,
+     "TB": 72.25,
+     "TB_exact": "289/4",
+     "tb4": {
+      "CR": 19.5,
+      "timeout": 8.25,
+      "SPL": 63.24046033975418,
+      "TC": 76
+     },
+     "mtt4": 45.01,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.74,
+     "val_sr": 74.0,
+     "train_sr": 74.4,
+     "job_minutes": 25.965,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 98.13923293900947,
+       "steps_success": 13920,
+       "n_success": 50,
+       "MTT": 27.84
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 2,
+       "timeout_n": 1,
+       "SR": 94.0,
+       "CR": 4.0,
+       "timeout": 2.0,
+       "SPL": 76.96860233768695,
+       "steps_success": 20405,
+       "n_success": 47,
+       "MTT": 43.41
+      },
+      "3": {
+       "n": 100,
+       "success": 44,
+       "collision": 30,
+       "timeout_n": 26,
+       "SR": 44.0,
+       "CR": 30.0,
+       "timeout": 26.0,
+       "SPL": 36.836113254953716,
+       "steps_success": 23394,
+       "n_success": 44,
+       "MTT": 53.17
+      },
+      "4": {
+       "n": 100,
+       "success": 51,
+       "collision": 44,
+       "timeout_n": 5,
+       "SR": 51.0,
+       "CR": 44.0,
+       "timeout": 5.0,
+       "SPL": 41.017892827366566,
+       "steps_success": 28694,
+       "n_success": 51,
+       "MTT": 56.26
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 49,
+      "2": 49,
+      "3": 53,
+      "4": 80
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 329,
+     "TB": 82.25,
+     "TB_exact": "329/4",
+     "tb4": {
+      "CR": 9.0,
+      "timeout": 8.75,
+      "SPL": 72.24371706416153,
+      "TC": 35
+     },
+     "mtt4": 47.24,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.78,
+     "val_sr": 78.0,
+     "train_sr": 80.80000000000001,
+     "job_minutes": 27.523333333333333,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 96.54426890809307,
+       "steps_success": 13457,
+       "n_success": 49,
+       "MTT": 27.46
+      },
+      "2": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 82.60520023343419,
+       "steps_success": 21755,
+       "n_success": 49,
+       "MTT": 44.4
+      },
+      "3": {
+       "n": 100,
+       "success": 53,
+       "collision": 21,
+       "timeout_n": 26,
+       "SR": 53.0,
+       "CR": 21.0,
+       "timeout": 26.0,
+       "SPL": 44.699767035037866,
+       "steps_success": 28747,
+       "n_success": 53,
+       "MTT": 54.24
+      },
+      "4": {
+       "n": 100,
+       "success": 80,
+       "collision": 13,
+       "timeout_n": 7,
+       "SR": 80.0,
+       "CR": 13.0,
+       "timeout": 7.0,
+       "SPL": 65.12563208008102,
+       "steps_success": 45170,
+       "n_success": 80,
+       "MTT": 56.46
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 48,
+      "2": 42,
+      "3": 34,
+      "4": 49
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 263,
+     "TB": 65.75,
+     "TB_exact": "263/4",
+     "tb4": {
+      "CR": 16.5,
+      "timeout": 17.75,
+      "SPL": 52.32419981213329,
+      "TC": 63
+     },
+     "mtt4": 51.69,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.68,
+     "val_sr": 68.0,
+     "train_sr": 70.19999999999999,
+     "job_minutes": 24.56833333333333,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 0,
+       "timeout_n": 2,
+       "SR": 96.0,
+       "CR": 0.0,
+       "timeout": 4.0,
+       "SPL": 82.55282658412808,
+       "steps_success": 16071,
+       "n_success": 48,
+       "MTT": 33.48
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 3,
+       "timeout_n": 5,
+       "SR": 84.0,
+       "CR": 6.0,
+       "timeout": 10.0,
+       "SPL": 62.120271129526046,
+       "steps_success": 22098,
+       "n_success": 42,
+       "MTT": 52.61
+      },
+      "3": {
+       "n": 100,
+       "success": 34,
+       "collision": 39,
+       "timeout_n": 27,
+       "SR": 34.0,
+       "CR": 39.0,
+       "timeout": 27.0,
+       "SPL": 29.34988287497114,
+       "steps_success": 18753,
+       "n_success": 34,
+       "MTT": 55.16
+      },
+      "4": {
+       "n": 100,
+       "success": 49,
+       "collision": 21,
+       "timeout_n": 30,
+       "SR": 49.0,
+       "CR": 21.0,
+       "timeout": 30.0,
+       "SPL": 35.27381865990787,
+       "steps_success": 32502,
+       "n_success": 49,
+       "MTT": 66.33
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 44,
+      "4": 68
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 302,
+     "TB": 75.5,
+     "TB_exact": "151/2",
+     "tb4": {
+      "CR": 11.0,
+      "timeout": 13.5,
+      "SPL": 63.51207878579069,
+      "TC": 41
+     },
+     "mtt4": 47.77,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.74,
+     "val_sr": 74.0,
+     "train_sr": 75.4,
+     "job_minutes": 24.663333333333334,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 95.1621750478461,
+       "steps_success": 14624,
+       "n_success": 50,
+       "MTT": 29.25
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 3,
+       "timeout_n": 2,
+       "SR": 90.0,
+       "CR": 6.0,
+       "timeout": 4.0,
+       "SPL": 69.95011909472517,
+       "steps_success": 21267,
+       "n_success": 45,
+       "MTT": 47.26
+      },
+      "3": {
+       "n": 100,
+       "success": 44,
+       "collision": 21,
+       "timeout_n": 35,
+       "SR": 44.0,
+       "CR": 21.0,
+       "timeout": 35.0,
+       "SPL": 34.43107122718099,
+       "steps_success": 24482,
+       "n_success": 44,
+       "MTT": 55.64
+      },
+      "4": {
+       "n": 100,
+       "success": 68,
+       "collision": 17,
+       "timeout_n": 15,
+       "SR": 68.0,
+       "CR": 17.0,
+       "timeout": 15.0,
+       "SPL": 54.5049497734105,
+       "steps_success": 38518,
+       "n_success": 68,
+       "MTT": 56.64
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 50,
+      "2": 48,
+      "3": 47,
+      "4": 83
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 326,
+     "TB": 81.5,
+     "TB_exact": "163/2",
+     "tb4": {
+      "CR": 7.75,
+      "timeout": 10.75,
+      "SPL": 70.16468055084398,
+      "TC": 30
+     },
+     "mtt4": 47.82,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.77,
+     "val_sr": 77.0,
+     "train_sr": 82.0,
+     "job_minutes": 25.13,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 96.66081340446131,
+       "steps_success": 14333,
+       "n_success": 50,
+       "MTT": 28.67
+      },
+      "2": {
+       "n": 50,
+       "success": 48,
+       "collision": 1,
+       "timeout_n": 1,
+       "SR": 96.0,
+       "CR": 2.0,
+       "timeout": 2.0,
+       "SPL": 79.07452748009354,
+       "steps_success": 20977,
+       "n_success": 48,
+       "MTT": 43.7
+      },
+      "3": {
+       "n": 100,
+       "success": 47,
+       "collision": 15,
+       "timeout_n": 38,
+       "SR": 47.0,
+       "CR": 15.0,
+       "timeout": 38.0,
+       "SPL": 37.835334462726856,
+       "steps_success": 27704,
+       "n_success": 47,
+       "MTT": 58.94
+      },
+      "4": {
+       "n": 100,
+       "success": 83,
+       "collision": 14,
+       "timeout_n": 3,
+       "SR": 83.0,
+       "CR": 14.0,
+       "timeout": 3.0,
+       "SPL": 67.08804685609424,
+       "steps_success": 46023,
+       "n_success": 83,
+       "MTT": 55.45
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 43,
+      "2": 42,
+      "3": 41,
+      "4": 44
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 255,
+     "TB": 63.75,
+     "TB_exact": "255/4",
+     "tb4": {
+      "CR": 11.75,
+      "timeout": 24.5,
+      "SPL": 49.36329608304126,
+      "TC": 43
+     },
+     "mtt4": 55.8,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.63,
+     "val_sr": 63.0,
+     "train_sr": 66.60000000000001,
+     "job_minutes": 23.401666666666664,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 43,
+       "collision": 0,
+       "timeout_n": 7,
+       "SR": 86.0,
+       "CR": 0.0,
+       "timeout": 14.0,
+       "SPL": 73.0379032915719,
+       "steps_success": 16539,
+       "n_success": 43,
+       "MTT": 38.46
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 4,
+       "timeout_n": 4,
+       "SR": 84.0,
+       "CR": 8.0,
+       "timeout": 8.0,
+       "SPL": 61.625367502082774,
+       "steps_success": 22893,
+       "n_success": 42,
+       "MTT": 54.51
+      },
+      "3": {
+       "n": 100,
+       "success": 41,
+       "collision": 21,
+       "timeout_n": 38,
+       "SR": 41.0,
+       "CR": 21.0,
+       "timeout": 38.0,
+       "SPL": 32.05859759046593,
+       "steps_success": 25611,
+       "n_success": 41,
+       "MTT": 62.47
+      },
+      "4": {
+       "n": 100,
+       "success": 44,
+       "collision": 18,
+       "timeout_n": 38,
+       "SR": 44.0,
+       "CR": 18.0,
+       "timeout": 38.0,
+       "SPL": 30.731315948044454,
+       "steps_success": 29811,
+       "n_success": 44,
+       "MTT": 67.75
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 48,
+      "2": 47,
+      "3": 53,
+      "4": 79
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 322,
+     "TB": 80.5,
+     "TB_exact": "161/2",
+     "tb4": {
+      "CR": 6.5,
+      "timeout": 13.0,
+      "SPL": 69.41832560446134,
+      "TC": 26
+     },
+     "mtt4": 48.62,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.78,
+     "val_sr": 78.0,
+     "train_sr": 81.2,
+     "job_minutes": 25.711666666666666,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 0,
+       "timeout_n": 2,
+       "SR": 96.0,
+       "CR": 0.0,
+       "timeout": 4.0,
+       "SPL": 89.35599079778032,
+       "steps_success": 14618,
+       "n_success": 48,
+       "MTT": 30.45
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 0,
+       "timeout_n": 3,
+       "SR": 94.0,
+       "CR": 0.0,
+       "timeout": 6.0,
+       "SPL": 81.28437751666674,
+       "steps_success": 19446,
+       "n_success": 47,
+       "MTT": 41.37
+      },
+      "3": {
+       "n": 100,
+       "success": 53,
+       "collision": 17,
+       "timeout_n": 30,
+       "SR": 53.0,
+       "CR": 17.0,
+       "timeout": 30.0,
+       "SPL": 40.938867715408776,
+       "steps_success": 32297,
+       "n_success": 53,
+       "MTT": 60.94
+      },
+      "4": {
+       "n": 100,
+       "success": 79,
+       "collision": 9,
+       "timeout_n": 12,
+       "SR": 79.0,
+       "CR": 9.0,
+       "timeout": 12.0,
+       "SPL": 66.09406638798956,
+       "steps_success": 44005,
+       "n_success": 79,
+       "MTT": 55.7
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 50,
+      "2": 41,
+      "3": 49,
+      "4": 69
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 300,
+     "TB": 75.0,
+     "TB_exact": "75/1",
+     "tb4": {
+      "CR": 14.75,
+      "timeout": 10.25,
+      "SPL": 60.7025187891212,
+      "TC": 52
+     },
+     "mtt4": 50.44,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.77,
+     "val_sr": 77.0,
+     "train_sr": 78.9,
+     "job_minutes": 31.171666666666667,
+     "champion_generation": 110,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.62044045307748,
+       "steps_success": 14787,
+       "n_success": 50,
+       "MTT": 29.57
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 7,
+       "timeout_n": 2,
+       "SR": 82.0,
+       "CR": 14.0,
+       "timeout": 4.0,
+       "SPL": 58.49064116860822,
+       "steps_success": 21016,
+       "n_success": 41,
+       "MTT": 51.26
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 27,
+       "timeout_n": 24,
+       "SR": 49.0,
+       "CR": 27.0,
+       "timeout": 24.0,
+       "SPL": 38.48078284017863,
+       "steps_success": 29035,
+       "n_success": 49,
+       "MTT": 59.26
+      },
+      "4": {
+       "n": 100,
+       "success": 69,
+       "collision": 18,
+       "timeout_n": 13,
+       "SR": 69.0,
+       "CR": 18.0,
+       "timeout": 13.0,
+       "SPL": 52.21821069462046,
+       "steps_success": 40575,
+       "n_success": 69,
+       "MTT": 58.8
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 54,
+      "4": 69
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 313,
+     "TB": 78.25,
+     "TB_exact": "313/4",
+     "tb4": {
+      "CR": 11.5,
+      "timeout": 10.25,
+      "SPL": 66.8624111801623,
+      "TC": 43
+     },
+     "mtt4": 49.43,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.82,
+     "val_sr": 82.0,
+     "train_sr": 80.7,
+     "job_minutes": 25.505,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 98.00726243995938,
+       "steps_success": 13875,
+       "n_success": 50,
+       "MTT": 27.75
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 3,
+       "timeout_n": 2,
+       "SR": 90.0,
+       "CR": 6.0,
+       "timeout": 4.0,
+       "SPL": 72.93583785831811,
+       "steps_success": 20398,
+       "n_success": 45,
+       "MTT": 45.33
+      },
+      "3": {
+       "n": 100,
+       "success": 54,
+       "collision": 20,
+       "timeout_n": 26,
+       "SR": 54.0,
+       "CR": 20.0,
+       "timeout": 26.0,
+       "SPL": 43.70752830066877,
+       "steps_success": 31135,
+       "n_success": 54,
+       "MTT": 57.66
+      },
+      "4": {
+       "n": 100,
+       "success": 69,
+       "collision": 20,
+       "timeout_n": 11,
+       "SR": 69.0,
+       "CR": 20.0,
+       "timeout": 11.0,
+       "SPL": 52.79901612170293,
+       "steps_success": 42350,
+       "n_success": 69,
+       "MTT": 61.38
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 49,
+      "2": 44,
+      "3": 49,
+      "4": 80
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 315,
+     "TB": 78.75,
+     "TB_exact": "315/4",
+     "tb4": {
+      "CR": 4.25,
+      "timeout": 17.0,
+      "SPL": 65.8618376568481,
+      "TC": 16
+     },
+     "mtt4": 52.05,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.73,
+     "val_sr": 73.0,
+     "train_sr": 79.4,
+     "job_minutes": 24.898333333333333,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 93.19380114798217,
+       "steps_success": 17467,
+       "n_success": 49,
+       "MTT": 35.65
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 1,
+       "timeout_n": 5,
+       "SR": 88.0,
+       "CR": 2.0,
+       "timeout": 10.0,
+       "SPL": 68.22989671081206,
+       "steps_success": 21393,
+       "n_success": 44,
+       "MTT": 48.62
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 4,
+       "timeout_n": 47,
+       "SR": 49.0,
+       "CR": 4.0,
+       "timeout": 47.0,
+       "SPL": 38.543816088275676,
+       "steps_success": 28988,
+       "n_success": 49,
+       "MTT": 59.16
+      },
+      "4": {
+       "n": 100,
+       "success": 80,
+       "collision": 11,
+       "timeout_n": 9,
+       "SR": 80.0,
+       "CR": 11.0,
+       "timeout": 9.0,
+       "SPL": 63.47983668032246,
+       "steps_success": 47707,
+       "n_success": 80,
+       "MTT": 59.63
+      }
+     }
+    }
+   },
+   "so_loai_lon_nhat": 1,
+   "cau_truc": {
+    "quy_uoc": "innovation",
+    "n": 10,
+    "n_luot": 10,
+    "seeds_thieu_file": [],
+    "mau_so": "số lượt hợp lệ của nhánh",
+    "nguong": {
+     "c2_share": "≥ 80 %",
+     "mean_A_test": "≥ 2 điểm"
+    },
+    "c2_count": 6,
+    "c2_share": 0.6,
+    "c2_share_max": 0.6,
+    "mean_A_test": 3.5,
+    "mean_A_test_exact": "7/2",
+    "mean_A_test_khoang": {
+     "lo": 3.5,
+     "hi": 3.5,
+     "lo_exact": "7/2",
+     "hi_exact": "7/2"
+    },
+    "mean_A_test_tren_file": 3.5,
+    "mean_A_val": 4.2,
+    "mean_A_val_exact": "21/5",
+    "dat": false,
+    "cau_bao_cao": "phần mọc cấu trúc chưa góp phần",
+    "ket_luan": "phần mọc cấu trúc chưa góp phần",
+    "khong_doi_du_thieu": false,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 6,
+     "c2_share": 0.6,
+     "mean_A_test": 3.5,
+     "mean_A_test_khoang": {
+      "lo": 3.5,
+      "hi": 3.5
+     },
+     "mean_A_val": 4.2,
+     "dat": false,
+     "so_luot_ban_cat_trung": 10,
+     "ghi_chu": "chỉ mô tả độ nhạy, không dùng để kết luận"
+    },
+    "per_seed": {
+     "0": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 1,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": -1.0,
+      "A_test": 0.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 1.0,
+       "4": -1.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": -1.0,
+      "A_test_khoa": 0.5,
+      "same_cutback": true
+     },
+     "1": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 8,
+      "hidden": 11,
+      "enabled": 157,
+      "A_val": 0.0,
+      "A_test": 0.75,
+      "A_test_cap": {
+       "1": -2.0,
+       "2": 8.0,
+       "3": 2.0,
+       "4": -5.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.75,
+      "same_cutback": true
+     },
+     "2": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 7,
+      "hidden": 9,
+      "enabled": 157,
+      "A_val": 7.0,
+      "A_test": 6.75,
+      "A_test_cap": {
+       "1": -4.0,
+       "2": 4.0,
+       "3": 5.0,
+       "4": 22.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 7.0,
+      "A_test_khoa": 6.75,
+      "same_cutback": true
+     },
+     "3": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 0,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": 0.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": true
+     },
+     "4": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 3,
+      "hidden": 9,
+      "enabled": 154,
+      "A_val": 3.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 1.0,
+       "4": -1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 3.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": true
+     },
+     "5": {
+      "C2": true,
+      "new_hidden": 2,
+      "new_enabled_conns": 5,
+      "hidden": 10,
+      "enabled": 155,
+      "A_val": 2.0,
+      "A_test": 3.25,
+      "A_test_cap": {
+       "1": 4.0,
+       "2": -2.0,
+       "3": 7.0,
+       "4": 4.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 2.0,
+      "A_test_khoa": 3.25,
+      "same_cutback": true
+     },
+     "6": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 7,
+      "hidden": 11,
+      "enabled": 156,
+      "A_val": 0.0,
+      "A_test": 0.75,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 2.0,
+       "4": -1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.75,
+      "same_cutback": true
+     },
+     "7": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 8,
+      "hidden": 11,
+      "enabled": 157,
+      "A_val": 25.0,
+      "A_test": 24.25,
+      "A_test_cap": {
+       "1": 4.0,
+       "2": 42.0,
+       "3": 15.0,
+       "4": 36.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 25.0,
+      "A_test_khoa": 24.25,
+      "same_cutback": true
+     },
+     "8": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 1,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": 5.0,
+      "A_test": -1.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": -1.0,
+       "4": -1.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 5.0,
+      "A_test_khoa": -1.0,
+      "same_cutback": true
+     },
+     "9": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 1,
+      "hidden": 8,
+      "enabled": 153,
+      "A_val": 1.0,
+      "A_test": -0.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": -2.0,
+       "4": -1.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 1.0,
+      "A_test_khoa": -0.25,
+      "same_cutback": true
+     }
+    }
+   }
+  },
+  "NEAT + novelty + khởi đầu cỡ GA": {
+   "ma_trong_lenh": "NS5",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 75.95,
+     "exact": "1519/20"
+    },
+    "TB_sd": 2.7100635498903793,
+    "TB_min": 69.75,
+    "TB_max": 80.25,
+    "theo_cap": {
+     "1": {
+      "SR": 99.4,
+      "SR_exact": "497/5",
+      "SR_sd": 0.9660917830792959,
+      "SR_min": 98.0,
+      "SR_max": 100.0,
+      "CR": 0.6,
+      "TC": 0.3,
+      "timeout": 0.0,
+      "SPL": 94.32428274512048,
+      "MTT": 30.05,
+      "n_success": 497
+     },
+     "2": {
+      "SR": 89.0,
+      "SR_exact": "89/1",
+      "SR_sd": 3.9157800414902435,
+      "SR_min": 80.0,
+      "SR_max": 94.0,
+      "CR": 5.2,
+      "TC": 2.6,
+      "timeout": 5.8,
+      "SPL": 72.02422129098616,
+      "MTT": 44.44,
+      "n_success": 445
+     },
+     "3": {
+      "SR": 48.1,
+      "SR_exact": "481/10",
+      "SR_sd": 6.081849134012524,
+      "SR_min": 41.0,
+      "SR_max": 62.0,
+      "CR": 22.1,
+      "TC": 22.1,
+      "timeout": 29.8,
+      "SPL": 38.57750966188066,
+      "MTT": 57.72,
+      "n_success": 481
+     },
+     "4": {
+      "SR": 67.3,
+      "SR_exact": "673/10",
+      "SR_sd": 9.080504146552412,
+      "SR_min": 43.0,
+      "SR_max": 75.0,
+      "CR": 20.7,
+      "TC": 20.7,
+      "timeout": 12.0,
+      "SPL": 51.943859080700236,
+      "MTT": 58.86,
+      "n_success": 673
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 12.15,
+     "timeout": 11.9,
+     "SPL": 64.2174681946719,
+     "TC": 45.7,
+     "MTT": 48.7,
+     "n_success": 2096
+    },
+    "cap_3_4": {
+     "CR3": 22.1,
+     "timeout3": 29.8,
+     "CR4": 20.7,
+     "timeout4": 12.0,
+     "CR34": 21.4,
+     "timeout34": 20.9
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 99.4,
+    "cap1_dat": true,
+    "cap1_seed_dat": 10,
+    "cap2_tb": 89.0,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 75.7,
+   "train_sr": 77.28999999999999,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 64.72766666666666,
+    "min": 37.02333333333333,
+    "max": 150.61833333333334
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 43.37083333333334,
+    "min": 37.02333333333333,
+    "max": 48.315000000000005,
+    "so_luot": 8,
+    "bo": [
+     0,
+     1
+    ]
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 9,
+    "sr_chon": 0.7955,
+    "fitness_chon": 27.5147,
+    "sr_val": 0.75,
+    "sr_hoc": 0.8,
+    "the_he": 150,
+    "tb_test": 77.5,
+    "tb_test_exact": "155/2",
+    "k_chon_tren_1100": 875
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 50,
+      "2": 43,
+      "3": 41,
+      "4": 71
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 298,
+     "TB": 74.5,
+     "TB_exact": "149/2",
+     "tb4": {
+      "CR": 9.0,
+      "timeout": 16.5,
+      "SPL": 62.82290691551899,
+      "TC": 32
+     },
+     "mtt4": 47.9,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.76,
+     "val_sr": 76.0,
+     "train_sr": 78.2,
+     "job_minutes": 149.69166666666666,
+     "champion_generation": 110,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1528,
+     "n_lambda_explore": 16,
+     "lambda_share": 0.10666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5259999999999999,
+      "n_lambda_02": 16,
+      "lambda_02_share": 0.10666666666666667,
+      "spearman_tb": 0.9243133316983659,
+      "spearman_min": 0.4378167918574159,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.42,
+      "cha_me_doi_tb": 5.58,
+      "novelty_tb": 0.17332052684971402,
+      "novelty_max": 0.8623446690919291,
+      "archive_threshold_cuoi": 0.15757624098662218,
+      "archive_size_cuoi": 1528,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 16,
+        "lambda_tb": 0.5259999999999999,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1528,
+        "final_threshold": 0.15757624098662218,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 95.32443356394428,
+       "steps_success": 14660,
+       "n_success": 50,
+       "MTT": 29.32
+      },
+      "2": {
+       "n": 50,
+       "success": 43,
+       "collision": 4,
+       "timeout_n": 3,
+       "SR": 86.0,
+       "CR": 8.0,
+       "timeout": 6.0,
+       "SPL": 68.29437822993609,
+       "steps_success": 19054,
+       "n_success": 43,
+       "MTT": 44.31
+      },
+      "3": {
+       "n": 100,
+       "success": 41,
+       "collision": 10,
+       "timeout_n": 49,
+       "SR": 41.0,
+       "CR": 10.0,
+       "timeout": 49.0,
+       "SPL": 32.448226707402505,
+       "steps_success": 23670,
+       "n_success": 41,
+       "MTT": 57.73
+      },
+      "4": {
+       "n": 100,
+       "success": 71,
+       "collision": 18,
+       "timeout_n": 11,
+       "SR": 71.0,
+       "CR": 18.0,
+       "timeout": 11.0,
+       "SPL": 55.2245891607931,
+       "steps_success": 40809,
+       "n_success": 71,
+       "MTT": 57.48
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 50,
+      "2": 40,
+      "3": 50,
+      "4": 70
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 300,
+     "TB": 75.0,
+     "TB_exact": "75/1",
+     "tb4": {
+      "CR": 15.5,
+      "timeout": 9.5,
+      "SPL": 61.40640614693312,
+      "TC": 56
+     },
+     "mtt4": 50.3,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.77,
+     "val_sr": 77.0,
+     "train_sr": 78.10000000000001,
+     "job_minutes": 150.61833333333334,
+     "champion_generation": 120,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1528,
+     "n_lambda_explore": 10,
+     "lambda_share": 0.06666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5573333333333333,
+      "n_lambda_02": 10,
+      "lambda_02_share": 0.06666666666666667,
+      "spearman_tb": 0.9238350487667107,
+      "spearman_min": 0.3385270456464732,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.226666666666667,
+      "cha_me_doi_tb": 5.773333333333333,
+      "novelty_tb": 0.1492650688566841,
+      "novelty_max": 0.9508344335042173,
+      "archive_threshold_cuoi": 0.16337941482000737,
+      "archive_size_cuoi": 1528,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 10,
+        "lambda_tb": 0.5573333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1528,
+        "final_threshold": 0.16337941482000737,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 95.02950726720354,
+       "steps_success": 14586,
+       "n_success": 50,
+       "MTT": 29.17
+      },
+      "2": {
+       "n": 50,
+       "success": 40,
+       "collision": 6,
+       "timeout_n": 4,
+       "SR": 80.0,
+       "CR": 12.0,
+       "timeout": 8.0,
+       "SPL": 61.53171964209294,
+       "steps_success": 18528,
+       "n_success": 40,
+       "MTT": 46.32
+      },
+      "3": {
+       "n": 100,
+       "success": 50,
+       "collision": 24,
+       "timeout_n": 26,
+       "SR": 50.0,
+       "CR": 24.0,
+       "timeout": 26.0,
+       "SPL": 38.60886671275829,
+       "steps_success": 29617,
+       "n_success": 50,
+       "MTT": 59.23
+      },
+      "4": {
+       "n": 100,
+       "success": 70,
+       "collision": 26,
+       "timeout_n": 4,
+       "SR": 70.0,
+       "CR": 26.0,
+       "timeout": 4.0,
+       "SPL": 50.455530965677724,
+       "steps_success": 42908,
+       "n_success": 70,
+       "MTT": 61.3
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 46,
+      "4": 43
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 279,
+     "TB": 69.75,
+     "TB_exact": "279/4",
+     "tb4": {
+      "CR": 17.5,
+      "timeout": 12.75,
+      "SPL": 58.26783749514037,
+      "TC": 68
+     },
+     "mtt4": 47.42,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 72.6,
+     "job_minutes": 41.93833333333334,
+     "champion_generation": 110,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1788,
+     "n_lambda_explore": 14,
+     "lambda_share": 0.09333333333333334,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5406666666666666,
+      "n_lambda_02": 14,
+      "lambda_02_share": 0.09333333333333334,
+      "spearman_tb": 0.9094685609390456,
+      "spearman_min": 0.34049691097382107,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 23.88,
+      "cha_me_doi_tb": 6.12,
+      "novelty_tb": 0.1921416037957893,
+      "novelty_max": 0.9166251615899281,
+      "archive_threshold_cuoi": 0.2806071327712509,
+      "archive_size_cuoi": 1788,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 14,
+        "lambda_tb": 0.5406666666666666,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1788,
+        "final_threshold": 0.2806071327712509,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 94.94640044708885,
+       "steps_success": 14619,
+       "n_success": 50,
+       "MTT": 29.24
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 2,
+       "timeout_n": 3,
+       "SR": 90.0,
+       "CR": 4.0,
+       "timeout": 6.0,
+       "SPL": 68.85189567035107,
+       "steps_success": 21130,
+       "n_success": 45,
+       "MTT": 46.96
+      },
+      "3": {
+       "n": 100,
+       "success": 46,
+       "collision": 28,
+       "timeout_n": 26,
+       "SR": 46.0,
+       "CR": 28.0,
+       "timeout": 26.0,
+       "SPL": 36.995070692191725,
+       "steps_success": 25996,
+       "n_success": 46,
+       "MTT": 56.51
+      },
+      "4": {
+       "n": 100,
+       "success": 43,
+       "collision": 38,
+       "timeout_n": 19,
+       "SR": 43.0,
+       "CR": 38.0,
+       "timeout": 19.0,
+       "SPL": 32.27798317092985,
+       "steps_success": 25508,
+       "n_success": 43,
+       "MTT": 59.32
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 49,
+      "2": 44,
+      "3": 49,
+      "4": 74
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 309,
+     "TB": 77.25,
+     "TB_exact": "309/4",
+     "tb4": {
+      "CR": 8.0,
+      "timeout": 14.75,
+      "SPL": 65.26469721434025,
+      "TC": 31
+     },
+     "mtt4": 50.53,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.73,
+     "val_sr": 73.0,
+     "train_sr": 75.6,
+     "job_minutes": 44.22833333333333,
+     "champion_generation": 120,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1506,
+     "n_lambda_explore": 13,
+     "lambda_share": 0.08666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5413333333333333,
+      "n_lambda_02": 13,
+      "lambda_02_share": 0.08666666666666667,
+      "spearman_tb": 0.9250762303054085,
+      "spearman_min": 0.08480554691319614,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.64,
+      "cha_me_doi_tb": 5.36,
+      "novelty_tb": 0.129688081589132,
+      "novelty_max": 1.0060344948890816,
+      "archive_threshold_cuoi": 0.1176324907848865,
+      "archive_size_cuoi": 1506,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 13,
+        "lambda_tb": 0.5413333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1506,
+        "final_threshold": 0.1176324907848865,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 94.80312194412926,
+       "steps_success": 14524,
+       "n_success": 49,
+       "MTT": 29.64
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 0,
+       "timeout_n": 6,
+       "SR": 88.0,
+       "CR": 0.0,
+       "timeout": 12.0,
+       "SPL": 70.01403298456444,
+       "steps_success": 20563,
+       "n_success": 44,
+       "MTT": 46.73
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 18,
+       "timeout_n": 33,
+       "SR": 49.0,
+       "CR": 18.0,
+       "timeout": 33.0,
+       "SPL": 39.34111790653635,
+       "steps_success": 29270,
+       "n_success": 49,
+       "MTT": 59.73
+      },
+      "4": {
+       "n": 100,
+       "success": 74,
+       "collision": 12,
+       "timeout_n": 14,
+       "SR": 74.0,
+       "CR": 12.0,
+       "timeout": 14.0,
+       "SPL": 56.900516022130915,
+       "steps_success": 44780,
+       "n_success": 74,
+       "MTT": 60.51
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 50,
+      "2": 45,
+      "3": 49,
+      "4": 67
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 306,
+     "TB": 76.5,
+     "TB_exact": "153/2",
+     "tb4": {
+      "CR": 8.75,
+      "timeout": 14.75,
+      "SPL": 64.07629815259521,
+      "TC": 33
+     },
+     "mtt4": 48.35,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.74,
+     "val_sr": 74.0,
+     "train_sr": 76.5,
+     "job_minutes": 41.31666666666667,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1995,
+     "n_lambda_explore": 17,
+     "lambda_share": 0.11333333333333333,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5386666666666666,
+      "n_lambda_02": 17,
+      "lambda_02_share": 0.11333333333333333,
+      "spearman_tb": 0.8997589482581065,
+      "spearman_min": -0.010469798657718122,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.106666666666666,
+      "cha_me_doi_tb": 5.8933333333333335,
+      "novelty_tb": 0.18590301323647931,
+      "novelty_max": 1.0381986164728807,
+      "archive_threshold_cuoi": 0.35039164257437855,
+      "archive_size_cuoi": 1995,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 17,
+        "lambda_tb": 0.5386666666666666,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1995,
+        "final_threshold": 0.35039164257437855,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 91.80413828472092,
+       "steps_success": 16207,
+       "n_success": 50,
+       "MTT": 32.41
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 2,
+       "timeout_n": 3,
+       "SR": 90.0,
+       "CR": 4.0,
+       "timeout": 6.0,
+       "SPL": 72.59563616716007,
+       "steps_success": 19592,
+       "n_success": 45,
+       "MTT": 43.54
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 10,
+       "timeout_n": 41,
+       "SR": 49.0,
+       "CR": 10.0,
+       "timeout": 41.0,
+       "SPL": 39.89703964494053,
+       "steps_success": 28051,
+       "n_success": 49,
+       "MTT": 57.25
+      },
+      "4": {
+       "n": 100,
+       "success": 67,
+       "collision": 21,
+       "timeout_n": 12,
+       "SR": 67.0,
+       "CR": 21.0,
+       "timeout": 12.0,
+       "SPL": 52.00837851355936,
+       "steps_success": 38173,
+       "n_success": 67,
+       "MTT": 56.97
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 49,
+      "2": 46,
+      "3": 43,
+      "4": 70
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 303,
+     "TB": 75.75,
+     "TB_exact": "303/4",
+     "tb4": {
+      "CR": 15.25,
+      "timeout": 9.0,
+      "SPL": 66.41212171963957,
+      "TC": 58
+     },
+     "mtt4": 47.73,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.72,
+     "val_sr": 72.0,
+     "train_sr": 74.4,
+     "job_minutes": 37.02333333333333,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1579,
+     "n_lambda_explore": 7,
+     "lambda_share": 0.04666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5613333333333334,
+      "n_lambda_02": 7,
+      "lambda_02_share": 0.04666666666666667,
+      "spearman_tb": 0.9185907504331613,
+      "spearman_min": 0.2273078803502378,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 23.96,
+      "cha_me_doi_tb": 6.04,
+      "novelty_tb": 0.1601677739210062,
+      "novelty_max": 0.9446732578311836,
+      "archive_threshold_cuoi": 0.1523957758834932,
+      "archive_size_cuoi": 1579,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 7,
+        "lambda_tb": 0.5613333333333334,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1579,
+        "final_threshold": 0.1523957758834932,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 95.87160420324959,
+       "steps_success": 14043,
+       "n_success": 49,
+       "MTT": 28.66
+      },
+      "2": {
+       "n": 50,
+       "success": 46,
+       "collision": 2,
+       "timeout_n": 2,
+       "SR": 92.0,
+       "CR": 4.0,
+       "timeout": 4.0,
+       "SPL": 78.20040738674929,
+       "steps_success": 19948,
+       "n_success": 46,
+       "MTT": 43.37
+      },
+      "3": {
+       "n": 100,
+       "success": 43,
+       "collision": 33,
+       "timeout_n": 24,
+       "SR": 43.0,
+       "CR": 33.0,
+       "timeout": 24.0,
+       "SPL": 36.1428029215114,
+       "steps_success": 24055,
+       "n_success": 43,
+       "MTT": 55.94
+      },
+      "4": {
+       "n": 100,
+       "success": 70,
+       "collision": 22,
+       "timeout_n": 8,
+       "SR": 70.0,
+       "CR": 22.0,
+       "timeout": 8.0,
+       "SPL": 55.43367236704798,
+       "steps_success": 41239,
+       "n_success": 70,
+       "MTT": 58.91
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 50,
+      "2": 44,
+      "3": 62,
+      "4": 71
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 321,
+     "TB": 80.25,
+     "TB_exact": "321/4",
+     "tb4": {
+      "CR": 9.5,
+      "timeout": 10.25,
+      "SPL": 68.61783381571253,
+      "TC": 38
+     },
+     "mtt4": 48.98,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 79.3,
+     "job_minutes": 46.82666666666667,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1558,
+     "n_lambda_explore": 9,
+     "lambda_share": 0.06,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5519999999999999,
+      "n_lambda_02": 9,
+      "lambda_02_share": 0.06,
+      "spearman_tb": 0.9334335988069818,
+      "spearman_min": 0.3003102360104894,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.473333333333333,
+      "cha_me_doi_tb": 5.526666666666666,
+      "novelty_tb": 0.1560189807027696,
+      "novelty_max": 0.9863722640187352,
+      "archive_threshold_cuoi": 0.1773318302993079,
+      "archive_size_cuoi": 1558,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 9,
+        "lambda_tb": 0.5519999999999999,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1558,
+        "final_threshold": 0.1773318302993079,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 94.24168706740983,
+       "steps_success": 14929,
+       "n_success": 50,
+       "MTT": 29.86
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 0,
+       "timeout_n": 6,
+       "SR": 88.0,
+       "CR": 0.0,
+       "timeout": 12.0,
+       "SPL": 74.7656796001425,
+       "steps_success": 18812,
+       "n_success": 44,
+       "MTT": 42.75
+      },
+      "3": {
+       "n": 100,
+       "success": 62,
+       "collision": 18,
+       "timeout_n": 20,
+       "SR": 62.0,
+       "CR": 18.0,
+       "timeout": 20.0,
+       "SPL": 49.16048606147284,
+       "steps_success": 36217,
+       "n_success": 62,
+       "MTT": 58.41
+      },
+      "4": {
+       "n": 100,
+       "success": 71,
+       "collision": 20,
+       "timeout_n": 9,
+       "SR": 71.0,
+       "CR": 20.0,
+       "timeout": 9.0,
+       "SPL": 56.30348253382495,
+       "steps_success": 41226,
+       "n_success": 71,
+       "MTT": 58.06
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 50,
+      "2": 46,
+      "3": 52,
+      "4": 65
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 309,
+     "TB": 77.25,
+     "TB_exact": "309/4",
+     "tb4": {
+      "CR": 10.75,
+      "timeout": 12.0,
+      "SPL": 66.6621737607639,
+      "TC": 41
+     },
+     "mtt4": 47.88,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.8,
+     "val_sr": 80.0,
+     "train_sr": 79.2,
+     "job_minutes": 48.315000000000005,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1825,
+     "n_lambda_explore": 19,
+     "lambda_share": 0.12666666666666668,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5253333333333333,
+      "n_lambda_02": 19,
+      "lambda_02_share": 0.12666666666666668,
+      "spearman_tb": 0.9091943191941023,
+      "spearman_min": 0.40250855593581936,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 23.64,
+      "cha_me_doi_tb": 6.36,
+      "novelty_tb": 0.13859049449550673,
+      "novelty_max": 1.0532914439988512,
+      "archive_threshold_cuoi": 0.2108648431497877,
+      "archive_size_cuoi": 1825,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 19,
+        "lambda_tb": 0.5253333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1825,
+        "final_threshold": 0.2108648431497877,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 96.02935666872398,
+       "steps_success": 14469,
+       "n_success": 50,
+       "MTT": 28.94
+      },
+      "2": {
+       "n": 50,
+       "success": 46,
+       "collision": 2,
+       "timeout_n": 2,
+       "SR": 92.0,
+       "CR": 4.0,
+       "timeout": 4.0,
+       "SPL": 80.26478918341594,
+       "steps_success": 18091,
+       "n_success": 46,
+       "MTT": 39.33
+      },
+      "3": {
+       "n": 100,
+       "success": 52,
+       "collision": 21,
+       "timeout_n": 27,
+       "SR": 52.0,
+       "CR": 21.0,
+       "timeout": 27.0,
+       "SPL": 39.11810732377705,
+       "steps_success": 32287,
+       "n_success": 52,
+       "MTT": 62.09
+      },
+      "4": {
+       "n": 100,
+       "success": 65,
+       "collision": 18,
+       "timeout_n": 17,
+       "SR": 65.0,
+       "CR": 18.0,
+       "timeout": 17.0,
+       "SPL": 51.236441867138666,
+       "steps_success": 37132,
+       "n_success": 65,
+       "MTT": 57.13
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 50,
+      "2": 47,
+      "3": 42,
+      "4": 67
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 303,
+     "TB": 75.75,
+     "TB_exact": "303/4",
+     "tb4": {
+      "CR": 15.75,
+      "timeout": 8.5,
+      "SPL": 64.29920526379136,
+      "TC": 60
+     },
+     "mtt4": 48.23,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.8,
+     "val_sr": 80.0,
+     "train_sr": 79.0,
+     "job_minutes": 48.18333333333333,
+     "champion_generation": 90,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1684,
+     "n_lambda_explore": 16,
+     "lambda_share": 0.10666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5413333333333333,
+      "n_lambda_02": 16,
+      "lambda_02_share": 0.10666666666666667,
+      "spearman_tb": 0.8742553649797484,
+      "spearman_min": -0.050699142184097074,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 22.86,
+      "cha_me_doi_tb": 7.14,
+      "novelty_tb": 0.20248377702173156,
+      "novelty_max": 1.0584003368444703,
+      "archive_threshold_cuoi": 0.22528441182291117,
+      "archive_size_cuoi": 1684,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 16,
+        "lambda_tb": 0.5413333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1684,
+        "final_threshold": 0.22528441182291117,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.38848180016802,
+       "steps_success": 16055,
+       "n_success": 50,
+       "MTT": 32.11
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 3,
+       "timeout_n": 0,
+       "SR": 94.0,
+       "CR": 6.0,
+       "timeout": 0.0,
+       "SPL": 77.44685510080346,
+       "steps_success": 20626,
+       "n_success": 47,
+       "MTT": 43.89
+      },
+      "3": {
+       "n": 100,
+       "success": 42,
+       "collision": 34,
+       "timeout_n": 24,
+       "SR": 42.0,
+       "CR": 34.0,
+       "timeout": 24.0,
+       "SPL": 34.53156058720332,
+       "steps_success": 23241,
+       "n_success": 42,
+       "MTT": 55.34
+      },
+      "4": {
+       "n": 100,
+       "success": 67,
+       "collision": 23,
+       "timeout_n": 10,
+       "SR": 67.0,
+       "CR": 23.0,
+       "timeout": 10.0,
+       "SPL": 51.82992356699063,
+       "steps_success": 39427,
+       "n_success": 67,
+       "MTT": 58.85
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 49,
+      "2": 45,
+      "3": 47,
+      "4": 75
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 310,
+     "TB": 77.5,
+     "TB_exact": "155/2",
+     "tb4": {
+      "CR": 11.5,
+      "timeout": 11.0,
+      "SPL": 64.34520146228355,
+      "TC": 40
+     },
+     "mtt4": 49.44,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 80.0,
+     "job_minutes": 39.135,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1513,
+     "n_lambda_explore": 10,
+     "lambda_share": 0.06666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5533333333333333,
+      "n_lambda_02": 10,
+      "lambda_02_share": 0.06666666666666667,
+      "spearman_tb": 0.9318754663641514,
+      "spearman_min": 0.3772203209031512,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.14,
+      "cha_me_doi_tb": 5.86,
+      "novelty_tb": 0.12951121675853267,
+      "novelty_max": 1.1277939916562472,
+      "archive_threshold_cuoi": 0.14195270783613892,
+      "archive_size_cuoi": 1513,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 10,
+        "lambda_tb": 0.5533333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1513,
+        "final_threshold": 0.14195270783613892,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 91.80409620456663,
+       "steps_success": 15241,
+       "n_success": 49,
+       "MTT": 31.1
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 5,
+       "timeout_n": 0,
+       "SR": 90.0,
+       "CR": 10.0,
+       "timeout": 0.0,
+       "SPL": 68.27681894464574,
+       "steps_success": 21409,
+       "n_success": 45,
+       "MTT": 47.58
+      },
+      "3": {
+       "n": 100,
+       "success": 47,
+       "collision": 25,
+       "timeout_n": 28,
+       "SR": 47.0,
+       "CR": 25.0,
+       "timeout": 28.0,
+       "SPL": 39.53181806101262,
+       "steps_success": 25242,
+       "n_success": 47,
+       "MTT": 53.71
+      },
+      "4": {
+       "n": 100,
+       "success": 75,
+       "collision": 9,
+       "timeout_n": 16,
+       "SR": 75.0,
+       "CR": 9.0,
+       "timeout": 16.0,
+       "SPL": 57.76807263890921,
+       "steps_success": 44906,
+       "n_success": 75,
+       "MTT": 59.87
+      }
+     }
+    }
+   },
+   "so_loai_lon_nhat": 1,
+   "cau_truc": {
+    "quy_uoc": "innovation",
+    "n": 10,
+    "n_luot": 10,
+    "seeds_thieu_file": [],
+    "mau_so": "số lượt hợp lệ của nhánh",
+    "nguong": {
+     "c2_share": "≥ 80 %",
+     "mean_A_test": "≥ 2 điểm"
+    },
+    "c2_count": 10,
+    "c2_share": 1.0,
+    "c2_share_max": 1.0,
+    "mean_A_test": 8.075,
+    "mean_A_test_exact": "323/40",
+    "mean_A_test_khoang": {
+     "lo": 8.075,
+     "hi": 8.075,
+     "lo_exact": "323/40",
+     "hi_exact": "323/40"
+    },
+    "mean_A_test_tren_file": 8.075,
+    "mean_A_val": 7.0,
+    "mean_A_val_exact": "7/1",
+    "dat": true,
+    "cau_bao_cao": null,
+    "ket_luan": "đạt",
+    "khong_doi_du_thieu": false,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 10,
+     "c2_share": 1.0,
+     "mean_A_test": 8.075,
+     "mean_A_test_khoang": {
+      "lo": 8.075,
+      "hi": 8.075
+     },
+     "mean_A_val": 7.0,
+     "dat": true,
+     "so_luot_ban_cat_trung": 10,
+     "ghi_chu": "chỉ mô tả độ nhạy, không dùng để kết luận"
+    },
+    "per_seed": {
+     "0": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 12,
+      "hidden": 11,
+      "enabled": 161,
+      "A_val": 5.0,
+      "A_test": -1.0,
+      "A_test_cap": {
+       "1": 2.0,
+       "2": -4.0,
+       "3": -1.0,
+       "4": -1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 5.0,
+      "A_test_khoa": -1.0,
+      "same_cutback": true
+     },
+     "1": {
+      "C2": true,
+      "new_hidden": 8,
+      "new_enabled_conns": 24,
+      "hidden": 16,
+      "enabled": 168,
+      "A_val": 10.0,
+      "A_test": 3.5,
+      "A_test_cap": {
+       "1": 2.0,
+       "2": -2.0,
+       "3": 3.0,
+       "4": 11.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 10.0,
+      "A_test_khoa": 3.5,
+      "same_cutback": true
+     },
+     "2": {
+      "C2": true,
+      "new_hidden": 2,
+      "new_enabled_conns": 8,
+      "hidden": 10,
+      "enabled": 158,
+      "A_val": 1.0,
+      "A_test": 2.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 4.0,
+       "3": 1.0,
+       "4": 4.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 1.0,
+      "A_test_khoa": 2.25,
+      "same_cutback": true
+     },
+     "3": {
+      "C2": true,
+      "new_hidden": 6,
+      "new_enabled_conns": 19,
+      "hidden": 14,
+      "enabled": 165,
+      "A_val": 7.0,
+      "A_test": 13.5,
+      "A_test_cap": {
+       "1": -2.0,
+       "2": 6.0,
+       "3": 16.0,
+       "4": 34.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 7.0,
+      "A_test_khoa": 13.5,
+      "same_cutback": true
+     },
+     "4": {
+      "C2": true,
+      "new_hidden": 4,
+      "new_enabled_conns": 16,
+      "hidden": 12,
+      "enabled": 164,
+      "A_val": 5.0,
+      "A_test": 8.75,
+      "A_test_cap": {
+       "1": 8.0,
+       "2": 16.0,
+       "3": 9.0,
+       "4": 2.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 5.0,
+      "A_test_khoa": 8.75,
+      "same_cutback": true
+     },
+     "5": {
+      "C2": true,
+      "new_hidden": 4,
+      "new_enabled_conns": 17,
+      "hidden": 12,
+      "enabled": 164,
+      "A_val": 8.0,
+      "A_test": 6.75,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 6.0,
+       "3": 3.0,
+       "4": 18.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 8.0,
+      "A_test_khoa": 6.75,
+      "same_cutback": true
+     },
+     "6": {
+      "C2": true,
+      "new_hidden": 5,
+      "new_enabled_conns": 18,
+      "hidden": 13,
+      "enabled": 165,
+      "A_val": 6.0,
+      "A_test": 11.75,
+      "A_test_cap": {
+       "1": 4.0,
+       "2": 14.0,
+       "3": 14.0,
+       "4": 15.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 6.0,
+      "A_test_khoa": 11.75,
+      "same_cutback": true
+     },
+     "7": {
+      "C2": true,
+      "new_hidden": 10,
+      "new_enabled_conns": 26,
+      "hidden": 18,
+      "enabled": 168,
+      "A_val": 7.0,
+      "A_test": 3.75,
+      "A_test_cap": {
+       "1": 2.0,
+       "2": 4.0,
+       "3": 0.0,
+       "4": 9.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 7.0,
+      "A_test_khoa": 3.75,
+      "same_cutback": true
+     },
+     "8": {
+      "C2": true,
+      "new_hidden": 3,
+      "new_enabled_conns": 11,
+      "hidden": 11,
+      "enabled": 161,
+      "A_val": -1.0,
+      "A_test": 1.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 2.0,
+       "4": 2.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -1.0,
+      "A_test_khoa": 1.5,
+      "same_cutback": true
+     },
+     "9": {
+      "C2": true,
+      "new_hidden": 5,
+      "new_enabled_conns": 25,
+      "hidden": 13,
+      "enabled": 172,
+      "A_val": 22.0,
+      "A_test": 30.0,
+      "A_test_cap": {
+       "1": 8.0,
+       "2": 42.0,
+       "3": 37.0,
+       "4": 33.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 22.0,
+      "A_test_khoa": 30.0,
+      "same_cutback": true
+     }
+    }
+   }
+  },
+  "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha": {
+   "ma_trong_lenh": "NS6",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 75.675,
+     "exact": "3027/40"
+    },
+    "TB_sd": 4.027768199222327,
+    "TB_min": 70.0,
+    "TB_max": 81.25,
+    "theo_cap": {
+     "1": {
+      "SR": 99.2,
+      "SR_exact": "496/5",
+      "SR_sd": 1.0327955589886446,
+      "SR_min": 98.0,
+      "SR_max": 100.0,
+      "CR": 0.0,
+      "TC": 0.0,
+      "timeout": 0.8,
+      "SPL": 93.44539954957283,
+      "MTT": 31.43,
+      "n_success": 496
+     },
+     "2": {
+      "SR": 90.0,
+      "SR_exact": "90/1",
+      "SR_sd": 5.0771820705759385,
+      "SR_min": 82.0,
+      "SR_max": 96.0,
+      "CR": 4.4,
+      "TC": 2.2,
+      "timeout": 5.6,
+      "SPL": 70.49123815707256,
+      "MTT": 46.99,
+      "n_success": 450
+     },
+     "3": {
+      "SR": 45.1,
+      "SR_exact": "451/10",
+      "SR_sd": 8.033955715862794,
+      "SR_min": 32.0,
+      "SR_max": 54.0,
+      "CR": 28.5,
+      "TC": 28.5,
+      "timeout": 26.4,
+      "SPL": 36.587685273794776,
+      "MTT": 56.51,
+      "n_success": 451
+     },
+     "4": {
+      "SR": 68.4,
+      "SR_exact": "342/5",
+      "SR_sd": 7.545418035691153,
+      "SR_min": 59.0,
+      "SR_max": 77.0,
+      "CR": 20.8,
+      "TC": 20.8,
+      "timeout": 10.8,
+      "SPL": 52.76502266964853,
+      "MTT": 60.52,
+      "n_success": 684
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 13.425,
+     "timeout": 10.9,
+     "SPL": 63.322336412522176,
+     "TC": 51.5,
+     "MTT": 49.79,
+     "n_success": 2081
+    },
+    "cap_3_4": {
+     "CR3": 28.5,
+     "timeout3": 26.4,
+     "CR4": 20.8,
+     "timeout4": 10.8,
+     "CR34": 24.65,
+     "timeout34": 18.6
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 99.2,
+    "cap1_dat": true,
+    "cap1_seed_dat": 10,
+    "cap2_tb": 90.0,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 74.6,
+   "train_sr": 77.31,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 43.37716666666667,
+    "min": 29.535,
+    "max": 137.99333333333334
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 32.86425925925926,
+    "min": 29.535,
+    "max": 35.37166666666667,
+    "so_luot": 9,
+    "bo": [
+     1
+    ]
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 5,
+    "sr_chon": 0.8218,
+    "fitness_chon": 28.3238,
+    "sr_val": 0.81,
+    "sr_hoc": 0.823,
+    "the_he": 130,
+    "tb_test": 81.25,
+    "tb_test_exact": "325/4",
+    "k_chon_tren_1100": 904
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 50,
+      "2": 43,
+      "3": 51,
+      "4": 77
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 314,
+     "TB": 78.5,
+     "TB_exact": "157/2",
+     "tb4": {
+      "CR": 11.75,
+      "timeout": 9.75,
+      "SPL": 68.13242251069734,
+      "TC": 44
+     },
+     "mtt4": 46.64,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.79,
+     "val_sr": 79.0,
+     "train_sr": 78.60000000000001,
+     "job_minutes": 30.553333333333335,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1568,
+     "n_lambda_explore": 10,
+     "lambda_share": 0.06666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5539999999999999,
+      "n_lambda_02": 10,
+      "lambda_02_share": 0.06666666666666667,
+      "spearman_tb": 0.9291923491377964,
+      "spearman_min": 0.3983270367571892,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.893333333333334,
+      "cha_me_doi_tb": 5.1066666666666665,
+      "novelty_tb": 0.1381136673968816,
+      "novelty_max": 0.8944694830190164,
+      "archive_threshold_cuoi": 0.17416321372205615,
+      "archive_size_cuoi": 1568,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 10,
+        "lambda_tb": 0.5539999999999999,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1568,
+        "final_threshold": 0.17416321372205615,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 97.90040480329088,
+       "steps_success": 14580,
+       "n_success": 50,
+       "MTT": 29.16
+      },
+      "2": {
+       "n": 50,
+       "success": 43,
+       "collision": 3,
+       "timeout_n": 4,
+       "SR": 86.0,
+       "CR": 6.0,
+       "timeout": 8.0,
+       "SPL": 70.3316666040608,
+       "steps_success": 18403,
+       "n_success": 43,
+       "MTT": 42.8
+      },
+      "3": {
+       "n": 100,
+       "success": 51,
+       "collision": 24,
+       "timeout_n": 25,
+       "SR": 51.0,
+       "CR": 24.0,
+       "timeout": 25.0,
+       "SPL": 41.44584164436268,
+       "steps_success": 28654,
+       "n_success": 51,
+       "MTT": 56.18
+      },
+      "4": {
+       "n": 100,
+       "success": 77,
+       "collision": 17,
+       "timeout_n": 6,
+       "SR": 77.0,
+       "CR": 17.0,
+       "timeout": 6.0,
+       "SPL": 62.851776991075006,
+       "steps_success": 41448,
+       "n_success": 77,
+       "MTT": 53.83
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 49,
+      "2": 47,
+      "3": 50,
+      "4": 69
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 311,
+     "TB": 77.75,
+     "TB_exact": "311/4",
+     "tb4": {
+      "CR": 5.0,
+      "timeout": 17.25,
+      "SPL": 65.9060587417606,
+      "TC": 20
+     },
+     "mtt4": 51.61,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.73,
+     "val_sr": 73.0,
+     "train_sr": 77.5,
+     "job_minutes": 137.99333333333334,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1711,
+     "n_lambda_explore": 9,
+     "lambda_share": 0.06,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5680000000000001,
+      "n_lambda_02": 9,
+      "lambda_02_share": 0.06,
+      "spearman_tb": 0.9347910573803281,
+      "spearman_min": 0.21504422418774172,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 25.093333333333334,
+      "cha_me_doi_tb": 4.906666666666666,
+      "novelty_tb": 0.13312250075987747,
+      "novelty_max": 0.9314117632231133,
+      "archive_threshold_cuoi": 0.12737278641620273,
+      "archive_size_cuoi": 1711,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 9,
+        "lambda_tb": 0.5680000000000001,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1711,
+        "final_threshold": 0.12737278641620273,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 94.21320638045282,
+       "steps_success": 14881,
+       "n_success": 49,
+       "MTT": 30.37
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 0,
+       "timeout_n": 3,
+       "SR": 94.0,
+       "CR": 0.0,
+       "timeout": 6.0,
+       "SPL": 75.06996013982238,
+       "steps_success": 23216,
+       "n_success": 47,
+       "MTT": 49.4
+      },
+      "3": {
+       "n": 100,
+       "success": 50,
+       "collision": 9,
+       "timeout_n": 41,
+       "SR": 50.0,
+       "CR": 9.0,
+       "timeout": 41.0,
+       "SPL": 39.9546204865942,
+       "steps_success": 30002,
+       "n_success": 50,
+       "MTT": 60.0
+      },
+      "4": {
+       "n": 100,
+       "success": 69,
+       "collision": 11,
+       "timeout_n": 20,
+       "SR": 69.0,
+       "CR": 11.0,
+       "timeout": 20.0,
+       "SPL": 54.38644796017304,
+       "steps_success": 42855,
+       "n_success": 69,
+       "MTT": 62.11
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 49,
+      "2": 43,
+      "3": 43,
+      "4": 74
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 301,
+     "TB": 75.25,
+     "TB_exact": "301/4",
+     "tb4": {
+      "CR": 8.0,
+      "timeout": 16.75,
+      "SPL": 64.13320845114306,
+      "TC": 32
+     },
+     "mtt4": 49.69,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 77.4,
+     "job_minutes": 34.525,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1598,
+     "n_lambda_explore": 16,
+     "lambda_share": 0.10666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5353333333333333,
+      "n_lambda_02": 16,
+      "lambda_02_share": 0.10666666666666667,
+      "spearman_tb": 0.9083271759458417,
+      "spearman_min": 0.2704422418774168,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 23.526666666666667,
+      "cha_me_doi_tb": 6.473333333333334,
+      "novelty_tb": 0.18173030449419983,
+      "novelty_max": 0.8613084836370052,
+      "archive_threshold_cuoi": 0.21986303102396407,
+      "archive_size_cuoi": 1598,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 16,
+        "lambda_tb": 0.5353333333333333,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1598,
+        "final_threshold": 0.21986303102396407,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 94.01433191820763,
+       "steps_success": 14421,
+       "n_success": 49,
+       "MTT": 29.43
+      },
+      "2": {
+       "n": 50,
+       "success": 43,
+       "collision": 0,
+       "timeout_n": 7,
+       "SR": 86.0,
+       "CR": 0.0,
+       "timeout": 14.0,
+       "SPL": 68.40937151149535,
+       "steps_success": 20398,
+       "n_success": 43,
+       "MTT": 47.44
+      },
+      "3": {
+       "n": 100,
+       "success": 43,
+       "collision": 13,
+       "timeout_n": 44,
+       "SR": 43.0,
+       "CR": 13.0,
+       "timeout": 44.0,
+       "SPL": 34.542253514135375,
+       "steps_success": 25693,
+       "n_success": 43,
+       "MTT": 59.75
+      },
+      "4": {
+       "n": 100,
+       "success": 74,
+       "collision": 19,
+       "timeout_n": 7,
+       "SR": 74.0,
+       "CR": 19.0,
+       "timeout": 7.0,
+       "SPL": 59.566876860733885,
+       "steps_success": 43335,
+       "n_success": 74,
+       "MTT": 58.56
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 50,
+      "2": 48,
+      "3": 49,
+      "4": 77
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 322,
+     "TB": 80.5,
+     "TB_exact": "161/2",
+     "tb4": {
+      "CR": 11.25,
+      "timeout": 8.25,
+      "SPL": 66.9699220841596,
+      "TC": 44
+     },
+     "mtt4": 50.23,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.76,
+     "val_sr": 76.0,
+     "train_sr": 80.9,
+     "job_minutes": 32.608333333333334,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1569,
+     "n_lambda_explore": 11,
+     "lambda_share": 0.07333333333333333,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5466666666666666,
+      "n_lambda_02": 11,
+      "lambda_02_share": 0.07333333333333333,
+      "spearman_tb": 0.92270075410759,
+      "spearman_min": 0.14248633272589892,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.44,
+      "cha_me_doi_tb": 5.56,
+      "novelty_tb": 0.1659048346472897,
+      "novelty_max": 0.9454706456116656,
+      "archive_threshold_cuoi": 0.1838621234543659,
+      "archive_size_cuoi": 1569,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 11,
+        "lambda_tb": 0.5466666666666666,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1569,
+        "final_threshold": 0.1838621234543659,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.23813546083419,
+       "steps_success": 14836,
+       "n_success": 50,
+       "MTT": 29.67
+      },
+      "2": {
+       "n": 50,
+       "success": 48,
+       "collision": 1,
+       "timeout_n": 1,
+       "SR": 96.0,
+       "CR": 2.0,
+       "timeout": 2.0,
+       "SPL": 74.36054381432494,
+       "steps_success": 22706,
+       "n_success": 48,
+       "MTT": 47.3
+      },
+      "3": {
+       "n": 100,
+       "success": 49,
+       "collision": 32,
+       "timeout_n": 19,
+       "SR": 49.0,
+       "CR": 32.0,
+       "timeout": 19.0,
+       "SPL": 40.877415044316635,
+       "steps_success": 27057,
+       "n_success": 49,
+       "MTT": 55.22
+      },
+      "4": {
+       "n": 100,
+       "success": 77,
+       "collision": 11,
+       "timeout_n": 12,
+       "SR": 77.0,
+       "CR": 11.0,
+       "timeout": 12.0,
+       "SPL": 59.40359401716263,
+       "steps_success": 47927,
+       "n_success": 77,
+       "MTT": 62.24
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 49,
+      "2": 45,
+      "3": 54,
+      "4": 66
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 308,
+     "TB": 77.0,
+     "TB_exact": "77/1",
+     "tb4": {
+      "CR": 9.25,
+      "timeout": 13.75,
+      "SPL": 58.0820501965469,
+      "TC": 34
+     },
+     "mtt4": 53.26,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.75,
+     "val_sr": 75.0,
+     "train_sr": 79.80000000000001,
+     "job_minutes": 34.37,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1850,
+     "n_lambda_explore": 11,
+     "lambda_share": 0.07333333333333333,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5466666666666666,
+      "n_lambda_02": 11,
+      "lambda_02_share": 0.07333333333333333,
+      "spearman_tb": 0.9205538059848561,
+      "spearman_min": 0.23365482910351573,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.24,
+      "cha_me_doi_tb": 5.76,
+      "novelty_tb": 0.1770183116629703,
+      "novelty_max": 1.0381986164728807,
+      "archive_threshold_cuoi": 0.24164816288285165,
+      "archive_size_cuoi": 1850,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 11,
+        "lambda_tb": 0.5466666666666666,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1850,
+        "final_threshold": 0.24164816288285165,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 80.84300698163307,
+       "steps_success": 16659,
+       "n_success": 49,
+       "MTT": 34.0
+      },
+      "2": {
+       "n": 50,
+       "success": 45,
+       "collision": 3,
+       "timeout_n": 2,
+       "SR": 90.0,
+       "CR": 6.0,
+       "timeout": 4.0,
+       "SPL": 65.98320677079829,
+       "steps_success": 21970,
+       "n_success": 45,
+       "MTT": 48.82
+      },
+      "3": {
+       "n": 100,
+       "success": 54,
+       "collision": 14,
+       "timeout_n": 32,
+       "SR": 54.0,
+       "CR": 14.0,
+       "timeout": 32.0,
+       "SPL": 41.28338792176109,
+       "steps_success": 31390,
+       "n_success": 54,
+       "MTT": 58.13
+      },
+      "4": {
+       "n": 100,
+       "success": 66,
+       "collision": 17,
+       "timeout_n": 17,
+       "SR": 66.0,
+       "CR": 17.0,
+       "timeout": 17.0,
+       "SPL": 44.218599111995175,
+       "steps_success": 43963,
+       "n_success": 66,
+       "MTT": 66.61
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 50,
+      "2": 47,
+      "3": 54,
+      "4": 77
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 325,
+     "TB": 81.25,
+     "TB_exact": "325/4",
+     "tb4": {
+      "CR": 12.75,
+      "timeout": 6.0,
+      "SPL": 69.48450176661497,
+      "TC": 49
+     },
+     "mtt4": 50.62,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.81,
+     "val_sr": 81.0,
+     "train_sr": 82.3,
+     "job_minutes": 31.991666666666667,
+     "champion_generation": 130,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1540,
+     "n_lambda_explore": 6,
+     "lambda_share": 0.04,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5680000000000001,
+      "n_lambda_02": 6,
+      "lambda_02_share": 0.04,
+      "spearman_tb": 0.9518213372446184,
+      "spearman_min": 0.5138130583581493,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 25.14666666666667,
+      "cha_me_doi_tb": 4.8533333333333335,
+      "novelty_tb": 0.19805776132453365,
+      "novelty_max": 0.8755958578588962,
+      "archive_threshold_cuoi": 0.1843129857072983,
+      "archive_size_cuoi": 1540,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 6,
+        "lambda_tb": 0.5680000000000001,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1540,
+        "final_threshold": 0.1843129857072983,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 97.1366353772098,
+       "steps_success": 16741,
+       "n_success": 50,
+       "MTT": 33.48
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 2,
+       "timeout_n": 1,
+       "SR": 94.0,
+       "CR": 4.0,
+       "timeout": 2.0,
+       "SPL": 77.20224634436832,
+       "steps_success": 21359,
+       "n_success": 47,
+       "MTT": 45.44
+      },
+      "3": {
+       "n": 100,
+       "success": 54,
+       "collision": 32,
+       "timeout_n": 14,
+       "SR": 54.0,
+       "CR": 32.0,
+       "timeout": 14.0,
+       "SPL": 44.772566227599626,
+       "steps_success": 30010,
+       "n_success": 54,
+       "MTT": 55.57
+      },
+      "4": {
+       "n": 100,
+       "success": 77,
+       "collision": 15,
+       "timeout_n": 8,
+       "SR": 77.0,
+       "CR": 15.0,
+       "timeout": 8.0,
+       "SPL": 58.82655911728212,
+       "steps_success": 47301,
+       "n_success": 77,
+       "MTT": 61.43
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 50,
+      "2": 47,
+      "3": 32,
+      "4": 59
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 285,
+     "TB": 71.25,
+     "TB_exact": "285/4",
+     "tb4": {
+      "CR": 19.75,
+      "timeout": 9.0,
+      "SPL": 60.15726754500068,
+      "TC": 77
+     },
+     "mtt4": 48.83,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.69,
+     "val_sr": 69.0,
+     "train_sr": 74.0,
+     "job_minutes": 33.053333333333335,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1588,
+     "n_lambda_explore": 9,
+     "lambda_share": 0.06,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.564,
+      "n_lambda_02": 9,
+      "lambda_02_share": 0.06,
+      "spearman_tb": 0.9264446359254833,
+      "spearman_min": 0.300633805946931,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.44,
+      "cha_me_doi_tb": 5.56,
+      "novelty_tb": 0.16300000643864376,
+      "novelty_max": 0.9240702799993543,
+      "archive_threshold_cuoi": 0.1829642864023113,
+      "archive_size_cuoi": 1588,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 9,
+        "lambda_tb": 0.564,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1588,
+        "final_threshold": 0.1829642864023113,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 98.32443261167269,
+       "steps_success": 14419,
+       "n_success": 50,
+       "MTT": 28.84
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 2,
+       "timeout_n": 1,
+       "SR": 94.0,
+       "CR": 4.0,
+       "timeout": 2.0,
+       "SPL": 69.37725950902099,
+       "steps_success": 23868,
+       "n_success": 47,
+       "MTT": 50.78
+      },
+      "3": {
+       "n": 100,
+       "success": 32,
+       "collision": 50,
+       "timeout_n": 18,
+       "SR": 32.0,
+       "CR": 50.0,
+       "timeout": 18.0,
+       "SPL": 27.626077453063726,
+       "steps_success": 16713,
+       "n_success": 32,
+       "MTT": 52.23
+      },
+      "4": {
+       "n": 100,
+       "success": 59,
+       "collision": 25,
+       "timeout_n": 16,
+       "SR": 59.0,
+       "CR": 25.0,
+       "timeout": 16.0,
+       "SPL": 45.301300606245306,
+       "steps_success": 36799,
+       "n_success": 59,
+       "MTT": 62.37
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 49,
+      "2": 41,
+      "3": 40,
+      "4": 60
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 280,
+     "TB": 70.0,
+     "TB_exact": "70/1",
+     "tb4": {
+      "CR": 21.5,
+      "timeout": 8.5,
+      "SPL": 58.227175429637875,
+      "TC": 81
+     },
+     "mtt4": 48.31,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.72,
+     "val_sr": 72.0,
+     "train_sr": 70.89999999999999,
+     "job_minutes": 33.77,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 2000,
+     "n_lambda_explore": 27,
+     "lambda_share": 0.18,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.49600000000000005,
+      "n_lambda_02": 27,
+      "lambda_02_share": 0.18,
+      "spearman_tb": 0.8293372209135221,
+      "spearman_min": -0.033823725498911064,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 21.62,
+      "cha_me_doi_tb": 8.38,
+      "novelty_tb": 0.2110293814795636,
+      "novelty_max": 1.0532914439988512,
+      "archive_threshold_cuoi": 0.2847090410278735,
+      "archive_size_cuoi": 2000,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 27,
+        "lambda_tb": 0.49600000000000005,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 2000,
+        "final_threshold": 0.2847090410278735,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 93.17932741916584,
+       "steps_success": 14534,
+       "n_success": 49,
+       "MTT": 29.66
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 5,
+       "timeout_n": 4,
+       "SR": 82.0,
+       "CR": 10.0,
+       "timeout": 8.0,
+       "SPL": 62.23556537182136,
+       "steps_success": 19692,
+       "n_success": 41,
+       "MTT": 48.03
+      },
+      "3": {
+       "n": 100,
+       "success": 40,
+       "collision": 45,
+       "timeout_n": 15,
+       "SR": 40.0,
+       "CR": 45.0,
+       "timeout": 15.0,
+       "SPL": 32.607353033731364,
+       "steps_success": 21676,
+       "n_success": 40,
+       "MTT": 54.19
+      },
+      "4": {
+       "n": 100,
+       "success": 60,
+       "collision": 31,
+       "timeout_n": 9,
+       "SR": 60.0,
+       "CR": 31.0,
+       "timeout": 9.0,
+       "SPL": 44.886455893832924,
+       "steps_success": 35885,
+       "n_success": 60,
+       "MTT": 59.81
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 50,
+      "2": 47,
+      "3": 45,
+      "4": 59
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 298,
+     "TB": 74.5,
+     "TB_exact": "149/2",
+     "tb4": {
+      "CR": 16.75,
+      "timeout": 8.75,
+      "SPL": 62.76724429224364,
+      "TC": 66
+     },
+     "mtt4": 49.41,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.73,
+     "val_sr": 73.0,
+     "train_sr": 74.9,
+     "job_minutes": 35.37166666666667,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1546,
+     "n_lambda_explore": 11,
+     "lambda_share": 0.07333333333333333,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5586666666666666,
+      "n_lambda_02": 11,
+      "lambda_02_share": 0.07333333333333333,
+      "spearman_tb": 0.9279663627065058,
+      "spearman_min": 0.4046348726610072,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.386666666666667,
+      "cha_me_doi_tb": 5.613333333333333,
+      "novelty_tb": 0.193656498265727,
+      "novelty_max": 0.9736849096078498,
+      "archive_threshold_cuoi": 0.20281088371600187,
+      "archive_size_cuoi": 1546,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 11,
+        "lambda_tb": 0.5586666666666666,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1546,
+        "final_threshold": 0.20281088371600187,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 92.1274996578944,
+       "steps_success": 18663,
+       "n_success": 50,
+       "MTT": 37.33
+      },
+      "2": {
+       "n": 50,
+       "success": 47,
+       "collision": 1,
+       "timeout_n": 2,
+       "SR": 94.0,
+       "CR": 2.0,
+       "timeout": 4.0,
+       "SPL": 75.73938498126002,
+       "steps_success": 20647,
+       "n_success": 47,
+       "MTT": 43.93
+      },
+      "3": {
+       "n": 100,
+       "success": 45,
+       "collision": 27,
+       "timeout_n": 28,
+       "SR": 45.0,
+       "CR": 27.0,
+       "timeout": 28.0,
+       "SPL": 35.845071078539995,
+       "steps_success": 25743,
+       "n_success": 45,
+       "MTT": 57.21
+      },
+      "4": {
+       "n": 100,
+       "success": 59,
+       "collision": 38,
+       "timeout_n": 3,
+       "SR": 59.0,
+       "CR": 38.0,
+       "timeout": 3.0,
+       "SPL": 47.35702145128013,
+       "steps_success": 34265,
+       "n_success": 59,
+       "MTT": 58.08
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 50,
+      "2": 42,
+      "3": 33,
+      "4": 66
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 283,
+     "TB": 70.75,
+     "TB_exact": "283/4",
+     "tb4": {
+      "CR": 18.25,
+      "timeout": 11.0,
+      "SPL": 59.36351310741708,
+      "TC": 68
+     },
+     "mtt4": 48.93,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.73,
+     "val_sr": 73.0,
+     "train_sr": 76.8,
+     "job_minutes": 29.535,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "max_species": 1,
+     "archive_final": 1535,
+     "n_lambda_explore": 10,
+     "lambda_share": 0.06666666666666667,
+     "novelty_gen_stats": {
+      "nguon": "gen_stats.json",
+      "co_so": true,
+      "n_the_he": 150,
+      "lambda_tb": 0.5613333333333334,
+      "n_lambda_02": 10,
+      "lambda_02_share": 0.06666666666666667,
+      "spearman_tb": 0.9308615434760064,
+      "spearman_min": 0.4788355038001689,
+      "spearman_n_the_he": 150,
+      "top_n": 30,
+      "top_overlap_tb": 24.6,
+      "cha_me_doi_tb": 5.4,
+      "novelty_tb": 0.1584303317535761,
+      "novelty_max": 1.1277939916562472,
+      "archive_threshold_cuoi": 0.19118493471385134,
+      "archive_size_cuoi": 1535,
+      "mc_penalized_tong": 0,
+      "mc_penalized_the_he": 0,
+      "doi_chieu": {
+       "training_history": {
+        "n_the_he_co_lambda": 150,
+        "n_lambda_02": 10,
+        "lambda_tb": 0.5613333333333334,
+        "khop": true
+       },
+       "summary": {
+        "final_size": 1535,
+        "final_threshold": 0.19118493471385134,
+        "khop": true
+       }
+      }
+     },
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 93.47701488536694,
+       "steps_success": 16145,
+       "n_success": 50,
+       "MTT": 32.29
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 5,
+       "timeout_n": 3,
+       "SR": 84.0,
+       "CR": 10.0,
+       "timeout": 6.0,
+       "SPL": 66.2031765237531,
+       "steps_success": 19196,
+       "n_success": 42,
+       "MTT": 45.7
+      },
+      "3": {
+       "n": 100,
+       "success": 33,
+       "collision": 39,
+       "timeout_n": 28,
+       "SR": 33.0,
+       "CR": 39.0,
+       "timeout": 28.0,
+       "SPL": 26.922266333843098,
+       "steps_success": 17936,
+       "n_success": 33,
+       "MTT": 54.35
+      },
+      "4": {
+       "n": 100,
+       "success": 66,
+       "collision": 24,
+       "timeout_n": 10,
+       "SR": 66.0,
+       "CR": 24.0,
+       "timeout": 10.0,
+       "SPL": 50.851594686705155,
+       "steps_success": 40183,
+       "n_success": 66,
+       "MTT": 60.88
+      }
+     }
+    }
+   },
+   "so_loai_lon_nhat": 1,
+   "cau_truc": {
+    "quy_uoc": "innovation",
+    "n": 10,
+    "n_luot": 10,
+    "seeds_thieu_file": [],
+    "mau_so": "số lượt hợp lệ của nhánh",
+    "nguong": {
+     "c2_share": "≥ 80 %",
+     "mean_A_test": "≥ 2 điểm"
+    },
+    "c2_count": 7,
+    "c2_share": 0.7,
+    "c2_share_max": 0.7,
+    "mean_A_test": 0.375,
+    "mean_A_test_exact": "3/8",
+    "mean_A_test_khoang": {
+     "lo": 0.375,
+     "hi": 0.375,
+     "lo_exact": "3/8",
+     "hi_exact": "3/8"
+    },
+    "mean_A_test_tren_file": 0.375,
+    "mean_A_val": 0.0,
+    "mean_A_val_exact": "0/1",
+    "dat": false,
+    "cau_bao_cao": "phần mọc cấu trúc chưa góp phần",
+    "ket_luan": "phần mọc cấu trúc chưa góp phần",
+    "khong_doi_du_thieu": false,
+    "do_nhay": {
+     "quy_uoc": "khoa",
+     "c2_count": 7,
+     "c2_share": 0.7,
+     "mean_A_test": 0.375,
+     "mean_A_test_khoang": {
+      "lo": 0.375,
+      "hi": 0.375
+     },
+     "mean_A_val": 0.0,
+     "dat": false,
+     "so_luot_ban_cat_trung": 10,
+     "ghi_chu": "chỉ mô tả độ nhạy, không dùng để kết luận"
+    },
+    "per_seed": {
+     "0": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 0,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": 0.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": true
+     },
+     "1": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 6,
+      "hidden": 9,
+      "enabled": 157,
+      "A_val": -1.0,
+      "A_test": 0.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -4.0,
+       "3": 1.0,
+       "4": 4.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -1.0,
+      "A_test_khoa": 0.25,
+      "same_cutback": true
+     },
+     "2": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 4,
+      "hidden": 9,
+      "enabled": 155,
+      "A_val": 0.0,
+      "A_test": 2.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 2.0,
+       "3": 2.0,
+       "4": 6.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 2.5,
+      "same_cutback": true
+     },
+     "3": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 2,
+      "hidden": 9,
+      "enabled": 152,
+      "A_val": 2.0,
+      "A_test": -1.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": -2.0,
+       "4": -3.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 2.0,
+      "A_test_khoa": -1.25,
+      "same_cutback": true
+     },
+     "4": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 4,
+      "hidden": 9,
+      "enabled": 155,
+      "A_val": -2.0,
+      "A_test": -0.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": 1.0,
+       "4": -1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": -2.0,
+      "A_test_khoa": -0.5,
+      "same_cutback": true
+     },
+     "5": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 0,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": 0.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": true
+     },
+     "6": {
+      "C2": true,
+      "new_hidden": 1,
+      "new_enabled_conns": 6,
+      "hidden": 9,
+      "enabled": 157,
+      "A_val": 0.0,
+      "A_test": 0.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": 2.0,
+       "4": 2.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.5,
+      "same_cutback": true
+     },
+     "7": {
+      "C2": false,
+      "new_hidden": 0,
+      "new_enabled_conns": 0,
+      "hidden": 8,
+      "enabled": 152,
+      "A_val": 0.0,
+      "A_test": 0.0,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "C2_khoa": false,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": 0.0,
+      "same_cutback": true
+     },
+     "8": {
+      "C2": true,
+      "new_hidden": 2,
+      "new_enabled_conns": 5,
+      "hidden": 10,
+      "enabled": 155,
+      "A_val": 1.0,
+      "A_test": 2.5,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": 6.0,
+       "3": 2.0,
+       "4": 2.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 1.0,
+      "A_test_khoa": 2.5,
+      "same_cutback": true
+     },
+     "9": {
+      "C2": true,
+      "new_hidden": 2,
+      "new_enabled_conns": 4,
+      "hidden": 10,
+      "enabled": 154,
+      "A_val": 0.0,
+      "A_test": -0.25,
+      "A_test_cap": {
+       "1": 0.0,
+       "2": -2.0,
+       "3": 0.0,
+       "4": 1.0
+      },
+      "C2_khoa": true,
+      "A_val_khoa": 0.0,
+      "A_test_khoa": -0.25,
+      "same_cutback": true
+     }
+    }
+   }
+  },
+  "GA B1 σ 0,01": {
+   "ma_trong_lenh": "ga_b1 --ga-sigma 0.01",
+   "test_v14": {
+    "n_seeds": 10,
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "TB_4_cap": {
+     "points": 68.15,
+     "exact": "1363/20"
+    },
+    "TB_sd": 6.960403883556055,
+    "TB_min": 58.0,
+    "TB_max": 78.25,
+    "theo_cap": {
+     "1": {
+      "SR": 99.2,
+      "SR_exact": "496/5",
+      "SR_sd": 1.398411797560202,
+      "SR_min": 96.0,
+      "SR_max": 100.0,
+      "CR": 0.2,
+      "TC": 0.1,
+      "timeout": 0.6,
+      "SPL": 92.39925527774537,
+      "MTT": 30.41,
+      "n_success": 496
+     },
+     "2": {
+      "SR": 83.6,
+      "SR_exact": "418/5",
+      "SR_sd": 4.5995168828427575,
+      "SR_min": 76.0,
+      "SR_max": 92.0,
+      "CR": 7.4,
+      "TC": 3.7,
+      "timeout": 9.0,
+      "SPL": 66.69914951920752,
+      "MTT": 44.24,
+      "n_success": 418
+     },
+     "3": {
+      "SR": 41.3,
+      "SR_exact": "413/10",
+      "SR_sd": 8.8700494800073,
+      "SR_min": 26.0,
+      "SR_max": 54.0,
+      "CR": 34.6,
+      "TC": 34.6,
+      "timeout": 24.1,
+      "SPL": 33.646069751017876,
+      "MTT": 53.71,
+      "n_success": 413
+     },
+     "4": {
+      "SR": 48.5,
+      "SR_exact": "97/2",
+      "SR_sd": 17.896306260728156,
+      "SR_min": 15.0,
+      "SR_max": 72.0,
+      "CR": 37.7,
+      "TC": 37.7,
+      "timeout": 13.8,
+      "SPL": 37.62846099351208,
+      "MTT": 57.76,
+      "n_success": 485
+     }
+    },
+    "tb_4_cap_khac": {
+     "CR": 19.975,
+     "timeout": 11.875,
+     "SPL": 57.593233885370715,
+     "TC": 76.1,
+     "MTT": 46.23,
+     "n_success": 1812
+    },
+    "cap_3_4": {
+     "CR3": 34.6,
+     "timeout3": 24.1,
+     "CR4": 37.7,
+     "timeout4": 13.8,
+     "CR34": 36.15,
+     "timeout34": 18.95
+    }
+   },
+   "san_cap_1_2": {
+    "n": 10,
+    "cap1_tb": 99.2,
+    "cap1_dat": true,
+    "cap1_seed_dat": 10,
+    "cap2_tb": 83.6,
+    "cap2_dat": true,
+    "cap2_seed_dat": 10
+   },
+   "val_sr": 70.4,
+   "train_sr": 71.32000000000001,
+   "lehman": "0/20",
+   "phut_moi_luot_ke_ca_lan_tam_dung": {
+    "tb": 7.083666666666668,
+    "min": 6.328333333333333,
+    "max": 7.961666666666667
+   },
+   "phut_moi_luot_bo_4_luot_tam_dung": {
+    "tb": 7.083666666666668,
+    "min": 6.328333333333333,
+    "max": 7.961666666666667,
+    "so_luot": 10,
+    "bo": []
+   },
+   "seed_tot_nhat_chon_khong_nhin_test": {
+    "seed": 9,
+    "sr_chon": 0.8036,
+    "fitness_chon": 28.0041,
+    "sr_val": 0.81,
+    "sr_hoc": 0.803,
+    "the_he": 150,
+    "tb_test": 77.25,
+    "tb_test_exact": "309/4",
+    "k_chon_tren_1100": 884
+   },
+   "theo_seed": {
+    "0": {
+     "seed": 0,
+     "k": {
+      "1": 48,
+      "2": 41,
+      "3": 26,
+      "4": 44
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 248,
+     "TB": 62.0,
+     "TB_exact": "62/1",
+     "tb4": {
+      "CR": 28.5,
+      "timeout": 9.5,
+      "SPL": 55.221469678296316,
+      "TC": 108
+     },
+     "mtt4": 43.82,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.7,
+     "val_sr": 70.0,
+     "train_sr": 65.4,
+     "job_minutes": 7.961666666666667,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 48,
+       "collision": 0,
+       "timeout_n": 2,
+       "SR": 96.0,
+       "CR": 0.0,
+       "timeout": 4.0,
+       "SPL": 94.11758426047274,
+       "steps_success": 13688,
+       "n_success": 48,
+       "MTT": 28.52
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 6,
+       "timeout_n": 3,
+       "SR": 82.0,
+       "CR": 12.0,
+       "timeout": 6.0,
+       "SPL": 68.7362633611206,
+       "steps_success": 17404,
+       "n_success": 41,
+       "MTT": 42.45
+      },
+      "3": {
+       "n": 100,
+       "success": 26,
+       "collision": 57,
+       "timeout_n": 17,
+       "SR": 26.0,
+       "CR": 57.0,
+       "timeout": 17.0,
+       "SPL": 23.79604979520518,
+       "steps_success": 12214,
+       "n_success": 26,
+       "MTT": 46.98
+      },
+      "4": {
+       "n": 100,
+       "success": 44,
+       "collision": 45,
+       "timeout_n": 11,
+       "SR": 44.0,
+       "CR": 45.0,
+       "timeout": 11.0,
+       "SPL": 34.23598129638674,
+       "steps_success": 26364,
+       "n_success": 44,
+       "MTT": 59.92
+      }
+     }
+    },
+    "1": {
+     "seed": 1,
+     "k": {
+      "1": 50,
+      "2": 42,
+      "3": 45,
+      "4": 58
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 287,
+     "TB": 71.75,
+     "TB_exact": "287/4",
+     "tb4": {
+      "CR": 11.0,
+      "timeout": 17.25,
+      "SPL": 58.227919341680504,
+      "TC": 41
+     },
+     "mtt4": 48.59,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.72,
+     "val_sr": 72.0,
+     "train_sr": 75.3,
+     "job_minutes": 6.823333333333333,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 88.24111129431257,
+       "steps_success": 16407,
+       "n_success": 50,
+       "MTT": 32.81
+      },
+      "2": {
+       "n": 50,
+       "success": 42,
+       "collision": 3,
+       "timeout_n": 5,
+       "SR": 84.0,
+       "CR": 6.0,
+       "timeout": 10.0,
+       "SPL": 66.0256146756843,
+       "steps_success": 18584,
+       "n_success": 42,
+       "MTT": 44.25
+      },
+      "3": {
+       "n": 100,
+       "success": 45,
+       "collision": 20,
+       "timeout_n": 35,
+       "SR": 45.0,
+       "CR": 20.0,
+       "timeout": 35.0,
+       "SPL": 36.48723893139682,
+       "steps_success": 23403,
+       "n_success": 45,
+       "MTT": 52.01
+      },
+      "4": {
+       "n": 100,
+       "success": 58,
+       "collision": 18,
+       "timeout_n": 24,
+       "SR": 58.0,
+       "CR": 18.0,
+       "timeout": 24.0,
+       "SPL": 42.157712465328316,
+       "steps_success": 36349,
+       "n_success": 58,
+       "MTT": 62.67
+      }
+     }
+    },
+    "2": {
+     "seed": 2,
+     "k": {
+      "1": 50,
+      "2": 46,
+      "3": 43,
+      "4": 63
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 298,
+     "TB": 74.5,
+     "TB_exact": "149/2",
+     "tb4": {
+      "CR": 15.0,
+      "timeout": 10.5,
+      "SPL": 64.61827622693235,
+      "TC": 60
+     },
+     "mtt4": 46.57,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.78,
+     "val_sr": 78.0,
+     "train_sr": 77.3,
+     "job_minutes": 7.083333333333333,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 97.72083734111638,
+       "steps_success": 14305,
+       "n_success": 50,
+       "MTT": 28.61
+      },
+      "2": {
+       "n": 50,
+       "success": 46,
+       "collision": 0,
+       "timeout_n": 4,
+       "SR": 92.0,
+       "CR": 0.0,
+       "timeout": 8.0,
+       "SPL": 76.88720316190961,
+       "steps_success": 19200,
+       "n_success": 46,
+       "MTT": 41.74
+      },
+      "3": {
+       "n": 100,
+       "success": 43,
+       "collision": 36,
+       "timeout_n": 21,
+       "SR": 43.0,
+       "CR": 36.0,
+       "timeout": 21.0,
+       "SPL": 34.60277683329185,
+       "steps_success": 24230,
+       "n_success": 43,
+       "MTT": 56.35
+      },
+      "4": {
+       "n": 100,
+       "success": 63,
+       "collision": 24,
+       "timeout_n": 13,
+       "SR": 63.0,
+       "CR": 24.0,
+       "timeout": 13.0,
+       "SPL": 49.2622875714116,
+       "steps_success": 36331,
+       "n_success": 63,
+       "MTT": 57.67
+      }
+     }
+    },
+    "3": {
+     "seed": 3,
+     "k": {
+      "1": 49,
+      "2": 41,
+      "3": 38,
+      "4": 32
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 250,
+     "TB": 62.5,
+     "TB_exact": "125/2",
+     "tb4": {
+      "CR": 33.75,
+      "timeout": 3.75,
+      "SPL": 55.98451343526933,
+      "TC": 128
+     },
+     "mtt4": 41.73,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.65,
+     "val_sr": 65.0,
+     "train_sr": 67.7,
+     "job_minutes": 6.628333333333333,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 1,
+       "timeout_n": 0,
+       "SR": 98.0,
+       "CR": 2.0,
+       "timeout": 0.0,
+       "SPL": 93.57362972209845,
+       "steps_success": 14603,
+       "n_success": 49,
+       "MTT": 29.8
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 6,
+       "timeout_n": 3,
+       "SR": 82.0,
+       "CR": 12.0,
+       "timeout": 6.0,
+       "SPL": 69.99619645301927,
+       "steps_success": 16740,
+       "n_success": 41,
+       "MTT": 40.83
+      },
+      "3": {
+       "n": 100,
+       "success": 38,
+       "collision": 58,
+       "timeout_n": 4,
+       "SR": 38.0,
+       "CR": 58.0,
+       "timeout": 4.0,
+       "SPL": 32.76105573510963,
+       "steps_success": 19199,
+       "n_success": 38,
+       "MTT": 50.52
+      },
+      "4": {
+       "n": 100,
+       "success": 32,
+       "collision": 63,
+       "timeout_n": 5,
+       "SR": 32.0,
+       "CR": 63.0,
+       "timeout": 5.0,
+       "SPL": 27.60717183084996,
+       "steps_success": 16231,
+       "n_success": 32,
+       "MTT": 50.72
+      }
+     }
+    },
+    "4": {
+     "seed": 4,
+     "k": {
+      "1": 50,
+      "2": 38,
+      "3": 45,
+      "4": 33
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 254,
+     "TB": 63.5,
+     "TB_exact": "127/2",
+     "tb4": {
+      "CR": 27.0,
+      "timeout": 9.5,
+      "SPL": 51.36104511185173,
+      "TC": 102
+     },
+     "mtt4": 47.74,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.65,
+     "val_sr": 65.0,
+     "train_sr": 67.10000000000001,
+     "job_minutes": 6.55,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 92.7620181219801,
+       "steps_success": 15369,
+       "n_success": 50,
+       "MTT": 30.74
+      },
+      "2": {
+       "n": 50,
+       "success": 38,
+       "collision": 6,
+       "timeout_n": 6,
+       "SR": 76.0,
+       "CR": 12.0,
+       "timeout": 12.0,
+       "SPL": 54.467390964731,
+       "steps_success": 19015,
+       "n_success": 38,
+       "MTT": 50.04
+      },
+      "3": {
+       "n": 100,
+       "success": 45,
+       "collision": 33,
+       "timeout_n": 22,
+       "SR": 45.0,
+       "CR": 33.0,
+       "timeout": 22.0,
+       "SPL": 32.692757140840186,
+       "steps_success": 26213,
+       "n_success": 45,
+       "MTT": 58.25
+      },
+      "4": {
+       "n": 100,
+       "success": 33,
+       "collision": 63,
+       "timeout_n": 4,
+       "SR": 33.0,
+       "CR": 63.0,
+       "timeout": 4.0,
+       "SPL": 25.522014219855624,
+       "steps_success": 18654,
+       "n_success": 33,
+       "MTT": 56.53
+      }
+     }
+    },
+    "5": {
+     "seed": 5,
+     "k": {
+      "1": 50,
+      "2": 44,
+      "3": 53,
+      "4": 72
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 313,
+     "TB": 78.25,
+     "TB_exact": "313/4",
+     "tb4": {
+      "CR": 6.5,
+      "timeout": 15.25,
+      "SPL": 62.88663649831942,
+      "TC": 25
+     },
+     "mtt4": 50.2,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.8,
+     "val_sr": 80.0,
+     "train_sr": 79.5,
+     "job_minutes": 7.5633333333333335,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 89.7747814790533,
+       "steps_success": 15879,
+       "n_success": 50,
+       "MTT": 31.76
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 1,
+       "timeout_n": 5,
+       "SR": 88.0,
+       "CR": 2.0,
+       "timeout": 10.0,
+       "SPL": 66.4628407252273,
+       "steps_success": 21024,
+       "n_success": 44,
+       "MTT": 47.78
+      },
+      "3": {
+       "n": 100,
+       "success": 53,
+       "collision": 16,
+       "timeout_n": 31,
+       "SR": 53.0,
+       "CR": 16.0,
+       "timeout": 31.0,
+       "SPL": 41.05066211781045,
+       "steps_success": 30845,
+       "n_success": 53,
+       "MTT": 58.2
+      },
+      "4": {
+       "n": 100,
+       "success": 72,
+       "collision": 8,
+       "timeout_n": 20,
+       "SR": 72.0,
+       "CR": 8.0,
+       "timeout": 20.0,
+       "SPL": 54.25826167118662,
+       "steps_success": 42189,
+       "n_success": 72,
+       "MTT": 58.6
+      }
+     }
+    },
+    "6": {
+     "seed": 6,
+     "k": {
+      "1": 50,
+      "2": 41,
+      "3": 40,
+      "4": 47
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 269,
+     "TB": 67.25,
+     "TB_exact": "269/4",
+     "tb4": {
+      "CR": 15.75,
+      "timeout": 17.0,
+      "SPL": 54.64111756073964,
+      "TC": 58
+     },
+     "mtt4": 47.6,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.63,
+     "val_sr": 63.0,
+     "train_sr": 69.19999999999999,
+     "job_minutes": 6.905,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 87.75935937521592,
+       "steps_success": 16031,
+       "n_success": 50,
+       "MTT": 32.06
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 5,
+       "timeout_n": 4,
+       "SR": 82.0,
+       "CR": 10.0,
+       "timeout": 8.0,
+       "SPL": 64.45205117843891,
+       "steps_success": 18375,
+       "n_success": 41,
+       "MTT": 44.82
+      },
+      "3": {
+       "n": 100,
+       "success": 40,
+       "collision": 30,
+       "timeout_n": 30,
+       "SR": 40.0,
+       "CR": 30.0,
+       "timeout": 30.0,
+       "SPL": 32.8949692310574,
+       "steps_success": 20713,
+       "n_success": 40,
+       "MTT": 51.78
+      },
+      "4": {
+       "n": 100,
+       "success": 47,
+       "collision": 23,
+       "timeout_n": 30,
+       "SR": 47.0,
+       "CR": 23.0,
+       "timeout": 30.0,
+       "SPL": 33.45809045824631,
+       "steps_success": 29605,
+       "n_success": 47,
+       "MTT": 62.99
+      }
+     }
+    },
+    "7": {
+     "seed": 7,
+     "k": {
+      "1": 49,
+      "2": 40,
+      "3": 39,
+      "4": 15
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 232,
+     "TB": 58.0,
+     "TB_exact": "58/1",
+     "tb4": {
+      "CR": 37.25,
+      "timeout": 4.75,
+      "SPL": 49.28098387124701,
+      "TC": 143
+     },
+     "mtt4": 41.62,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.62,
+     "val_sr": 62.0,
+     "train_sr": 63.1,
+     "job_minutes": 6.328333333333333,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 49,
+       "collision": 0,
+       "timeout_n": 1,
+       "SR": 98.0,
+       "CR": 0.0,
+       "timeout": 2.0,
+       "SPL": 88.35484053375401,
+       "steps_success": 15388,
+       "n_success": 49,
+       "MTT": 31.4
+      },
+      "2": {
+       "n": 50,
+       "success": 40,
+       "collision": 6,
+       "timeout_n": 4,
+       "SR": 80.0,
+       "CR": 12.0,
+       "timeout": 8.0,
+       "SPL": 62.26417108529726,
+       "steps_success": 17638,
+       "n_success": 40,
+       "MTT": 44.1
+      },
+      "3": {
+       "n": 100,
+       "success": 39,
+       "collision": 52,
+       "timeout_n": 9,
+       "SR": 39.0,
+       "CR": 52.0,
+       "timeout": 9.0,
+       "SPL": 34.595132318320566,
+       "steps_success": 18387,
+       "n_success": 39,
+       "MTT": 47.15
+      },
+      "4": {
+       "n": 100,
+       "success": 15,
+       "collision": 85,
+       "timeout_n": 0,
+       "SR": 15.0,
+       "CR": 85.0,
+       "timeout": 0.0,
+       "SPL": 11.909791547616207,
+       "steps_success": 8109,
+       "n_success": 15,
+       "MTT": 54.06
+      }
+     }
+    },
+    "8": {
+     "seed": 8,
+     "k": {
+      "1": 50,
+      "2": 41,
+      "3": 30,
+      "4": 54
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 266,
+     "TB": 66.5,
+     "TB_exact": "133/2",
+     "tb4": {
+      "CR": 18.0,
+      "timeout": 15.5,
+      "SPL": 57.35747942712656,
+      "TC": 69
+     },
+     "mtt4": 44.8,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.68,
+     "val_sr": 68.0,
+     "train_sr": 68.30000000000001,
+     "job_minutes": 7.321666666666667,
+     "champion_generation": 140,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 95.32271238171775,
+       "steps_success": 14764,
+       "n_success": 50,
+       "MTT": 29.53
+      },
+      "2": {
+       "n": 50,
+       "success": 41,
+       "collision": 3,
+       "timeout_n": 6,
+       "SR": 82.0,
+       "CR": 6.0,
+       "timeout": 12.0,
+       "SPL": 64.91769326377042,
+       "steps_success": 18534,
+       "n_success": 41,
+       "MTT": 45.2
+      },
+      "3": {
+       "n": 100,
+       "success": 30,
+       "collision": 31,
+       "timeout_n": 39,
+       "SR": 30.0,
+       "CR": 31.0,
+       "timeout": 39.0,
+       "SPL": 26.302052521996096,
+       "steps_success": 14255,
+       "n_success": 30,
+       "MTT": 47.52
+      },
+      "4": {
+       "n": 100,
+       "success": 54,
+       "collision": 35,
+       "timeout_n": 11,
+       "SR": 54.0,
+       "CR": 35.0,
+       "timeout": 11.0,
+       "SPL": 42.88745954102199,
+       "steps_success": 30855,
+       "n_success": 54,
+       "MTT": 57.14
+      }
+     }
+    },
+    "9": {
+     "seed": 9,
+     "k": {
+      "1": 50,
+      "2": 44,
+      "3": 54,
+      "4": 67
+     },
+     "n": {
+      "1": 50,
+      "2": 50,
+      "3": 100,
+      "4": 100
+     },
+     "S": 309,
+     "TB": 77.25,
+     "TB_exact": "309/4",
+     "tb4": {
+      "CR": 7.0,
+      "timeout": 15.75,
+      "SPL": 66.35289770224426,
+      "TC": 27
+     },
+     "mtt4": 46.81,
+     "lehman": {
+      "n": 2,
+      "success": 0,
+      "per_map": {
+       "lehman_hard_maze.json": false,
+       "lehman_medium_maze.json": false
+      }
+     },
+     "champion_val_mean": 0.81,
+     "val_sr": 81.0,
+     "train_sr": 80.30000000000001,
+     "job_minutes": 7.671666666666667,
+     "champion_generation": 150,
+     "n_gen": 150,
+     "kiem_cham_lai_khop": true,
+     "cap": {
+      "1": {
+       "n": 50,
+       "success": 50,
+       "collision": 0,
+       "timeout_n": 0,
+       "SR": 100.0,
+       "CR": 0.0,
+       "timeout": 0.0,
+       "SPL": 96.36567826773245,
+       "steps_success": 14402,
+       "n_success": 50,
+       "MTT": 28.8
+      },
+      "2": {
+       "n": 50,
+       "success": 44,
+       "collision": 1,
+       "timeout_n": 5,
+       "SR": 88.0,
+       "CR": 2.0,
+       "timeout": 10.0,
+       "SPL": 72.78207032287658,
+       "steps_success": 18427,
+       "n_success": 44,
+       "MTT": 41.88
+      },
+      "3": {
+       "n": 100,
+       "success": 54,
+       "collision": 13,
+       "timeout_n": 33,
+       "SR": 54.0,
+       "CR": 13.0,
+       "timeout": 33.0,
+       "SPL": 41.2780028851506,
+       "steps_success": 32364,
+       "n_success": 54,
+       "MTT": 59.93
+      },
+      "4": {
+       "n": 100,
+       "success": 67,
+       "collision": 13,
+       "timeout_n": 20,
+       "SR": 67.0,
+       "CR": 13.0,
+       "timeout": 20.0,
+       "SPL": 54.985839333217406,
+       "steps_success": 35455,
+       "n_success": 67,
+       "MTT": 52.92
+      }
+     }
+    }
+   }
+  }
+ },
+ "kiem_dinh_1a_so_voi_GA": {
+  "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn": {
+   "ten_neat": "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 58.775,
+   "tb_ga": 68.15,
+   "hieu": -9.375,
+   "hieu_exact": "-75/8",
+   "count": 408,
+   "n_splits": 184756,
+   "p": 0.002208317997791682,
+   "p_exact": "408/184756",
+   "p_holm": 0.01104158998895841,
+   "p_holm_exact": "30/2717",
+   "ket_luan": "kém GA",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": -14.050625000000004,
+     "hi": -4.450000000000003
+    },
+    "ci99": {
+     "lo": -15.22512500000001,
+     "hi": -2.875000000000007
+    }
+   }
+  },
+  "NEAT khởi đầu cỡ GA": {
+   "ten_neat": "NEAT khởi đầu cỡ GA",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.55,
+   "tb_ga": 68.15,
+   "hieu": 7.4,
+   "hieu_exact": "37/5",
+   "count": 2890,
+   "n_splits": 184756,
+   "p": 0.015642252484357747,
+   "p_exact": "2890/184756",
+   "p_holm": 0.031284504968715494,
+   "p_holm_exact": "85/2717",
+   "ket_luan": "hơn GA",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": 2.3250000000000024,
+     "hi": 12.275000000000006
+    },
+    "ci99": {
+     "lo": 0.7497500000000002,
+     "hi": 13.974999999999994
+    }
+   }
+  },
+  "NEAT khởi đầu cỡ GA + xen kẽ pha": {
+   "ten_neat": "NEAT khởi đầu cỡ GA + xen kẽ pha",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.35,
+   "tb_ga": 68.15,
+   "hieu": 7.2,
+   "hieu_exact": "36/5",
+   "count": 5464,
+   "n_splits": 184756,
+   "p": 0.02957414102924939,
+   "p_exact": "5464/184756",
+   "p_holm": 0.031284504968715494,
+   "p_holm_exact": "85/2717",
+   "ket_luan": "hơn GA",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": 1.674374999999998,
+     "hi": 12.599999999999994
+    },
+    "ci99": {
+     "lo": -0.37512499999999993,
+     "hi": 14.25
+    }
+   }
+  },
+  "NEAT + novelty + khởi đầu cỡ GA": {
+   "ten_neat": "NEAT + novelty + khởi đầu cỡ GA",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.95,
+   "tb_ga": 68.15,
+   "hieu": 7.8,
+   "hieu_exact": "39/5",
+   "count": 900,
+   "n_splits": 184756,
+   "p": 0.0048712897010110634,
+   "p_exact": "900/184756",
+   "p_holm": 0.019485158804044254,
+   "p_holm_exact": "900/46189",
+   "ket_luan": "hơn GA",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": 3.350000000000008,
+     "hi": 12.100624999999999
+    },
+    "ci99": {
+     "lo": 2.0,
+     "hi": 13.349999999999994
+    }
+   }
+  },
+  "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha": {
+   "ten_neat": "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.675,
+   "tb_ga": 68.15,
+   "hieu": 7.525,
+   "hieu_exact": "301/40",
+   "count": 1832,
+   "n_splits": 184756,
+   "p": 0.00991578081361363,
+   "p_exact": "1832/184756",
+   "p_holm": 0.029747342440840895,
+   "p_holm_exact": "1374/46189",
+   "ket_luan": "hơn GA",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": 2.75,
+     "hi": 12.25062499999999
+    },
+    "ci99": {
+     "lo": 1.375,
+     "hi": 13.62512499999998
+    }
+   }
+  }
+ },
+ "kiem_dinh_1b_khong_kem_qua_3_diem": {
+  "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn": {
+   "ten_neat": "NEAT + trọng số kiểu GA + cờ lai theo cha mẹ tốt hơn",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 58.775,
+   "tb_ga": 68.15,
+   "hieu": -9.375,
+   "hieu_exact": "-75/8",
+   "hieu_da_dich": -6.375,
+   "count": 182610,
+   "n_splits": 184756,
+   "p": 0.9883846803351447,
+   "p_exact": "182610/184756",
+   "p_holm": 0.9883846803351447,
+   "p_holm_exact": "91305/92378",
+   "ket_luan": "chưa chứng minh được không kém"
+  },
+  "NEAT khởi đầu cỡ GA": {
+   "ten_neat": "NEAT khởi đầu cỡ GA",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.55,
+   "tb_ga": 68.15,
+   "hieu": 7.4,
+   "hieu_exact": "37/5",
+   "hieu_da_dich": 10.4,
+   "count": 182,
+   "n_splits": 184756,
+   "p": 0.0009850830284266817,
+   "p_exact": "182/184756",
+   "p_holm": 0.0029552490852800452,
+   "p_holm_exact": "21/7106",
+   "ket_luan": "không kém GA quá 3 điểm"
+  },
+  "NEAT khởi đầu cỡ GA + xen kẽ pha": {
+   "ten_neat": "NEAT khởi đầu cỡ GA + xen kẽ pha",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.35,
+   "tb_ga": 68.15,
+   "hieu": 7.2,
+   "hieu_exact": "36/5",
+   "hieu_da_dich": 10.2,
+   "count": 410,
+   "n_splits": 184756,
+   "p": 0.002219143086016151,
+   "p_exact": "410/184756",
+   "p_holm": 0.004438286172032302,
+   "p_holm_exact": "205/46189",
+   "ket_luan": "không kém GA quá 3 điểm"
+  },
+  "NEAT + novelty + khởi đầu cỡ GA": {
+   "ten_neat": "NEAT + novelty + khởi đầu cỡ GA",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.95,
+   "tb_ga": 68.15,
+   "hieu": 7.8,
+   "hieu_exact": "39/5",
+   "hieu_da_dich": 10.8,
+   "count": 30,
+   "n_splits": 184756,
+   "p": 0.00016237632336703545,
+   "p_exact": "30/184756",
+   "p_holm": 0.0008118816168351772,
+   "p_holm_exact": "75/92378",
+   "ket_luan": "không kém GA quá 3 điểm"
+  },
+  "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha": {
+   "ten_neat": "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha",
+   "ten_ga": "GA B1 σ 0,01",
+   "n1": 10,
+   "n2": 10,
+   "tb_neat": 75.675,
+   "tb_ga": 68.15,
+   "hieu": 7.525,
+   "hieu_exact": "301/40",
+   "hieu_da_dich": 10.525,
+   "count": 88,
+   "n_splits": 184756,
+   "p": 0.0004763038818766373,
+   "p_exact": "88/184756",
+   "p_holm": 0.0019052155275065491,
+   "p_holm_exact": "8/4199",
+   "ket_luan": "không kém GA quá 3 điểm"
+  }
+ },
+ "kiem_dinh_2_novelty_cap_4": {
+  "NEAT + novelty + khởi đầu cỡ GA": {
+   "ten_novelty": "NEAT + novelty + khởi đầu cỡ GA",
+   "ten_goc": "NEAT khởi đầu cỡ GA",
+   "n_pairs": 10,
+   "sr4_novelty": 67.3,
+   "sr4_goc": 67.3,
+   "tb_hieu": 0.0,
+   "tb_hieu_exact": "0/1",
+   "count": 1024,
+   "n_flips": 1024,
+   "p": 1.0,
+   "p_exact": "1024/1024",
+   "p_holm": 1.0,
+   "p_holm_exact": "1/1",
+   "ket_luan": "chưa phát hiện khác biệt ở cấp 4",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": -8.8,
+     "hi": 8.5
+    }
+   }
+  },
+  "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha": {
+   "ten_novelty": "NEAT + novelty + khởi đầu cỡ GA + xen kẽ pha",
+   "ten_goc": "NEAT khởi đầu cỡ GA + xen kẽ pha",
+   "n_pairs": 10,
+   "sr4_novelty": 68.4,
+   "sr4_goc": 67.2,
+   "tb_hieu": 1.2,
+   "tb_hieu_exact": "6/5",
+   "count": 888,
+   "n_flips": 1024,
+   "p": 0.8671875,
+   "p_exact": "888/1024",
+   "p_holm": 1.0,
+   "p_holm_exact": "1/1",
+   "ket_luan": "chưa phát hiện khác biệt ở cấp 4",
+   "khoang_bootstrap_chi_mo_ta": {
+    "ci95": {
+     "lo": -9.902499999999998,
+     "hi": 13.2
+    }
+   }
+  }
+ },
+ "luat_kiem_dinh": {
+  "kiem_dinh_1a": {
+   "m": 5,
+   "alpha": 0.05,
+   "thuoc_do": "TB 4 cấp (test_v14), điểm phần trăm",
+   "phep": "hoán vị chính xác không ghép cặp, hai phía; Holm cho 5 phép",
+   "khoang_bootstrap": "chỉ mô tả, không dùng để kết luận (với 10 seed mỗi bên, khoảng bootstrap phân vị hẹp hơn danh nghĩa)"
+  },
+  "kiem_dinh_1b": {
+   "m": 5,
+   "alpha": 0.05,
+   "H0": "TB NEAT − TB GA ≤ −3 điểm",
+   "bien": -3.0,
+   "dich_S": 12,
+   "thuoc_do": "TB 4 cấp (test_v14), điểm phần trăm",
+   "phep": "cộng 3 điểm vào TB 4 cấp của mọi seed nhánh NEAT (S + 12), hoán vị chính xác không ghép cặp một phía (đếm cách chia có hiệu ≥ hiệu quan sát đã dịch); Holm cho 5 phép"
+  },
+  "kiem_dinh_2": {
+   "m": 2,
+   "alpha": 0.05,
+   "thuoc_do": "SR cấp 4 (test_v14, 100 bản đồ), điểm phần trăm"
+  }
+ }
+}

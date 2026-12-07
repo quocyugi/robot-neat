@@ -10,21 +10,40 @@ Dùng chung cho NEATRunner (src/neat_engine/runner.py) và GA (scripts/run_basel
   không vào lần nữa (đánh giá tất định nên khóa của nó không đổi). Ứng viên đứng đầu chính là champion theo luật cũ.
 - Cuối lượt: chấm lại mọi ứng viên trên val + toàn bộ bản đồ học (P1: 50 + 150 bản đồ), champion = SR gộp cao nhất trên
   các bản đồ đó, hòa thì fitness trung bình cao hơn, vẫn hòa thì ứng viên đứng trước trong nhóm. Không dùng tập test.
+Phần chung của hai bên: val_score (khóa (SR val, fitness val) của một genome ở mỗi lần kiểm, dùng cả khi tắt bản 2) và
+final_select_record (chọn cuối lượt + khối champion_select của summary.json), để luật và các khóa JSON chỉ viết một lần.
 """
 
 from __future__ import annotations
 
 import hashlib
+import time
 from typing import Any, Callable, Optional
 
 import numpy as np
 
 POOL_SIZE = 10
+# Luật chọn ghi vào champion_select["rule"] của summary.json (NEAT và GA cùng một chuỗi)
+SELECT_RULE = ("nhóm tối đa 10 ứng viên theo (SR val, fitness val) qua mọi lần kiểm (top-5 theo fitness học mỗi "
+               "lần); chấm lại trên val + toàn bộ bản đồ học; champion = SR gộp cao nhất, hòa thì fitness "
+               "trung bình; không dùng tập test")
 
 
 def params_uid(params: np.ndarray) -> str:
     """uid của một vectơ trọng số GA: sha1 của các byte float64."""
     return hashlib.sha1(np.ascontiguousarray(params, dtype=np.float64).tobytes()).hexdigest()
+
+
+def val_score(results: list[dict], val_levels, per_level: bool) -> tuple[tuple[float, float], dict[int, float]]:
+    """Khóa chọn champion của một genome từ các lượt chấm trên bản đồ val (cùng thứ tự với val_levels, cấp của từng bản
+    đồ): (SR, fitness val trung bình), SR gộp mọi bản đồ val, hoặc trung bình SR từng cấp khi per_level (mỗi cấp, tức
+    mỗi bộ dữ liệu, nặng như nhau). Trả kèm SR từng cấp (làm tròn 4 chữ số) để ghi summary.json."""
+    succ = np.array([r["success"] for r in results], dtype=float)
+    levels = np.asarray(val_levels)
+    ids = sorted(set(levels.tolist()))
+    sr = float(np.mean([succ[levels == lvl].mean() for lvl in ids])) if per_level else float(succ.mean())
+    key = (sr, float(np.mean([r["fitness"] for r in results])))
+    return key, {int(lvl): round(float(succ[levels == lvl].mean()), 4) for lvl in ids}
 
 
 class CandidatePool:
@@ -82,3 +101,22 @@ def select_final(pool: CandidatePool, results: list[list[dict]], n_val: int) -> 
         table.append(row)
     best = max(range(len(keys)), key=lambda i: keys[i])      # max trả chỉ số đầu tiên khi khóa bằng nhau
     return best, table
+
+
+def final_select_record(pool: CandidatePool, results: list[list[dict]], n_val: int, n_train: int, progress: str,
+                        old_rule_generation: Optional[int], pooled: bool, t0: float) -> tuple[int, dict]:
+    """Chọn champion cuối lượt (select_final) và dựng khối champion_select của summary.json.
+
+    results: kết quả chấm lại theo thứ tự pool.items, mỗi ứng viên n_val lượt val rồi n_train lượt bản đồ học;
+    old_rule_generation: thế hệ của champion theo luật cũ; pooled: khóa val là SR gộp (chỉ khi đó SR val chấm lại mới so
+    được với SR val lúc vào nhóm, khóa val_consistent); t0: time.time() lúc bắt đầu bước chọn.
+    Trả (chỉ số ứng viên được chọn trong pool.items, khối champion_select)."""
+    best, table = select_final(pool, results, n_val)
+    return best, {
+        "rule": SELECT_RULE, "pool_size": pool.size, "n_candidates": len(pool), "n_val": n_val, "n_train": n_train,
+        "progress": progress, "chosen_index": best, "chosen_rank_val": best + 1,
+        "chosen_generation": pool.items[best]["meta"]["generation"], "old_rule_generation": old_rule_generation,
+        "same_as_old_rule": best == 0,
+        "val_consistent": all(abs(r["rescore_val_sr"] - r["val_sr"]) < 1e-9 for r in table) if pooled else None,
+        "seconds": round(time.time() - t0, 1), "candidates": table,
+    }

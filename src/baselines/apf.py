@@ -8,7 +8,8 @@ Reference: overview.md §6.2 (B5)
 
 Chạy với mọi số hướng cảm biến N (NEAT_LIDAR_N): N = len(obs) - 3, hướng i ở góc 2*pi*i/N
 so với hướng robot (với hình quạt là tâm hình quạt). Với N = 12 mọi phép tính trùng từng
-bit với bản chỉ có 12 tia (obs[:12], obs[13], obs[14], linspace(0, 2*pi, 12)).
+bit với bản chỉ có 12 tia (obs[:12], obs[13], obs[14], linspace(0, 2*pi, 12)). cos, sin của
+N hướng tính một lần cho mỗi N (ray_trig), dùng chung với APFPolicy theo lô.
 
 Waffle (NEAT_ROBOT=waffle, bản rút gọn)
 ----------------------------------------
@@ -28,10 +29,23 @@ thành o1 = 2 max(speed; 0) - 1 (apf_o1_v2; speed đã kẹp về [-1; 1]) để
 
 from __future__ import annotations
 
+import functools
+
 import numpy as np
 
 from src.env import kinematics as KM
 from src.env.kinematics import LIDAR_MAX_RANGE
+
+
+@functools.lru_cache(maxsize=None)
+def ray_trig(n: int) -> tuple[tuple[np.float64, ...], tuple[np.float64, ...]]:
+    """(cos, sin) của N hướng cảm biến 2*pi*i/N (i = 0..N-1), dựng một lần cho mỗi N.
+
+    Phần tử i là np.cos / np.sin vô hướng (kiểu np.float64) của góc np.linspace(0, 2*pi, N, endpoint=False)[i]:
+    trùng từng bit với np.cos(angle), np.sin(angle) tính lại ở mỗi bước. Trả tuple (không sửa được) vì bảng
+    dùng chung cho APFController và APFPolicy (src/batch/policies.py)."""
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return tuple(np.cos(a) for a in ang), tuple(np.sin(a) for a in ang)
 
 
 def apf_o1_v2(xp, speed):
@@ -70,7 +84,7 @@ class APFController:
 
     def activate(self, obs: list[float]) -> list[float]:
         """Compute wheel commands from the (N+3)-D observation vector (N = 12: 15-D)."""
-        n = len(obs) - 3 - (KM.OBS_DIM - KM.LIDAR_NUM_RAYS - 3)   # số hướng cảm biến (bản 2: bỏ 2 đầu vào thêm ở cuối)
+        n = len(obs) - (KM.OBS_DIM - KM.LIDAR_NUM_RAYS)   # số hướng cảm biến: len(obs) - 3 (bản 2: - 5, bỏ 2 đầu vào thêm ở cuối)
         proximity = np.array(obs[:n])
         sin_phi = obs[n + 1]
         cos_phi = obs[n + 2]
@@ -80,7 +94,7 @@ class APFController:
 
         # ── Repulsive force (away from obstacles) ─────────────────────
         f_rep = np.zeros(2)
-        ray_angles_local = np.linspace(0, 2 * np.pi, n, endpoint=False)
+        cos_t, sin_t = ray_trig(n)       # cos, sin của hướng 2*pi*i/n (dựng một lần cho mỗi n)
 
         for i, prox in enumerate(proximity):
             if prox > 0.01:  # obstacle detected
@@ -89,9 +103,8 @@ class APFController:
                     # Repulsive force magnitude
                     mag = self.k_rep * (1.0 / max(dist, 0.05) - 1.0 / self.d_safe)
                     # Direction: away from obstacle (opposite of ray)
-                    angle = ray_angles_local[i]
-                    f_rep[0] -= mag * np.cos(angle)
-                    f_rep[1] -= mag * np.sin(angle)
+                    f_rep[0] -= mag * cos_t[i]
+                    f_rep[1] -= mag * sin_t[i]
 
         # ── Combined force → differential drive ──────────────────────
         f_total = f_att + f_rep

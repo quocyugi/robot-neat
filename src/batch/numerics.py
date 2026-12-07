@@ -14,9 +14,11 @@ Ngoài ra so trực tiếp các hàm theo lô (LiDAR tia và hình quạt, va ch
 float32 và float64, động học) với hàm gốc (FastLiDAR2D.scan, check_collision, RobotNavEnv._get_obs,
 GeodesicField.at, step_kinematics) trên bản đồ tổng hợp, và so TRỌN LƯỢT (episode_check): PAR.run_episode
 với simulate theo lô cho FixedMLP, APF và mạng NEAT hồi quy dựng tay, tiến độ geodesic và euclid, có lượt tới
-đích, va chạm và hết giờ. Phép so trọn lượt bắt được việc sửa RobotNavEnv.step, compute_episode_fitness hay
-run_episode (đọc thêm khóa info, đổi công thức, thêm khóa kết quả) mà bản theo lô chưa chép theo.
-self_check() trả danh sách chỗ lệch; rỗng là đạt.
+đích, va chạm và hết giờ. Phép so trọn lượt bắt được việc sửa RobotNavEnv.step hay run_episode (ngoài
+parallel.episode_result, hàm dựng kết quả dùng chung cho cả hai đường), hoặc fitness đọc thêm khóa info mà bản theo
+lô chưa dựng.
+self_check() trả danh sách chỗ lệch; rỗng là đạt. Lõi của phép so trọn lượt dùng lại được: registered_maps đặt tạm
+bản đồ (không cần file) vào bộ đệm của parallel, run_both chạy cùng các lượt bằng run_episode và bằng simulate.
 
 Waffle (NEAT_ROBOT=waffle): khoảng góc kiểm mở tới [-200; 200] (quay tối đa 1,82 rad/s x 100 s), động
 học so kinematics_step theo lô với waffle_step từng lượt (lô 1), hình học dùng bán kính KM.COLL_RADIUS và
@@ -24,13 +26,14 @@ bố cục quạt đang chạy, quan sát và trọn lượt đi qua BodyCenterG
 apf_unsupported_reason() là None (Waffle: quạt đều 12). Robot cũ giữ nguyên mọi phép kiểm.
 
 Waffle bản 2 (NEAT_WAFFLE_V2=1): thêm so (v, w) của waffle_step_vw theo lô với từng lượt, so va chạm thân chữ nhật
-của BodyCenterGeometry (đĩa pha thô + waffle_body_hits theo bản đồ, có nén lượt) với RobotNavEnv.body_collides_v2 trên
+của RectBodyGeometry (đĩa pha thô + waffle_body_hits theo bản đồ, có nén lượt) với RobotNavEnv.body_collides_v2 trên
 tư thế ngẫu nhiên sát vật cản, quan sát so cả 2 đầu vào thêm (v / 0,26; w / 1,82); trọn lượt so cả "near_steps", bộ
 điều khiển "quay tại chỗ" dùng o1 = tanh(-7,5) (bản 2: o1 = 0 là tiến 0,13 m/s). Tắt cờ thì không thêm phép nào.
 """
 
 from __future__ import annotations
 
+import contextlib
 import math
 import struct
 
@@ -42,7 +45,8 @@ _CACHE: dict = {}
 def synthetic_maps(rng, n_random: int = 24):
     """Ba bản đồ tổng hợp: tường biên + đoạn ngẫu nhiên + đoạn suy biến (A = B) + đoạn ngang / dọc; hai bản đồ
     đầu (31 và 37 đoạn) chung một bucket nên có đoạn đệm, bản đồ thứ ba (71 đoạn) ở bucket khác."""
-    walls = [[[0.0, 0.0], [10.0, 0.0]], [[10.0, 0.0], [10.0, 10.0]], [[10.0, 10.0], [0.0, 10.0]], [[0.0, 10.0], [0.0, 0.0]]]
+    from src.env.lidar import arena_wall_segments
+    walls = arena_wall_segments().tolist()
     out = []
     for extra in (0, 6, 40):
         segs = list(walls)
@@ -140,7 +144,7 @@ def _kinematics_check(rng, problems):
     th_py = [float(v) for v in rng.uniform(-7.0, 7.0, n)]
     th32 = rng.uniform(-7.0, 7.0, n).astype(np.float32)
     if KM.ROBOT == "waffle":
-        # theo lô (A lượt) so với waffle_step của RobotNavEnv (lô 1 lượt): (v, w) có o1 < 0, |o| > 1, bánh bão hòa,
+        # theo lô (A lượt) so với waffle_step (4 giá trị đầu của waffle_step_vw mà RobotNavEnv dùng; lô 1 lượt): (v, w) có o1 < 0, |o| > 1, bánh bão hòa,
         # 0 và -0.0, ngưỡng xoay tại chỗ
         act[6:16] = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 0.1], [-0.5, 0.3], [0.0, 0.0], [-0.0, -0.0],
                               [1.3, -1.3], [0.0961538, 0.0], [0.05, -0.3], [0.5, 0.95]], dtype=np.float32)
@@ -180,10 +184,10 @@ def _geometry_check(rng, problems):
     from src.batch.sim import HostGeometry, MapInfo, bucketize
     from src.env import kinematics as KM
     from src.env.collision import check_collision
-    from src.env.lidar import FastLiDAR2D
+    from src.env.lidar import FastLiDAR2D, current_lidar
     be = Backend("numpy")
     maps = synthetic_maps(rng)
-    infos = [MapInfo("check", {}, s, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0) for s in maps]
+    infos = [MapInfo.segments_only(s) for s in maps]
     n = 48
     poses = [random_poses(rng, n, s) for s in maps]
     xs = np.concatenate([p[0] for p in poses])
@@ -219,7 +223,7 @@ def _geometry_check(rng, problems):
                 problems.append("va chạm theo lô khác check_collision")
                 return
     # nén theo lượt còn chạy (bucket giữ liền) cho cùng kết quả
-    lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
+    lid = current_lidar()
     geom = HostGeometry(be, lid, radius=KM.COLL_RADIUS)
     geom.setup(ep_infos, [bm[M] for M in Ms])
     keep = rng.uniform(size=len(xs)) < 0.6
@@ -280,18 +284,18 @@ def _obs_and_geo_check(rng, problems):
 
 
 def _rect_check(rng, problems):
-    """Bản 2: va chạm thân chữ nhật theo lô (BodyCenterGeometry + HostGeometry, hai bản đồ cùng bucket và một bản đồ
+    """Bản 2: va chạm thân chữ nhật theo lô (RectBodyGeometry + HostGeometry, hai bản đồ cùng bucket và một bản đồ
     khác bucket, có nén lượt) so với RobotNavEnv.body_collides_v2 trên tư thế ngẫu nhiên, nhiều tư thế sát vật cản."""
     from src.env import kinematics as KM
     if not KM.WAFFLE_V2:
         return
     from src.batch.backend import Backend
     from src.batch.sim import HostGeometry, MapInfo, bucketize, robot_geometry
-    from src.env.lidar import FastLiDAR2D
+    from src.env.lidar import current_lidar
     from src.env.robot_env import RobotNavEnv
     be = Backend("numpy")
     maps = synthetic_maps(rng)
-    infos = [MapInfo("check", {}, sg, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0) for sg in maps]
+    infos = [MapInfo.segments_only(sg) for sg in maps]
     n = 120
     xs, ys, ths, owner = [], [], [], []
     for k, sg in enumerate(maps):
@@ -315,7 +319,7 @@ def _rect_check(rng, problems):
     Ms = [infos[k].segs.shape[0] for k in owner]
     bm = bucketize(Ms)
     order = sorted(range(len(owner)), key=lambda e: (bm[Ms[e]], e))
-    lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
+    lid = current_lidar()
     geom = robot_geometry(be, HostGeometry(be, lid, radius=KM.COLL_RADIUS))
     geom.setup([infos[owner[e]] for e in order], [bm[Ms[e]] for e in order])
     oi = np.array(order)
@@ -396,7 +400,8 @@ def _episode_maps(rng) -> dict:
     biểu diễn được bằng float32)."""
     from src.env.collision import check_collision
     from src.env.geodesic import GEO_RES, GeodesicField
-    walls = [[[0.0, 0.0], [10.0, 0.0]], [[10.0, 0.0], [10.0, 10.0]], [[10.0, 10.0], [0.0, 10.0]], [[0.0, 10.0], [0.0, 0.0]]]
+    from src.env.lidar import arena_wall_segments
+    walls = arena_wall_segments().tolist()
     open_map = {"map_id": "tu_kiem_thoang",
                 "segments": walls + [[[6.5, 6.0], [8.5, 6.0]], [[3.0, 7.0], [3.0, 8.5]], [[7.0, 8.0], [7.0, 8.0]]],
                 "start": [2.0, 2.0], "goal": [5.0, 2.0], "start_heading": 0.0, "metrics": {"optimal_path_length": 3.0}}
@@ -470,39 +475,66 @@ def _episode_groups(rng, p_open: str, p_clut: str) -> list:
     return groups
 
 
+@contextlib.contextmanager
+def registered_maps(maps: dict):
+    """Đặt tạm bản đồ {khóa giả: (dict bản đồ, GeodesicField hoặc None)} vào PAR._MAPS / PAR._GEO trong khối with
+    (load_map và geodesic_field đọc bộ đệm trước, nên khóa giả không cần là file); ra khỏi khối thì gỡ khóa giả khỏi cả
+    hai bộ đệm, kể cả trường geodesic mà lượt chạy đã tự tính và lưu khi đăng ký với None."""
+    from src.neat_engine import parallel as PAR
+    for path, (m, field) in maps.items():
+        PAR._MAPS[path] = m
+        if field is not None:
+            PAR._GEO[path] = field
+    try:
+        yield
+    finally:
+        for path in maps:
+            PAR._MAPS.pop(path, None)
+            PAR._GEO.pop(path, None)
+
+
+def _default_engine(be, geom_factory):
+    """(be, geom_factory) mặc định của phép so trọn lượt: NumPy + HostGeometry với LiDAR của robot đang chạy."""
+    from src.batch.backend import Backend
+    from src.batch.sim import make_host_geometry
+    from src.env.lidar import current_lidar
+    be = be if be is not None else Backend("numpy")
+    if geom_factory is None:
+        lidar = current_lidar()
+        geom_factory = lambda: make_host_geometry(be, lidar)  # noqa: E731
+    return be, geom_factory
+
+
+def run_both(items, make, be=None, geom_factory=None) -> tuple[list, list]:
+    """(kết quả PAR.run_episode từng lượt, kết quả sim.simulate theo lô) của cùng các lượt, theo thứ tự items.
+    items: [(bộ điều khiển từng lượt, chỉ số bộ điều khiển trong nhóm, khóa bản đồ, progress)]; geo_cache là None, nên
+    trường geodesic lấy từ PAR._GEO hoặc được tính trong bộ nhớ. make(be) trả hàm dựng bộ điều khiển theo lô (nhận
+    ep_task). be / geom_factory: mặc định NumPy + HostGeometry; GPU truyền Backend của nó và hàm dựng GpuGeometry."""
+    from src.batch.sim import Episode, simulate
+    from src.neat_engine import parallel as PAR
+    be, geom_factory = _default_engine(be, geom_factory)
+    ref = [PAR.run_episode(pol, path, {"progress": prog, "geo_cache": None}) for pol, _, path, prog in items]
+    got = simulate(be, [Episode(path, prog, None, t) for _, t, path, prog in items], make(be), geom_factory())
+    return ref, got
+
+
 def episode_check(be=None, geom_factory=None, seed: int = 20261127) -> list[str]:
     """So trọn lượt PAR.run_episode với sim.simulate (cùng dict kết quả tới từng bit, cùng thứ tự khóa, cùng kiểu).
     be / geom_factory: mặc định NumPy + HostGeometry; GPU truyền Backend của nó và hàm dựng GpuGeometry.
-    Bản đồ tổng hợp được đặt tạm vào PAR._MAPS / PAR._GEO dưới khóa giả (load_map và _geodesic đọc bộ đệm trước),
-    xong thì gỡ ra."""
-    from src.batch.backend import Backend
-    from src.batch.sim import Episode, make_host_geometry, simulate
-    from src.env import kinematics as KM
-    from src.env.lidar import FastLiDAR2D
-    from src.neat_engine import parallel as PAR
+    Bản đồ tổng hợp được đặt tạm vào PAR._MAPS / PAR._GEO dưới khóa giả (registered_maps), xong thì gỡ ra."""
     rng = np.random.default_rng(seed)
-    be = be if be is not None else Backend("numpy")
-    if geom_factory is None:
-        lidar = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
-        geom_factory = lambda: make_host_geometry(be, lidar)  # noqa: E731
+    be, geom_factory = _default_engine(be, geom_factory)
     maps = _episode_maps(rng)
     problems: list[str] = []
-    for path, (m, field) in maps.items():
-        PAR._MAPS[path], PAR._GEO[path] = m, field
-    try:
+    with registered_maps(maps):
         p_open, p_clut = list(maps)
         for name, make, items in _episode_groups(rng, p_open, p_clut):
-            ref = [PAR.run_episode(pol, path, {"progress": prog, "geo_cache": None}) for pol, _, path, prog in items]
-            got = simulate(be, [Episode(path, prog, None, t) for _, t, path, prog in items], make(be), geom_factory())
+            ref, got = run_both(items, make, be, geom_factory)
             bad = [i for i in range(len(ref)) if i >= len(got) or not same_bits(ref[i], got[i])]
             if bad:
                 i = bad[0]
                 problems.append(f"trọn lượt theo lô khác run_episode ({name}: {len(bad)}/{len(ref)} lượt; từng lượt "
                                 f"{ref[i]} / theo lô {got[i] if i < len(got) else None})")
-    finally:
-        for path in maps:
-            PAR._MAPS.pop(path, None)
-            PAR._GEO.pop(path, None)
     return problems
 
 

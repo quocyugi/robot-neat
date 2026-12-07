@@ -15,7 +15,8 @@ Bảng đệm theo genome (mỗi lượt mang bảng của genome của nó), c�
   n_in           cột Z luôn bằng 0.0: nguồn không phải đầu vào và không có trong node_evals (mạng hồi
                  quy: nút giữ 0.0 mãi), output không được tính (luôn ra 0.0), đệm của links
   n_in + 1 + j   nút thứ j của node_evals
-  C - 1          cột chìm cho slot đệm (chỉ ghi, không bao giờ đọc)
+  C - 1          cột chìm, đích của slot đệm (không bao giờ đọc; NeatPolicy bỏ qua slot đệm: không tính
+                 tanh, không ghi)
 Mạng hồi quy: một mức chứa mọi slot, đọc hết rồi mới ghi (cập nhật đồng bộ như hai dict values
 của RecurrentNetwork). Mạng truyền thẳng: mức = độ sâu của nút (nút chỉ đọc nút ở mức thấp hơn, đã
 tính trong cùng bước), cho cùng kết quả với tính lần lượt theo node_evals.
@@ -30,7 +31,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.baselines.apf import apf_o1_v2
+from src.baselines.apf import apf_o1_v2, ray_trig
 from src.env import kinematics as KM
 from src.env.kinematics import LIDAR_MAX_RANGE
 
@@ -88,10 +89,12 @@ def neat_slots(net, recurrent: bool):
 
 
 class NeatTables:
-    """Bảng đệm theo genome, một khối cho mỗi mức (hồi quy: 1 mức; truyền thẳng: theo độ sâu)."""
+    """Bảng đệm theo genome, một khối cho mỗi mức (hồi quy: 1 mức; truyền thẳng: theo độ sâu).
+    per: neat_slots(net, recurrent) của từng mạng nếu đã tính sẵn (None: tính ở đây)."""
 
-    def __init__(self, nets, recurrent: bool):
-        per = [neat_slots(n, recurrent) for n in nets]
+    def __init__(self, nets, recurrent: bool, per=None):
+        if per is None:
+            per = [neat_slots(n, recurrent) for n in nets]
         n_in = {p[0] for p in per}
         n_out = {len(p[2]) for p in per}
         if len(n_in) != 1 or len(n_out) != 1:
@@ -123,17 +126,20 @@ class NeatTables:
         self.outc = np.array([p[2] for p in per], np.int64)
 
 
-def neumaier_sum(xp, P, fanin):
-    """sum() của Python >= 3.12 (tổng bù Neumaier, bắt đầu từ số nguyên 0) trên P[..., :fanin],
-    từng phần tử: s = 0 + x0 (-0.0 thành +0.0), rồi cộng bù từng số hạng theo đúng thứ tự;
-    danh sách rỗng cho 0.0 (sum([]) là số nguyên 0, mọi phép sau đó cho cùng giá trị)."""
-    K = P.shape[-1]
-    s = 0.0 + P[..., 0]
+def neumaier_sum(xp, P, fanin, axis: int = -1):
+    """sum() của Python >= 3.12 (tổng bù Neumaier, bắt đầu từ số nguyên 0) trên fanin số hạng đầu dọc trục
+    `axis` của P, từng phần tử: s = 0 + x0 (-0.0 thành +0.0), rồi cộng bù từng số hạng theo đúng thứ tự;
+    danh sách rỗng cho 0.0 (sum([]) là số nguyên 0, mọi phép sau đó cho cùng giá trị). fanin có dạng của P bỏ
+    trục `axis`. Chỉ có phép từng phần tử nên bố cục bộ nhớ không đổi bit nào; NeatPolicy truyền P dạng (K, A, J)
+    liền bộ nhớ với axis=0, để mỗi lát P[k] liền."""
+    P = xp.moveaxis(P, axis, 0)
+    K = P.shape[0]
+    s = 0.0 + P[0]
     s = xp.where(fanin >= 1, s, 0.0)
     c = xp.zeros_like(s)
     for k in range(1, K):
         m = fanin > k
-        x = P[..., k]
+        x = P[k]
         t = s + x
         corr = xp.where(xp.abs(s) >= xp.abs(x), (s - t) + x, (x - t) + s)
         c = xp.where(m, c + corr, c)
@@ -141,39 +147,62 @@ def neumaier_sum(xp, P, fanin):
     return xp.where((c != 0.0) & xp.isfinite(c), s + c, s)
 
 
-class NeatPolicy:
-    """Mạng NEAT theo lô; ep_task[e] = chỉ số mạng (trong nets) của lượt e."""
+_KAJ = ("srcK", "wK")          # khóa của bảng dạng (K, A, J): nén lượt theo trục 1
 
-    def __init__(self, be, nets, recurrent: bool, ep_task):
+
+class NeatPolicy:
+    """Mạng NEAT theo lô; ep_task[e] = chỉ số mạng (trong nets) của lượt e. slots: neat_slots(net, recurrent) của
+    từng mạng nếu đã tính sẵn (BatchEvaluator), None thì tự tính.
+
+    Mỗi mức giữ nguồn "srcK" và trọng số "wK" của links dạng (K, A, J) liền bộ nhớ, các bảng khác dạng (A, J);
+    "real" đánh dấu slot thật (slot đệm có đích là cột chìm C - 1, không cột nào đọc cột này, nên slot đệm không
+    được tính tanh và không được ghi). Chỉ số phẳng vào V (gsrc, gdst, gout) tính sẵn và chỉ tính lại khi keep()."""
+
+    def __init__(self, be, nets, recurrent: bool, ep_task, slots=None):
         self.be = be
         xp = be.xp
-        T = NeatTables(nets, recurrent)
+        T = NeatTables(nets, recurrent, slots)
         self.n_in, self.C = T.n_in, T.C
         idx = np.asarray(ep_task, np.int64)
-        self.lv = [{k: be.dev(v[idx]) for k, v in L.items()} for L in T.levels]
+        self.lv = []
+        for L in T.levels:
+            d = {k: v[idx] for k, v in L.items() if k not in ("src", "w")}
+            for k in ("src", "w"):                       # bảng (G, J, K) -> (K, A, J) liền bộ nhớ
+                d[k + "K"] = np.take(np.moveaxis(L[k], -1, 0), idx, axis=1)
+            d["real"] = d["dst"] != self.C - 1
+            self.lv.append({k: be.dev(v) for k, v in d.items()})
         self.outc = be.dev(T.outc[idx])
         self.V = xp.zeros((len(idx), self.C))           # reset() đầu lượt: mọi giá trị 0.0
+        self._reindex()
+
+    def _reindex(self):
+        """Chỉ số phẳng vào V (A, C): nguồn (K, A, J), đích của slot thật (1 chiều, thứ tự hàng của (A, J)), output."""
+        xp = self.be.xp
+        base = xp.arange(self.V.shape[0], dtype=xp.int64) * self.C
+        self.gsrc = [base[None, :, None] + L["srcK"] for L in self.lv]
+        self.gdst = [(base[:, None] + L["dst"])[L["real"]] for L in self.lv]
+        self.gout = base[:, None] + self.outc
 
     def keep(self, m):
-        self.lv = [{k: v[m] for k, v in L.items()} for L in self.lv]
+        xp = self.be.xp
+        self.lv = [{k: xp.compress(m, v, axis=1) if k in _KAJ else v[m] for k, v in L.items()} for L in self.lv]
         self.outc, self.V = self.outc[m], self.V[m]
+        self._reindex()
 
     def step(self, obs32):
         be, xp = self.be, self.be.xp
-        A = obs32.shape[0]
         V = self.V
         V[:, :self.n_in] = obs32.astype(xp.float64)    # obs.tolist(): float64 của giá trị float32
         flat = V.reshape(-1)
-        base = xp.arange(A, dtype=xp.int64) * self.C
-        for L in self.lv:                               # hồi quy: 1 mức, đọc hết rồi mới ghi
-            P = flat[base[:, None, None] + L["src"]] * L["w"]          # ivalues[i] * w
-            s = neumaier_sum(xp, P, L["fanin"])
+        for L, gs, gd in zip(self.lv, self.gsrc, self.gdst):   # hồi quy: 1 mức, đọc hết rồi mới ghi
+            P = flat[gs] * L["wK"]                      # ivalues[i] * w, dạng (K, A, J)
+            s = neumaier_sum(xp, P, L["fanin"], axis=0)
             z = L["bias"] + L["resp"] * s
             z = 2.5 * z
             z = xp.where(z < 60.0, z, 60.0)              # min(60.0, z)
             z = xp.where(z > -60.0, z, -60.0)            # max(-60.0, z)
-            flat[base[:, None] + L["dst"]] = be.tanh_neat(z)
-        return flat[base[:, None] + self.outc]
+            flat[gd] = be.tanh_neat(z[L["real"]])
+        return flat[self.gout]
 
 
 # ── FixedMLP (GA B1, B2) ──────────────────────────────────────────────────
@@ -231,9 +260,9 @@ class APFPolicy:
         self.be, self.n = be, int(n)
         self.k_att, self.k_rep, self.d_safe = ctrl.k_att, ctrl.k_rep, ctrl.d_safe
         self.vw = bool(getattr(ctrl, "vw", False))
-        ang = np.linspace(0, 2 * np.pi, self.n, endpoint=False)
-        self.cos = [float(np.cos(a)) for a in ang]       # np.cos(angle) vô hướng như APFController
-        self.sin = [float(np.sin(a)) for a in ang]
+        cos_t, sin_t = ray_trig(self.n)                  # bảng (np.cos / np.sin vô hướng) dùng chung với APFController
+        self.cos = [float(c) for c in cos_t]             # float Python, cùng giá trị từng bit
+        self.sin = [float(s) for s in sin_t]
 
     def keep(self, m):
         pass

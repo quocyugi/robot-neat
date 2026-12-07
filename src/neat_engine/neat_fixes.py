@@ -1,36 +1,25 @@
 """
 Các bản vá nhỏ quanh neat-python 2.0.0 cho pipeline NEAT của nhóm
 ===================================================================
-Ba thứ neat-python 2.0.0 không tự làm, đã kiểm thử trong báo cáo (mục 8.13):
+Hai thứ neat-python 2.0.0 không tự làm, đã kiểm thử trong báo cáo (mục 8.13):
 
 1. unify_initial_hidden_keys(population, config)
    Khi num_hidden > 0, neat-python cấp cho nút ẩn của MỖI genome ban đầu một khóa riêng
    (genome 1 có nút 2, genome 2 có nút 3, ...). Khoảng cách phân loài so gen theo khóa,
    nên mọi genome trông như khác hẳn nhau, mỗi genome thành một loài và quần thể sụp
    (lỗi "population size is less than num_species * min_species_size").
-   Gọi một lần ngay sau neat.Population(config).
+   NEATRunner.run() gọi một lần ngay sau neat.Population(config).
 
 2. TargetSpeciesReporter(config, target=8)
    Ngưỡng tương thích cố định 3.0 chỉ tạo 1-2 loài với 15 đầu vào, vì neat-python chia
    khoảng cách cho số gen (30 kết nối ban đầu) nên khác biệt cấu trúc bị pha loãng.
    Reporter này tăng/giảm ngưỡng 0.1 sau mỗi thế hệ để giữ khoảng `target` loài
    (cách làm của rtNEAT, SharpNEAT, goNEAT; neat-python không có tùy chọn này).
+   Tùy chọn, NEATRunner mặc định không bật (docs/sua_cau_hinh_NEAT_GA.md).
 
-3. ValidationChampion
-   population.run() trả về genome có fitness huấn luyện cao nhất, mà fitness này ồn vì
-   mỗi thế hệ chỉ chạy vài bản đồ ngẫu nhiên. Lớp này chấm top-k genome trên bản đồ
-   validation định kỳ và giữ genome có tỉ lệ tới đích trung bình cao nhất.
-
-Cách dùng trong NEATRunner.run():
-
-    population = neat.Population(self.neat_config)
-    unify_initial_hidden_keys(population, self.neat_config)
-    population.add_reporter(TargetSpeciesReporter(self.neat_config, target=8))
-    ...
-    # trong _eval_genomes, sau khi gán fitness:
-    self.champion.update(self._gen, [g for _, g in genomes])
-    ...
-    winner = self.champion.best_genome   # thay cho giá trị population.run() trả về
+Champion không lấy từ population.run() (fitness học ồn vì mỗi thế hệ chỉ chạy vài bản đồ ngẫu
+nhiên): NEATRunner chấm top-k genome trên bản đồ val định kỳ (_champion_check) và, với Waffle bản 2,
+chọn cuối lượt từ nhóm ứng viên (champion_pool.py).
 
 Đợt 13 (ke_hoach_dot13.md, nhánh N5, N6): port từ ket_qua_benchmark/dot10/bench_code_r10/src/neat_engine/neat_fixes.py
 (đợt 10): unify_initial_hidden_keys có thêm tham số renumber_innovations, cùng ba hàm kiểm initial_innovation_table,
@@ -46,7 +35,6 @@ from __future__ import annotations
 import copy
 import random
 from itertools import count
-from typing import Callable, Iterable, Sequence
 
 import neat
 import neat.reporting
@@ -167,29 +155,3 @@ class TargetSpeciesReporter(neat.reporting.BaseReporter):
         elif n > self.target:
             thr += self.step
         self.sc.compatibility_threshold = max(self.min_threshold, thr)
-
-
-class ValidationChampion:
-    """Giữ genome tốt nhất theo tỉ lệ tới đích trên bản đồ validation.
-
-    score_fn(genome) -> float trả về SR trung bình trên các cấp validation
-    (ví dụ: trung bình SR của 25 bản đồ val mỗi cấp, mạng reset trạng thái mỗi tập).
-    """
-
-    def __init__(self, score_fn: Callable[[neat.DefaultGenome], float], every: int = 10, top_k: int = 5):
-        self.score_fn, self.every, self.top_k = score_fn, every, top_k
-        self.best_genome = None
-        self.best_score = -1.0
-        self.best_generation = None
-
-    def update(self, generation: int, genomes: Iterable[neat.DefaultGenome]) -> float | None:
-        if generation % self.every != 0:
-            return None
-        top: Sequence = sorted(genomes, key=lambda g: g.fitness, reverse=True)[: self.top_k]
-        best_here = -1.0
-        for g in top:
-            s = float(self.score_fn(g))
-            best_here = max(best_here, s)
-            if s >= self.best_score:
-                self.best_score, self.best_genome, self.best_generation = s, copy.deepcopy(g), generation
-        return best_here

@@ -31,11 +31,13 @@ Vì mạng tuyến tính trước tanh, tham số θ với gain 2,5 cho ĐÚNG c
 tham số 2,5·θ với gain 1. Do đó khởi tạo N(0; 0,2) và sigma 0,02 ở đây tương
 đương chính xác với N(0; 0,5) và sigma 0,05 đã kiểm trong báo cáo (lai ghép đều
 và chọn lọc không phụ thuộc thang đo), nên các kết quả trên vẫn đúng.
-Muốn dùng tanh thường: FixedMLP(..., gain=1.0) và SimpleGA(init_std=0.5,
-mutation_power=0.05, gain=1.0).
+gain chỉ là tham số của FixedMLP: SimpleGA chỉ giữ các vector tham số, còn đường
+chấm (parallel.make_policy, kể cả backend theo lô) luôn dựng FixedMLP(layers) với
+gain mặc định 2,5. Muốn dùng tanh thường phải đặt gain=1.0 ở đó và dùng
+SimpleGA(init_std=0.5, mutation_power=0.05).
 
 Tham số cũ vẫn chọn được: selection="tournament", tournament_k=3,
-mutation_rate=0.1, mutation_power=0.5, init_std=1.0, elitism=2, gain=1.0.
+mutation_rate=0.1, mutation_power=0.5, init_std=1.0, elitism=2 (tanh thường: như trên).
 """
 
 from __future__ import annotations
@@ -43,11 +45,6 @@ from __future__ import annotations
 from typing import Optional
 
 import numpy as np
-
-from src.env.geodesic import DEFAULT_CACHE_DIR, get_geodesic
-from src.env.robot_env import RobotNavEnv
-from src.env.kinematics import MAX_STEPS
-from src.neat_engine.evaluator import compute_episode_fitness
 
 ACTIVATION_GAIN: float = 2.5   # = hàm "tanh" của neat-python: tanh(2.5 * z)
 
@@ -130,10 +127,8 @@ class SimpleGA:
         elitism: int = 1,
         crossover_rate: float = 1.0,
         init_std: float = 0.2,
-        gain: float = ACTIVATION_GAIN,
         rng: Optional[np.random.Generator] = None,
     ):
-        self.layer_sizes = layer_sizes
         self.pop_size = pop_size
         self.mutation_rate = mutation_rate
         self.mutation_power = mutation_power
@@ -142,38 +137,12 @@ class SimpleGA:
         self.n_parents = max(2, int(round(truncation * pop_size)))
         self.elitism = elitism
         self.crossover_rate = crossover_rate
-        self.gain = gain
         self.rng = rng if rng is not None else np.random.default_rng()
 
-        # Initialise population
-        template = FixedMLP(layer_sizes, gain=gain)
-        self.n_params = template.num_params
+        # Initialise population (số tham số không phụ thuộc gain)
+        self.n_params = FixedMLP(layer_sizes).num_params
         self.population = self.rng.standard_normal((pop_size, self.n_params)) * init_std
         self.fitnesses = np.zeros(pop_size)
-
-    def evaluate(self, maps: list[dict], progress: str = "geodesic", geo_cache: Optional[str] = DEFAULT_CACHE_DIR) -> float:
-        """Evaluate all individuals and return best fitness (bản tuần tự).
-
-        Every individual (elites included) is scored on the same maps, and the
-        caller should pass freshly drawn maps each generation so that a lucky
-        score is not carried over. scripts/run_baselines.py dùng bản song song.
-        """
-        geos = [get_geodesic(m, geo_cache) if progress == "geodesic" else None for m in maps]
-        for i in range(self.pop_size):
-            net = FixedMLP(self.layer_sizes, gain=self.gain)
-            net.set_params(self.population[i])
-            fits = []
-            for map_data, geo in zip(maps, geos):
-                env = RobotNavEnv(map_data=map_data, geodesic=geo)
-                obs, _ = env.reset()
-                terminated = truncated = False
-                while not (terminated or truncated):
-                    action = np.array(net.activate(obs.tolist()), dtype=np.float32)
-                    obs, _, terminated, truncated, info = env.step(action)
-                fits.append(compute_episode_fitness(info, progress=progress))
-                env.close()
-            self.fitnesses[i] = float(np.mean(fits))
-        return float(np.max(self.fitnesses))
 
     def evolve(self):
         """One generation: select → crossover → mutate."""
@@ -213,14 +182,3 @@ class SimpleGA:
         noise = self.rng.standard_normal(self.n_params) * self.mutation_power
         genome[mask] += noise[mask]
         return genome
-
-    def get_best_net(self) -> FixedMLP:
-        """Best individual of the last evaluated generation.
-
-        For reporting, prefer the individual with the best success rate on the
-        validation maps (as for NEAT), not the best noisy training fitness.
-        """
-        best_idx = int(np.argmax(self.fitnesses))
-        net = FixedMLP(self.layer_sizes, gain=self.gain)
-        net.set_params(self.population[best_idx])
-        return net

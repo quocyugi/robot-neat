@@ -188,14 +188,10 @@ def process_barn(raw_dir: Path, data_dir: Path) -> tuple[list[dict], list[int]]:
     for idx in range(N_BARN_WORLDS):
         grid = read_barn_world(barn_dir / f"world_{idx}.world")
         map_data = barn_to_map(grid, idx)
-        metrics = compute_map_metrics(map_data["segments"], map_data["start"], map_data["goal"])
-        if metrics is None:
+        if attach_metrics(map_data) is None:
             # Robot r = 0.25 m (phình 0.30 m) không đi lọt → bỏ
             dropped.append(idx)
             continue
-        map_data["optimal_path"] = metrics.pop("optimal_path")
-        map_data["metrics"] = metrics
-        map_data["difficulty_level"] = assign_level_from_tau(metrics["tortuosity"])
         maps.append(map_data)
         if (idx + 1) % 50 == 0:
             print(f"  đã xử lý {idx + 1}/{N_BARN_WORLDS}")
@@ -291,13 +287,10 @@ def process_lehman(raw_dir: Path, data_dir: Path) -> list[dict]:
             print(f"  Không thấy {txt_path} — hãy chạy scripts/download_public_data.py trước")
             continue
         map_data = lehman_to_map(read_lehman_maze(txt_path), name)
-        metrics = compute_map_metrics(map_data["segments"], map_data["start"], map_data["goal"])
+        metrics = attach_metrics(map_data)
         if metrics is None:
             print(f"  {name}: robot r = 0.25 m KHÔNG đi lọt — bỏ qua")
             continue
-        map_data["optimal_path"] = metrics.pop("optimal_path")
-        map_data["metrics"] = metrics
-        map_data["difficulty_level"] = assign_level_from_tau(metrics["tortuosity"])
         save_json(map_data, out_dir / f"{map_data['map_id']}.json")
         maps.append(map_data)
         print(f"  {name}: τ = {metrics['tortuosity']:.2f}, đường tối ưu "
@@ -906,6 +899,18 @@ def save_figure(fig, path: Path) -> Path:
 # ======================================================================
 #  Tiện ích
 # ======================================================================
+
+def attach_metrics(map_data: dict) -> dict | None:
+    """Chạy A* + đo chỉ số độ khó (dùng cho BARN và mê cung Lehman), gắn optimal_path, metrics và cấp
+    theo τ vào map_data. Trả metrics; None nếu robot r = 0.25 m không đi lọt (map_data giữ nguyên)."""
+    metrics = compute_map_metrics(map_data["segments"], map_data["start"], map_data["goal"])
+    if metrics is None:
+        return None
+    map_data["optimal_path"] = metrics.pop("optimal_path")
+    map_data["metrics"] = metrics
+    map_data["difficulty_level"] = assign_level_from_tau(metrics["tortuosity"])
+    return metrics
+
 
 def save_json(data: dict, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)

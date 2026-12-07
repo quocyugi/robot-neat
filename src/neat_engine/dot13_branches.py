@@ -45,7 +45,6 @@ CONFIG_FILES = {
     GAW_CONFIG: {"base": BASE_RECURRENT, "edits": ("gaw",)},
     DENSE_CONFIG: {"base": BASE_FEEDFORWARD, "edits": ("ffd", "gaw", "ndrates", "noreset")},
 }
-INITIAL_CONNECTIONS = {"R0": 36, "N1": 36, "N2": 36, "N3": 36, "N4": 36, "N5": 152, "N6": 152}
 PHASE_PERIOD = 5
 
 _COMMON_KW = {"gen_stats": True, "fallback_fatal": True}
@@ -66,6 +65,8 @@ BRANCHES = {
                                           initial_connections=152, renumber_innovations=True)),
 }
 NEW_NEAT = tuple(BRANCHES)
+# Số kết nối của mạng đầu từng nhánh (R0 = NEAT gốc, mạng hồi quy tối giản); nhánh mới lấy từ runner_kwargs ở trên
+INITIAL_CONNECTIONS = {"R0": 36, **{k: b["runner_kwargs"]["initial_connections"] for k, b in BRANCHES.items()}}
 
 # Tên trong báo cáo (bảng mục 3 của kế hoạch; "N1", "N5" trong tên của N2–N4, N6 được viết ra thành tên nhánh, vì mục 7
 # của kế hoạch bảo dùng tên nhánh, không dùng mã)

@@ -16,7 +16,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -26,73 +25,30 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
+from _common import (F32, assert_import_fails, child_json, collect_tests, const_mlp, env_for,  # noqa: E402
+                     load_script, per_episode_and_batch, raises, ref_cmd_exact, ref_cmd_f32_scalar, result_row,
+                     run_py, run_tests)
+
 V2_ENV = {"NEAT_ROBOT": "waffle", "NEAT_LIDAR_MODE": "sector", "NEAT_LIDAR_N": "12", "NEAT_WAFFLE_V2": "1"}
-F32 = np.float32
 HX, HY = 0.1405, 0.153
 
 
-def _sub_env(extra):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("NEAT_")}
-    env.update(extra)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    return env
-
-
-# ── công cụ ──────────────────────────────────────────────────────────────────
-def env_for(segments, start=(2.0, 5.0), heading=0.0, goal=(8.0, 5.0)):
-    from src.env.robot_env import RobotNavEnv
-    m = {"segments": [list(map(list, s)) for s in segments], "start": list(start), "goal": list(goal),
-         "start_heading": float(heading)}
-    return RobotNavEnv(map_data=m), m
-
-
+# ── công cụ (phần chung ở tests/_common.py) ──────────────────────────────────
 def body_hit_at(segments, pos, theta):
     """(đường từng lượt, đường theo lô) cho tư thế (pos = tâm quay, theta) với các đoạn cho trước."""
     from src.batch.backend import Backend
-    from src.batch.sim import HostGeometry, MapInfo, robot_geometry
-    from src.env import kinematics as KM
+    from src.batch.sim import MapInfo, make_host_geometry
     env, _ = env_for(segments)
     env.reset()
     env.pos = np.array(pos, dtype=np.float64)
     env.theta = F32(theta)
     one = env.body_collides_v2()
     be = Backend("numpy")
-    segs = np.array(segments, dtype=np.float64)
-    mi = MapInfo("t", {}, segs, np.zeros(2), np.zeros(2), 0.0, 0.0, None, None, 0.0)
-    geom = robot_geometry(be, HostGeometry(be, env._lidar, radius=KM.COLL_RADIUS))
-    geom.setup([mi], [0])
+    geom = make_host_geometry(be, env._lidar)
+    geom.setup([MapInfo.segments_only(np.array(segments, dtype=np.float64))], [0])
     batch = bool(geom.collide(np.array([pos[0]]), np.array([pos[1]]), np.array([float(F32(theta))]))[0])
     env.close()
     return one, batch
-
-
-def const_mlp(o1_bias, o2_bias):
-    from src.baselines.fixed_ga import FixedMLP
-    from src.env.kinematics import OBS_DIM
-    net = FixedMLP([OBS_DIM, 8, 2])
-    flat = np.zeros(net.num_params)
-    flat[-2:] = (o1_bias, o2_bias)
-    net.set_params(flat)
-    return net
-
-
-def per_episode_and_batch(policy, m, progress="euclid", key="<test_waffle_v2>/ban_do.json"):
-    from src.batch.backend import Backend
-    from src.batch.policies import MLPPolicy
-    from src.batch.sim import Episode, make_host_geometry, simulate
-    from src.env import kinematics as KM
-    from src.env.lidar import FastLiDAR2D
-    from src.neat_engine import parallel as PAR
-    PAR._MAPS[key] = m
-    try:
-        ref = PAR.run_episode(policy, key, {"progress": progress, "geo_cache": None})
-        be = Backend("numpy")
-        lid = FastLiDAR2D(KM.LIDAR_NUM_RAYS, KM.LIDAR_MAX_RANGE, KM.LIDAR_MODE, KM.SECTOR_LAYOUT)
-        got = simulate(be, [Episode(key, progress, None, 0)], lambda t: MLPPolicy(be, [policy], t),
-                       make_host_geometry(be, lid))[0]
-    finally:
-        PAR._MAPS.pop(key, None)
-    return ref, got
 
 
 def exact_seg_rect(px, py, c, s, ax, ay, bx, by):
@@ -123,12 +79,9 @@ def test_v2_flag_requires_waffle_and_valid_value():
     for extra in ({"NEAT_WAFFLE_V2": "1"},                                        # robot cũ
                   {"NEAT_ROBOT": "old", "NEAT_WAFFLE_V2": "1"},
                   dict(V2_ENV, NEAT_WAFFLE_V2="2")):
-        r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", "import src.env.kinematics"], cwd=str(ROOT),
-                           env=_sub_env(extra), capture_output=True, text=True, encoding="utf-8")
-        assert r.returncode != 0 and "ValueError" in r.stderr, (extra, r.returncode, r.stderr[-300:])
-    r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c",
-                        "import src.env.kinematics as K; print(K.WAFFLE_V2, K.OBS_DIM, K.COLL_RADIUS)"], cwd=str(ROOT),
-                       env=_sub_env(dict(V2_ENV, NEAT_WAFFLE_V2="0")), capture_output=True, text=True, encoding="utf-8")
+        assert_import_fails(extra)
+    r = run_py(["-c", "import src.env.kinematics as K; print(K.WAFFLE_V2, K.OBS_DIM, K.COLL_RADIUS)"],
+               dict(V2_ENV, NEAT_WAFFLE_V2="0"))
     assert r.returncode == 0 and r.stdout.split() == ["False", "15", "0.2077"], (r.stdout, r.stderr[-300:])
 
 
@@ -152,18 +105,6 @@ def test_v2_constants_and_configs():
         assert int(cp["DefaultGenome"]["num_inputs"]) == KM.OBS_DIM
 
 
-def ref_cmd_exact_v2(o1, o2):
-    fr = Fraction
-    o1 = min(max(fr(float(o1)), fr(-1)), fr(1))
-    o2 = min(max(fr(float(o2)), fr(-1)), fr(1))
-    vc = fr("0.13") * (1 + o1)
-    wc = fr("1.82") * o2
-    wm = fr("0.26669137")
-    vl = min(max(vc - fr("0.1435") * wc, -wm), wm)
-    vr = min(max(vc + fr("0.1435") * wc, -wm), wm)
-    return (vl + vr) / 2, (vr - vl) / fr("0.287")
-
-
 def test_v2_speed_mapping():
     from src.env.kinematics import waffle_command
     cases = [(-1.0, 0.0), (-1.3, 0.0), (-0.5, 0.0), (0.0, 0.0), (0.5, 0.0), (1.0, 0.0), (1.3, 0.0), (-1.0, 1.0),
@@ -174,7 +115,7 @@ def test_v2_speed_mapping():
     v, w = waffle_command(np, a)
     assert v.dtype == np.float32 and w.dtype == np.float32
     for i, (o1, o2) in enumerate(a):
-        ev, ew = ref_cmd_exact_v2(o1, o2)
+        ev, ew, _, _ = ref_cmd_exact(o1, o2, v2=True)            # số hữu tỉ, v_c = 0,13 (1 + o1)
         assert abs(float(v[i]) - float(ev)) <= 2e-7 and abs(float(w[i]) - float(ew)) <= 2e-6, (o1, o2, v[i], ev, w[i], ew)
     # o1 = -1 (và nhỏ hơn): đứng yên đúng 0; o1 = 0: tiến 0,13; o1 = 1: tiến 0,26 (= v_max của bản cũ, cùng float32)
     assert float(v[0]) == 0.0 and float(v[1]) == 0.0 and float(w[0]) == 0.0
@@ -212,10 +153,7 @@ def test_v2_obs_extra_inputs():
 
 
 def test_v2_ga_and_neat_use_17_inputs():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("run_baselines", ROOT / "scripts" / "run_baselines.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = load_script("run_baselines")
     assert mod.LAYERS["ga_b1"] == [17, 8, 2] and mod.LAYERS["ga_b2"][0] == 17
     from src.neat_engine.runner import NEATRunner
     data = ROOT / "data" / "maps_barn"
@@ -223,13 +161,10 @@ def test_v2_ga_and_neat_use_17_inputs():
     with tempfile.TemporaryDirectory() as d:
         NEATRunner(ROOT / "configs" / "neat_recurrent_v2.ini", data, d, use_novelty=False, use_curriculum=False,
                    levels=(1,), verbose=False)
-        try:
-            NEATRunner(ROOT / "configs" / "neat_recurrent.ini", data, d, use_novelty=False, use_curriculum=False,
-                       levels=(1,), verbose=False)
-        except ValueError as e:
-            assert "17" in str(e)
-        else:
-            raise AssertionError("config 15 đầu vào phải bị từ chối khi bật bản 2")
+        e = raises(ValueError, lambda: NEATRunner(ROOT / "configs" / "neat_recurrent.ini", data, d, use_novelty=False,
+                                                  use_curriculum=False, levels=(1,), verbose=False),
+                   "config 15 đầu vào phải bị từ chối khi bật bản 2")
+        assert "17" in str(e)
 
 
 # ── 3. thân chữ nhật ────────────────────────────────────────────────────────
@@ -294,8 +229,8 @@ def test_v2_rect_vs_exact_reference_random():
 def test_v2_body_hits_prefilter_same_as_all_pairs():
     from src.env.kinematics import waffle_body_hits, waffle_rect_hits
     rng = np.random.default_rng(3)
-    segs = np.concatenate([rng.uniform(0.0, 10.0, (60, 1, 2)) + np.zeros((60, 2, 2)), np.zeros((0, 2, 2))])
-    segs[:, 1] = segs[:, 0] + rng.normal(0.0, 0.6, (60, 2))
+    a = rng.uniform(0.0, 10.0, (60, 2))                      # 60 đoạn ngẫu nhiên quanh các điểm a
+    segs = np.stack([a, a + rng.normal(0.0, 0.6, (60, 2))], axis=1)
     k = 400
     px, py = rng.uniform(0.5, 9.5, k), rng.uniform(0.5, 9.5, k)
     th = rng.uniform(-4, 4, k)
@@ -348,12 +283,8 @@ def test_v2_fitness_formula():
     assert compute_episode_fitness(worst, progress="geodesic") >= 0.01
     assert EV.max_episode_fitness("geodesic") == 10.0 + 10.0 + 5.0 + 14.0
     # thiếu near_steps: báo lỗi (đường theo lô phải luôn ghi khóa này)
-    try:
-        compute_episode_fitness({k: v for k, v in ok.items() if k != "near_steps"}, progress="geodesic")
-    except KeyError:
-        pass
-    else:
-        raise AssertionError("thiếu near_steps phải báo lỗi")
+    raises(KeyError, lambda: compute_episode_fitness({k: v for k, v in ok.items() if k != "near_steps"},
+                                                     progress="geodesic"), "thiếu near_steps phải báo lỗi")
 
 
 # ── 2b. hằng fitness bản 2 từ biến môi trường (NEAT_V2_*) ─────────────────────────
@@ -425,11 +356,9 @@ def _fitness_child():
 
 
 def _run_fitness_child(extra):
-    r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--fitness-child"],
-                       cwd=str(ROOT), env=_sub_env(extra), capture_output=True, text=True, encoding="utf-8")
-    line = [x for x in r.stdout.splitlines() if x.startswith("@@FIT@@")]
-    assert r.returncode == 0 and line, (extra, r.returncode, r.stderr[-1500:])
-    return json.loads(line[0][len("@@FIT@@"):])
+    r, res = child_json([Path(__file__).resolve(), "--fitness-child"], extra, "@@FIT@@")
+    assert r.returncode == 0 and res is not None, (extra, r.returncode, r.stderr[-1500:])
+    return res
 
 
 def _want_fitness(x, progress, c):
@@ -527,19 +456,13 @@ def test_v2_fitness_env_defaults_and_validation():
     assert KM.waffle_idle(np, v).tolist() == [True, True, True, False, False, False, False]
     for extra in ({"NEAT_V2_COLL": "abc"}, {"NEAT_V2_NEAR": "-1"}, {"NEAT_V2_OFFSET": "inf"}, {"NEAT_V2_IDLE": "nan"},
                   {"NEAT_V2_COLLISION": "2"}):
-        r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", "import src.env.kinematics"], cwd=str(ROOT),
-                           env=_sub_env(dict(V2_ENV, **extra)), capture_output=True, text=True, encoding="utf-8")
-        assert r.returncode != 0 and "ValueError" in r.stderr, (extra, r.returncode, r.stderr[-300:])
+        assert_import_fails(dict(V2_ENV, **extra))
     code = ("import src.env.kinematics as K, src.neat_engine.evaluator as E; "
             "print(K.WAFFLE_V2_FITNESS, E.W_COLLISION, E.W_NEAR, E.F_OFFSET, E.W_TIMEOUT, E.W_IDLE)")
-    r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", code], cwd=str(ROOT),
-                       env=_sub_env(dict(V2_ENV, NEAT_WAFFLE_V2="0", NEAT_V2_COLL="5", NEAT_V2_FOO="1")),
-                       capture_output=True, text=True, encoding="utf-8")
+    r = run_py(["-c", code], dict(V2_ENV, NEAT_WAFFLE_V2="0", NEAT_V2_COLL="5", NEAT_V2_FOO="1"))
     assert r.returncode == 0 and r.stdout.split() == ["(8.0,", "5.0,", "14.0,", "0.0,", "0.0)", "2.0", "0.0", "3.0",
                                                       "0.0", "0.0"], (r.stdout, r.stderr[-300:])
-    r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", code], cwd=str(ROOT),
-                       env=_sub_env(dict(V2_ENV, NEAT_V2_COLL="", NEAT_V2_IDLE="1.5")), capture_output=True, text=True,
-                       encoding="utf-8")
+    r = run_py(["-c", code], dict(V2_ENV, NEAT_V2_COLL="", NEAT_V2_IDLE="1.5"))      # biến rỗng = không đặt
     assert r.returncode == 0 and r.stdout.split()[:5] == ["(8.0,", "5.0,", "14.0,", "0.0,", "1.5)"], (r.stdout, r.stderr)
 
 
@@ -596,12 +519,7 @@ def test_v2_apf_keeps_physical_command():
         assert abs(o2 - float(np.clip(f[1] * 0.5, -1.0, 1.0))) < 1e-12
         # (v, w) vật lý sau kẹp bánh: bản 2 với (o1, o2) so với ánh xạ cũ v_c = 0,26 max(speed, 0) với (speed, o2)
         v_new, w_new = waffle_command(np, np.array([[o1, o2]], dtype=np.float32))
-        s32, t32 = F32(speed), F32(min(max(F32(o2), F32(-1.0)), F32(1.0)))
-        vc = F32(0.26) * (s32 if s32 > F32(0.0) else F32(0.0))
-        wc = F32(1.82) * t32
-        vl = min(max(vc - wc * F32(0.1435), F32(-0.26669137)), F32(0.26669137))
-        vr = min(max(vc + wc * F32(0.1435), F32(-0.26669137)), F32(0.26669137))
-        v_old, w_old = (vl + vr) / F32(2.0), (vr - vl) / F32(0.287)
+        v_old, w_old = ref_cmd_f32_scalar(speed, o2)
         assert abs(float(v_new[0]) - float(v_old)) < 1e-6 and abs(float(w_new[0]) - float(w_old)) < 1e-5, \
             (speed, o1, o2, v_new, v_old, w_new, w_old)
 
@@ -640,12 +558,7 @@ def test_v2_candidate_pool_and_final_selection():
     best, table = select_final(pool, results, 50)
     assert best == 6 and table[6]["rescore_sr"] == 0.6 and table[6]["rank_val"] == 7
     assert table[0]["n_rescore"] == 200 and "generation" in table[0]
-    try:
-        select_final(pool, results[:-1], 50)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("thiếu kết quả phải báo lỗi")
+    raises(ValueError, lambda: select_final(pool, results[:-1], 50), "thiếu kết quả phải báo lỗi")
 
 
 def test_v2_runner_final_selection_end_to_end():
@@ -676,38 +589,21 @@ def test_v2_runner_final_selection_end_to_end():
 
 
 # ── chạy ─────────────────────────────────────────────────────────────────────
-def _tests():
-    return [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
-
-
 def inner():
     from src.console import utf8_stdout
     utf8_stdout()
-    rows = []
-    for name, fn in _tests():
-        try:
-            fn()
-            rows.append({"test": name, "ok": True})
-        except Exception as e:  # noqa: BLE001
-            import traceback
-            rows.append({"test": name, "ok": False, "error": repr(e)[:1500], "trace": traceback.format_exc()[-1500:]})
+    rows = [result_row(name, err) for name, err, _ in run_tests(collect_tests(globals()))]
     print("@@RESULT@@" + json.dumps(rows, ensure_ascii=False), flush=True)
 
 
 def main():
     from src.console import utf8_stdout
     utf8_stdout()
-    env = _sub_env(V2_ENV)
-    for k in ("NEAT_GEO_CACHE",):
-        if os.environ.get(k):
-            env[k] = os.environ[k]
-    r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--inner"], cwd=str(ROOT),
-                       env=env, capture_output=True, text=True, encoding="utf-8")
-    line = [x for x in r.stdout.splitlines() if x.startswith("@@RESULT@@")]
-    if r.returncode != 0 or not line:
+    # tiến trình con: cấu hình "v2", giữ thư mục đệm geodesic NEAT_GEO_CACHE nếu có
+    r, rows = child_json([Path(__file__).resolve(), "--inner"], V2_ENV, "@@RESULT@@", keep=("NEAT_GEO_CACHE",))
+    if r.returncode != 0 or rows is None:
         print(f"  FAIL  tiến trình con lỗi (mã {r.returncode}): {r.stderr[-2000:]}")
         sys.exit(1)
-    rows = json.loads(line[0][len("@@RESULT@@"):])
     failed = 0
     for row in rows:
         if row["ok"]:
